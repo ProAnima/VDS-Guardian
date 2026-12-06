@@ -351,3 +351,7 @@ Colours, palettes and themes, fonts, motion and icons of VDS Guardian are define
 ## Product standard
 
 Language, statistics and consent, feedback, recommendations of neighbouring products, purchase and licence, updates, About and settings work the same way in every product of the studio: this is the `standard` group of ProAnima Brand (https://github.com/ProAnima/proanima-brand). The checklist of this product is `../proanima-brand/dist/standard/vds-guardian.md`: the rules by area and the state of the code. Shared setting keys, events and ProAnima Hub routes are in `dist/json/standard.json`, shared strings in `dist/l10n/`. More in `AGENTS.md`, section "Product standard".
+
+## Security and stack
+
+Security requirements and the rules for choosing a stack are the same for every product of the studio: the `engineering` group of ProAnima Brand (https://github.com/ProAnima/proanima-brand). Full text: `../proanima-brand/dist/engineering/security.md` and `../proanima-brand/dist/engineering/stack.md`; what applies to this product and which stack is recorded for it is in the sections "Стек" and "Безопасность" of the checklist `../proanima-brand/dist/standard/vds-guardian.md`. Another stack or a new technology is recorded in the brand first. More in `AGENTS.md`, section "Security and stack".
