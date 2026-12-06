@@ -345,7 +345,7 @@ Colours, palettes and themes, fonts, motion and icons of VDS Guardian are define
 
 - Product in the brand: `vds-guardian` (VDS Guardian), line Systems, accent `#D3EF1C`.
 - Palettes from the brand catalogue (`palettes` in `tokens/tokens.json`): **proanima**; the default is in bold. Modes: system, light, dark.
-- In the code on 6 December 2026: own teal dark and light palettes in `apps/desktop/src/styles/tokens.css`; nothing is taken from the brand yet.
+- In the code on 6 December 2026: colours, fonts (Inter, JetBrains Mono) and the indicator of work come from the brand. `apps/desktop/src/brand/` is a recorded copy of its `dist/` (ProAnima Brand 2.6.0; `brand.json` holds the version and the hashes), taken with `node scripts/brand-assets.mjs ../proanima-brand` and never edited by hand; `node scripts/brand-assets.mjs --check` compares the copy with its record. `apps/desktop/src/styles/tokens.css` only maps the brand tokens `--pa-*` to the names the interface uses; `<html>` carries `data-product="vds-guardian"` and `data-theme`. Work in progress is shown by `components/WorkCore.tsx` (the brand's core), not by a spinner.
 - Rule: a colour, palette, font, duration or icon changes in the brand first; this repository then takes the generated files from `dist/`. Do not add a palette or a theme here.
 
 ## Product standard

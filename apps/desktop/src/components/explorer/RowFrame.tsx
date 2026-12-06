@@ -1,7 +1,8 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { ChevronRight, LoaderCircle, type LucideIcon } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import { tip } from "../../shared/tip";
 import type { EntryTone } from "./file-icons";
+import { WorkCore } from "../WorkCore";
 
 export interface RowCheck { checked: boolean; indeterminate?: boolean; disabled: boolean; label: string; onChange: () => void }
 
@@ -57,7 +58,7 @@ function Chevron({ open, loading, openLabel, onToggleOpen }: RowFrameProps) {
   if (open === undefined) return <span />;
   return (
     <button className="tree-row__chevron" type="button" tabIndex={-1} data-open={open || undefined} onClick={onToggleOpen} {...tip(openLabel ?? "")}>
-      {loading ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+      {loading ? <WorkCore size={14} /> : <ChevronRight size={14} aria-hidden="true" />}
     </button>
   );
 }

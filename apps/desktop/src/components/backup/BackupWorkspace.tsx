@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, LoaderCircle, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import { ExplorerTree } from "../explorer/ExplorerTree";
@@ -11,6 +11,7 @@ import { SelectionBasket } from "./SelectionBasket";
 import { useBackupItems } from "./useBackupItems";
 import { useCaptureResources } from "./useCaptureResources";
 import { useCaptureRun } from "./useCaptureRun";
+import { WorkCore } from "../WorkCore";
 
 interface BackupWorkspaceProps {
   onPlansChanged: () => void;
@@ -29,7 +30,7 @@ export function BackupWorkspace({ onPlansChanged, resourcesRevision, toolbarEnd,
     profileId: resources.profileId, repositoryId: resources.repositoryId, items: selection.items, sqlitePath: sqlitePath.trim() || undefined,
   }, onPlansChanged, t);
   const changeProfile = (id: string) => { resources.setProfileId(id); selection.clear(); };
-  if (resources.loading) return <div className="workspace-state"><LoaderCircle className="spin" size={18} aria-label={t("readinessLoading")} /></div>;
+  if (resources.loading) return <div className="workspace-state"><WorkCore size={18} /><span>{t("readinessLoading")}</span></div>;
   if (resources.failure) {
     return (
       <section className="backup-workspace">

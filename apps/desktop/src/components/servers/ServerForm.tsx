@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { CircleAlert, CircleHelp, Eye, EyeOff, FolderOpen, Fingerprint, KeyRound, LoaderCircle, LockKeyhole, ScanSearch, Server, X } from "lucide-react";
+import { CircleAlert, CircleHelp, Eye, EyeOff, FolderOpen, Fingerprint, KeyRound, LockKeyhole, ScanSearch, Server, X } from "lucide-react";
 import type { Translate } from "../../i18n";
 import { hasTauriRuntime, pickSshKeyPath, type SshProfileRequest } from "../../shared/commands";
 import { tip } from "../../shared/tip";
 import { useDrawerFocus } from "../../shared/useDrawerFocus";
 import { useHostKeyLookup, type HostKeyLookup } from "./useHostKeyLookup";
 import type { ServersModel } from "./useServers";
+import { WorkCore } from "../WorkCore";
 
 export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) {
   const { enrollment, list } = model;
@@ -35,7 +36,7 @@ export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) 
         <AuthFields form={form} setForm={setForm} t={t} />
         <label className="server-form__ack"><input checked={enrollment.acknowledged} onChange={(event) => enrollment.setAcknowledged(event.target.checked)} type="checkbox" />{t(lookup.fetched ? "setupVerifyFingerprint" : "setupVerifyHostKey")}</label>
         <button className="button button--primary" disabled={!enrollment.acknowledged || enrollment.working || !hasTauriRuntime()} type="submit">
-          {enrollment.working ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <KeyRound size={16} aria-hidden="true" />}
+          {enrollment.working ? <WorkCore size={16} /> : <KeyRound size={16} aria-hidden="true" />}
           {enrollment.working ? t("setupSaving") : t("serverAddCheck")}
         </button>
         {!hasTauriRuntime() && <p className="server-form__note">{t("setupDesktopOnly")}</p>}
@@ -51,7 +52,7 @@ function HostKeyField({ form, lookup, t }: { form: SshProfileRequest; lookup: Ho
         <span className="server-form__picker">
           <input value={form.hostKey} onChange={(event) => lookup.editHostKey(event.target.value)} placeholder="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI…" required spellCheck={false} />
           <button className="icon-button icon-button--large" type="button" disabled={!form.host.trim() || lookup.busy || !hasTauriRuntime()} onClick={() => void lookup.lookup()} {...tip(t("setupFetchHostKey"))}>
-            {lookup.busy ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <ScanSearch size={16} aria-hidden="true" />}
+            {lookup.busy ? <WorkCore size={16} /> : <ScanSearch size={16} aria-hidden="true" />}
           </button>
         </span>
       </Field>

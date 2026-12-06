@@ -1,4 +1,5 @@
-import { CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
+import { WorkCore } from "./WorkCore";
 
 interface ResourceLoadFailureProps {
   message: string;
@@ -12,7 +13,7 @@ export function ResourceLoadFailure({ message, onRetry, retryLabel, retrying }: 
     <CircleAlert size={18} />
     <p>{message}</p>
     <button className="button button--secondary" disabled={retrying} onClick={onRetry} type="button">
-      {retrying ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}{retryLabel}
+      {retrying ? <WorkCore size={15} /> : <RefreshCw size={15} />}{retryLabel}
     </button>
   </div>;
 }

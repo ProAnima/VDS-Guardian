@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Check, CircleHelp, KeyRound, LoaderCircle, LockKeyhole, Server, ShieldCheck, Trash2, X, type LucideIcon } from "lucide-react";
+import { Check, CircleHelp, KeyRound, LockKeyhole, Server, ShieldCheck, Trash2, X, type LucideIcon } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { AuthKind, SshProfileSummary } from "../../shared/commands";
 import { tip } from "../../shared/tip";
 import type { ServersModel } from "./useServers";
+import { WorkCore } from "../WorkCore";
 
 export function ServerList({ model, t }: { model: ServersModel; t: Translate }) {
   const { list } = model;
@@ -36,7 +37,7 @@ function ServerRow({ profile, model, t }: { profile: SshProfileSummary; model: S
           <span data-tip={t("serversDeleteScope")}>{t("serversDeleteQuestion")}</span>
           <button className="icon-button" type="button" autoFocus disabled={deleting} onClick={() => list.setConfirmingId(undefined)} {...tip(t("serversCancel"))}><X size={14} aria-hidden="true" /></button>
           <button className="icon-button server-row__danger" type="button" disabled={deleting} onClick={() => void list.remove(profile)} {...tip(t("serversDelete"))}>
-            {deleting ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+            {deleting ? <WorkCore size={14} /> : <Check size={14} aria-hidden="true" />}
           </button>
         </span>
       ) : (

@@ -1,9 +1,10 @@
-import { Boxes, Check, Container, Database, FolderCheck, LoaderCircle, Trash2, X } from "lucide-react";
+import { Boxes, Check, Container, Database, FolderCheck, Trash2, X } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
 import { leafName } from "../explorer/format";
 import { itemKey, pathsForItem } from "../explorer/selection";
+import { WorkCore } from "../WorkCore";
 
 interface SelectionBasketProps {
   items: BackupSelectionItem[];
@@ -36,7 +37,7 @@ export function SelectionBasket(props: SelectionBasketProps) {
         <input value={props.sqlitePath} onChange={(event) => props.onSqliteChange(event.target.value)} placeholder="/srv/app/app.sqlite" aria-label={t("captureDatabasePath")} spellCheck={false} />
       </label>
       <button className="button button--primary basket__go" type="button" disabled={items.length === 0 || props.reviewing} onClick={props.onReview}>
-        {props.reviewing ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+        {props.reviewing ? <WorkCore size={16} /> : <Check size={16} aria-hidden="true" />}
         {props.reviewing ? t("captureReviewing") : t("backupReview")}
       </button>
     </aside>

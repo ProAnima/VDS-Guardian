@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from "react";
-import { CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { RemoteBrowseEntry } from "../../shared/commands";
 import { tip } from "../../shared/tip";
@@ -8,6 +8,7 @@ import { formatDate, formatDateTime, formatSize } from "./format";
 import { RowFrame } from "./RowFrame";
 import { coveringAncestor } from "./selection";
 import type { TreeRow } from "./tree-rows";
+import { WorkCore } from "../WorkCore";
 
 export interface FileRowContext {
   t: Translate;
@@ -45,7 +46,7 @@ export function MoreRow({ row, context }: { row: Of<"more">; context: FileRowCon
   return (
     <div className="tree-note" style={{ "--depth": row.depth } as CSSProperties} role="treeitem" aria-level={row.depth + 1} data-row="" tabIndex={-1} onKeyDown={clickOnEnter}>
       <button className="tree-note__action" disabled={row.loading} type="button" tabIndex={-1} onClick={() => context.onMore(row.path)}>
-        {row.loading && <LoaderCircle className="spin" size={13} aria-hidden="true" />}{context.t("browserMore")}
+        {row.loading && <WorkCore size={13} />}{context.t("browserMore")}
       </button>
     </div>
   );
@@ -55,7 +56,7 @@ export function NoteRow({ row, context }: { row: Of<"note">; context: FileRowCon
   const { t } = context;
   return (
     <div className="tree-note" data-note={row.note} role="treeitem" aria-level={row.depth + 1} data-row="" tabIndex={-1} style={{ "--depth": row.depth } as CSSProperties} onKeyDown={clickOnEnter}>
-      {row.note === "loading" && <LoaderCircle className="spin" size={14} aria-hidden="true" />}
+      {row.note === "loading" && <WorkCore size={14} />}
       {row.note === "empty" && <span>{t("browserEmpty")}</span>}
       {row.note === "failure" && <>
         <CircleAlert size={14} aria-hidden="true" /><span role="alert">{row.text}</span>

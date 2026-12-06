@@ -1,7 +1,8 @@
-import { Eye, FolderPlus, Folder, LoaderCircle, RotateCcw, Server } from "lucide-react";
+import { Eye, FolderPlus, Folder, RotateCcw, Server } from "lucide-react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import type { RestoreModel } from "./useRestoreModel";
+import { WorkCore } from "../WorkCore";
 
 export function DestinationBar({ model, t }: { model: RestoreModel; t: Translate }) {
   const { selection, action, resources } = model;
@@ -29,7 +30,7 @@ ${t("restoreReplaceUnavailable")}`)}
         <input value={selection.targetPath} readOnly={replace || locked} onChange={(event) => selection.setTargetPath(event.target.value)} placeholder={t("deployTargetPathHint")} aria-label={t("deployTargetPath")} spellCheck={false} />
       </label>
       <button className="button button--primary" type="submit" disabled={action.busy || !selection.profileId || !selection.targetPath}>
-        {action.busy ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        {action.busy ? <WorkCore size={16} /> : <Eye size={16} aria-hidden="true" />}
         {action.busy ? t("restorePreviewing") : t("restorePreview")}
       </button>
     </form>

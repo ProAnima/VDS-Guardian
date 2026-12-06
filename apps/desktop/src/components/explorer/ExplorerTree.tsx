@@ -10,6 +10,7 @@ import { remotePaths } from "./selection";
 import { buildRows, type SectionId, type SectionState, type TreeRow } from "./tree-rows";
 import { useDockerTree } from "./useDockerTree";
 import { useFileTree } from "./useFileTree";
+import { WorkCore } from "../WorkCore";
 
 interface ExplorerTreeProps {
   profileId: string;
@@ -62,7 +63,7 @@ function SectionRow({ row, t, actions, onToggle }: {
     >
       {row.failed && <CircleAlert className="tree-row__alert" size={14} aria-hidden="true" />}
       <button className="tree-row__action" type="button" tabIndex={-1} disabled={row.loading} onClick={actions.reload} {...tip(actions.refresh)}>
-        <RefreshCw className={row.loading ? "spin" : undefined} size={13} aria-hidden="true" />
+        {row.loading ? <WorkCore size={13} /> : <RefreshCw size={13} aria-hidden="true" />}
       </button>
     </RowFrame>
   );

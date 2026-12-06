@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CircleAlert, CircleCheck, KeyRound, LoaderCircle } from "lucide-react";
+import { CircleAlert, CircleCheck, KeyRound } from "lucide-react";
 import {
   exportRecoveryBundle, hasTauriRuntime, listRepositories, pickRecoveryBundlePath,
   type RepositorySummary,
@@ -7,6 +7,7 @@ import {
 import { safeErrorText } from "../shared/safe-error";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
+import { WorkCore } from "./WorkCore";
 
 export function RecoveryBundlePanel({ resourcesRevision, t }: { resourcesRevision: number; t: Translate }) {
   const [repositories, setRepositories] = useState<RepositorySummary[]>([]);
@@ -36,7 +37,7 @@ export function RecoveryBundlePanel({ resourcesRevision, t }: { resourcesRevisio
       <label><span>{t("recoveryPassphrase")}</span><input type="password" value={passphrase} onChange={(event) => setPassphrase(event.target.value)} autoComplete="new-password" required /></label>
       <label><span>{t("recoveryPassphraseRepeat")}</span><input type="password" value={passphraseConfirmation} onChange={(event) => setPassphraseConfirmation(event.target.value)} autoComplete="new-password" required /></label>
       <label><span>{t("recoveryConfirmation")}</span><input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder={expected} required /></label>
-      <div className="repository-form__actions"><button className="button button--primary" disabled={working || !repositoryId || passphrase !== passphraseConfirmation || !hasTauriRuntime()} type="submit">{working ? <LoaderCircle className="spin" size={16} /> : <KeyRound size={16} />}{working ? t("recoveryExporting") : t("recoveryExportAction")}</button></div>
+      <div className="repository-form__actions"><button className="button button--primary" disabled={working || !repositoryId || passphrase !== passphraseConfirmation || !hasTauriRuntime()} type="submit">{working ? <WorkCore size={16} /> : <KeyRound size={16} />}{working ? t("recoveryExporting") : t("recoveryExportAction")}</button></div>
     </form>
     {message && <p className="repository-panel__success" role="status"><CircleCheck size={16} />{message}</p>}
     {error && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{error}</p>}

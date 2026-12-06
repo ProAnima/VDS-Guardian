@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { applyDocumentPreferences, getInitialLocale, readTheme, resolveTheme, storageKeys } from "./shared/preferences";
+import "./brand/proanima.css";
+import "./brand/proanima-motion.css";
 import "./styles/tokens.css";
 import "./styles/shell.css";
 import "./styles/dashboard.css";

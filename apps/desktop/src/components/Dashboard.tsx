@@ -1,8 +1,9 @@
-import { Archive, CircleAlert, CircleCheck, KeyRound, LoaderCircle, LockKeyhole, RotateCcw, Server, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Archive, CircleAlert, CircleCheck, KeyRound, LockKeyhole, RotateCcw, Server, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { Translate } from "../i18n";
 import type { FoundationStatus } from "../shared/commands";
 import { evaluateOverviewReadiness, evaluateSetupReadiness, type SetupStatusItem } from "./setup-readiness";
 import { useSetupStatus } from "./use-setup-status";
+import { WorkCore } from "./WorkCore";
 
 interface DashboardProps {
   status: FoundationStatus;
@@ -38,10 +39,10 @@ export function Dashboard(props: DashboardProps) {
 
 function SafetyStatus({ locked, verdict, t }: { locked: boolean; verdict: ReturnType<typeof evaluateOverviewReadiness>; t: Translate }) {
   const state = locked ? "locked" : verdict.state;
-  const Icon = { locked: LockKeyhole, ready: ShieldCheck, attention: CircleAlert, loading: LoaderCircle }[state];
+  const Icon = { locked: LockKeyhole, ready: ShieldCheck, attention: CircleAlert, loading: undefined }[state];
   return (
     <aside className="overview-status" data-ready={state === "ready" || undefined} data-state={state} aria-live="polite" data-tip={locked ? t("lockedBody") : verdict.body} data-tip-side="start">
-      <Icon className={state === "loading" ? "spin" : undefined} size={20} aria-hidden="true" />
+      {Icon ? <Icon size={20} aria-hidden="true" /> : <WorkCore size={20} />}
       <strong>{locked ? t("lockedTitle") : verdict.title}</strong>
     </aside>
   );

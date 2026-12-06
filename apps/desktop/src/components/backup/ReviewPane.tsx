@@ -1,7 +1,8 @@
-import { ArrowLeft, Check, CircleAlert, Database, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, Database, ShieldCheck } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { CaptureSelectionPreview, CaptureSelectionWarning } from "../../shared/commands";
 import { tip } from "../../shared/tip";
+import { WorkCore } from "../WorkCore";
 
 interface ReviewPaneProps {
   preview: CaptureSelectionPreview;
@@ -40,7 +41,7 @@ export function ReviewPane({ preview, running, cancelling, onBack, onCreate, onC
 function RunningBar({ cancelling, onCancel, t }: { cancelling: boolean; onCancel: () => void; t: Translate }) {
   return (
     <div className="review__running" role="status">
-      <LoaderCircle className="spin" size={16} aria-hidden="true" /><span>{t("backupCreating")}</span>
+      <WorkCore size={16} /><span>{t("backupCreating")}</span>
       <button className="button button--secondary" type="button" disabled={cancelling} onClick={onCancel}>{t("captureCancel")}</button>
     </div>
   );

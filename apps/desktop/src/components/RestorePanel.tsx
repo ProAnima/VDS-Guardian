@@ -1,4 +1,4 @@
-import { Archive, Check, LoaderCircle, ServerOff, X } from "lucide-react";
+import { Archive, Check, ServerOff, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "../i18n";
 import { tip } from "../shared/tip";
@@ -10,13 +10,14 @@ import { BackupList } from "./restore/BackupList";
 import { DestinationBar } from "./restore/DestinationBar";
 import { PlanConfirm } from "./restore/PlanConfirm";
 import { useRestoreModel, type RestoreModel } from "./restore/useRestoreModel";
+import { WorkCore } from "./WorkCore";
 
 interface RestorePanelProps { onManageBackups?: () => void; onManageServers?: () => void; refreshKey?: number; t: Translate }
 
 export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0, t }: RestorePanelProps) {
   const model = useRestoreModel(t, refreshKey);
   const { resources } = model;
-  if (resources.loading) return <main className="view"><div className="workspace-state"><LoaderCircle className="spin" size={18} aria-label={t("readinessLoading")} /></div></main>;
+  if (resources.loading) return <main className="view"><div className="workspace-state"><WorkCore size={18} /><span>{t("readinessLoading")}</span></div></main>;
   if (resources.failure) return <main className="view"><ResourceLoadFailure message={resources.failure} onRetry={resources.retry} retryLabel={t("readinessRefresh")} retrying={false} /></main>;
   if (resources.repositories.length === 0) return <main className="view"><EmptyNotice icon={Archive} message={t("restoreNoRepositories")} action={t("navBackups")} onAction={onManageBackups} /></main>;
   return (
@@ -39,7 +40,7 @@ export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0,
 }
 
 function Loading({ label }: { label: string }): ReactNode {
-  return <div className="workspace-state"><LoaderCircle className="spin" size={18} aria-label={label} /></div>;
+  return <div className="workspace-state"><WorkCore size={18} /><span>{label}</span></div>;
 }
 
 function BackupsColumn({ model, t }: { model: RestoreModel; t: Translate }) {

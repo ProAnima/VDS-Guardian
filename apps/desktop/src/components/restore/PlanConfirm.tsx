@@ -1,9 +1,10 @@
-import { ArrowLeft, CircleAlert, LoaderCircle, RotateCcw } from "lucide-react";
+import { ArrowLeft, CircleAlert, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import type { RestorePlan } from "./useRestoreAction";
 import type { RestoreModel } from "./useRestoreModel";
+import { WorkCore } from "../WorkCore";
 
 /**
  * The last step before a restore. Everything the operator agrees to is spelled out as visible
@@ -27,9 +28,9 @@ export function PlanConfirm({ model, plan, t }: { model: RestoreModel; plan: Res
       <div className="confirm__actions">
         <button className="icon-button icon-button--large" type="button" disabled={action.busy} onClick={action.discardPlan} {...tip(t("restoreCancel"))}><ArrowLeft size={16} aria-hidden="true" /></button>
         <input value={action.confirmation} onChange={(event) => action.setConfirmation(event.target.value)} placeholder={t("restoreConfirmPlaceholder")} aria-label={t("restorePlanConfirmLabel")} spellCheck={false} autoComplete="off" />
-        {action.runId && <button className="button button--secondary" type="button" disabled={action.cancelling} onClick={() => void action.cancel()}>{action.cancelling && <LoaderCircle className="spin" size={15} aria-hidden="true" />}{t("restoreCancelRunning")}</button>}
+        {action.runId && <button className="button button--secondary" type="button" disabled={action.cancelling} onClick={() => void action.cancel()}>{action.cancelling && <WorkCore size={15} />}{t("restoreCancelRunning")}</button>}
         <button className="button button--primary" type="button" disabled={action.busy || action.confirmation !== phrase || conflicts.length > 0} onClick={() => void action.execute()}>
-          {action.busy ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+          {action.busy ? <WorkCore size={16} /> : <RotateCcw size={16} aria-hidden="true" />}
           {action.busy ? t("restoreExecuting") : t("restoreExecute")}
         </button>
       </div>

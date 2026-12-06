@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, Fingerprint, KeyRound, LoaderCircle, RefreshCw, ShieldCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Fingerprint, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
 import type { Translate } from "../i18n";
 import {
   enrollSigningIdentity, getSigningIdentityStatus, hasTauriRuntime,
@@ -7,6 +7,7 @@ import {
 } from "../shared/commands";
 import { safeErrorText } from "../shared/safe-error";
 import { PanelHeader } from "./PanelHeader";
+import { WorkCore } from "./WorkCore";
 
 interface SigningIdentityPanelProps { onIdentityChanged: () => void; t: Translate; }
 
@@ -74,7 +75,7 @@ function SigningActions({ model, t }: { model: SigningModel; t: Translate }) {
 }
 
 function EnrollmentConfirmation({ model, t }: { model: SigningModel; t: Translate }) {
-  return <div className="signing-confirm" aria-live="polite"><div><strong>{t("signingConfirmTitle")}</strong><p>{t("signingConfirmBody")}</p></div><label><input checked={model.acknowledged} onChange={(event) => model.setAcknowledged(event.target.checked)} type="checkbox" />{t("signingAcknowledge")}</label><div className="signing-confirm__actions"><button className="button button--secondary" disabled={model.enrolling} onClick={() => { model.setConfirming(false); model.setAcknowledged(false); }} type="button">{t("signingCancel")}</button><button className="button button--primary" disabled={!model.acknowledged || model.enrolling} onClick={() => void model.submit()} type="button">{model.enrolling ? <LoaderCircle className="spin" size={16} /> : <KeyRound size={16} />}{model.enrolling ? t("signingCreating") : t("signingCreate")}</button></div></div>;
+  return <div className="signing-confirm" aria-live="polite"><div><strong>{t("signingConfirmTitle")}</strong><p>{t("signingConfirmBody")}</p></div><label><input checked={model.acknowledged} onChange={(event) => model.setAcknowledged(event.target.checked)} type="checkbox" />{t("signingAcknowledge")}</label><div className="signing-confirm__actions"><button className="button button--secondary" disabled={model.enrolling} onClick={() => { model.setConfirming(false); model.setAcknowledged(false); }} type="button">{t("signingCancel")}</button><button className="button button--primary" disabled={!model.acknowledged || model.enrolling} onClick={() => void model.submit()} type="button">{model.enrolling ? <WorkCore size={16} /> : <KeyRound size={16} />}{model.enrolling ? t("signingCreating") : t("signingCreate")}</button></div></div>;
 }
 
 function stateLabel(state: SigningIdentityState) {

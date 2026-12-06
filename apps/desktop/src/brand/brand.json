@@ -1,0 +1,13 @@
+{
+  "source": "ProAnima Brand",
+  "version": "2.6.1",
+  "product": "vds-guardian",
+  "files": {
+    "proanima.css": "c52621d3d4542104bf1debfe4c8a7ef3ac258a22d1df0a368a67b32411d67e95",
+    "proanima-motion.css": "b8ae4b1898211fd2b49e5c8dbbacf41320fd6c2d9138c7a6d5f031512c8cf3c0",
+    "fonts/Inter.ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "fonts/OFL-Inter.txt": "d36c5ba933a06d967511899c1985c93638bf797924dacf202a1943ccbea87294",
+    "fonts/JetBrainsMono.ttf": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "fonts/OFL-JetBrainsMono.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+  }
+}
