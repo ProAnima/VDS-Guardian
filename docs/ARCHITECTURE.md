@@ -338,3 +338,16 @@ recovery journal, never private key material.
 The manifest has independent format and producer versions. Readers support a
 documented range and never "best effort" restore an unknown major format. Any
 format migration produces a new sealed backup; it does not mutate the original.
+
+## Brand and themes
+
+Colours, palettes and themes, fonts, motion and icons of VDS Guardian are defined in ProAnima Brand: https://github.com/ProAnima/proanima-brand (local checkout `../proanima-brand`; the repository is private).
+
+- Product in the brand: `vds-guardian` (VDS Guardian), line Systems, accent `#D3EF1C`.
+- Palettes from the brand catalogue (`palettes` in `tokens/tokens.json`): **proanima**; the default is in bold. Modes: system, light, dark.
+- In the code on 6 December 2026: own teal dark and light palettes in `apps/desktop/src/styles/tokens.css`; nothing is taken from the brand yet.
+- Rule: a colour, palette, font, duration or icon changes in the brand first; this repository then takes the generated files from `dist/`. Do not add a palette or a theme here.
+
+## Product standard
+
+Language, statistics and consent, feedback, recommendations of neighbouring products, purchase and licence, updates, About and settings work the same way in every product of the studio: this is the `standard` group of ProAnima Brand (https://github.com/ProAnima/proanima-brand). The checklist of this product is `../proanima-brand/dist/standard/vds-guardian.md`: the rules by area and the state of the code. Shared setting keys, events and ProAnima Hub routes are in `dist/json/standard.json`, shared strings in `dist/l10n/`. More in `AGENTS.md`, section "Product standard".
