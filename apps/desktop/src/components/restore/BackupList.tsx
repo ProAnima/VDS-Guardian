@@ -1,8 +1,8 @@
-import { ShieldCheck } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import type { Translate } from "../../i18n";
 import type { BackupSummary } from "../../shared/commands";
 import { formatDateTime } from "../explorer/format";
+import { Icon } from "../Icon";
 
 interface BackupListProps {
   backups: BackupSummary[];
@@ -33,7 +33,7 @@ export function BackupList({ backups, selectedId, onSelect, disabled, t }: Backu
           aria-selected={backup.backupId === selectedId} aria-disabled={disabled || undefined} disabled={disabled} data-tip={backup.backupId} data-tip-side="start"
           onClick={() => onSelect(backup.backupId)}
         >
-          <ShieldCheck size={15} aria-hidden="true" />
+          <Icon name="shield-check" size={16} />
           <span className="backup-list__date">{formatDateTime(backup.sealedAt) || backup.sealedAt}</span>
           <code>{shortId(backup.backupId)}</code>
         </button>

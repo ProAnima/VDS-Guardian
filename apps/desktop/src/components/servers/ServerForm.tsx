@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { CircleAlert, CircleHelp, Eye, EyeOff, FolderOpen, Fingerprint, KeyRound, LockKeyhole, ScanSearch, Server, X } from "lucide-react";
 import type { Translate } from "../../i18n";
 import { hasTauriRuntime, pickSshKeyPath, type SshProfileRequest } from "../../shared/commands";
 import { tip } from "../../shared/tip";
@@ -7,6 +6,7 @@ import { useDrawerFocus } from "../../shared/useDrawerFocus";
 import { useHostKeyLookup, type HostKeyLookup } from "./useHostKeyLookup";
 import type { ServersModel } from "./useServers";
 import { WorkCore } from "../WorkCore";
+import { Icon } from "../Icon";
 
 export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) {
   const { enrollment, list } = model;
@@ -22,8 +22,8 @@ export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) 
   return (
     <aside className="drawer" ref={drawer} tabIndex={-1} role="dialog" aria-label={t("setupServerTitle")}>
       <header className="drawer__header">
-        <Server size={16} aria-hidden="true" /><strong>{t("setupServerTitle")}</strong>
-        {list.profiles.length > 0 && <button className="icon-button" type="button" onClick={close} {...tip(t("dismiss"))}><X size={15} aria-hidden="true" /></button>}
+        <Icon name="server" size={16} /><strong>{t("setupServerTitle")}</strong>
+        {list.profiles.length > 0 && <button className="icon-button" type="button" onClick={close} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>}
       </header>
       <form className="server-form" onSubmit={(event) => void enrollment.submit(event, lookup.fetched?.fingerprint)}>
         <Field label={t("setupLabel")}><input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} required maxLength={128} /></Field>
@@ -36,7 +36,7 @@ export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) 
         <AuthFields form={form} setForm={setForm} t={t} />
         <label className="server-form__ack"><input checked={enrollment.acknowledged} onChange={(event) => enrollment.setAcknowledged(event.target.checked)} type="checkbox" />{t(lookup.fetched ? "setupVerifyFingerprint" : "setupVerifyHostKey")}</label>
         <button className="button button--primary" disabled={!enrollment.acknowledged || enrollment.working || !hasTauriRuntime()} type="submit">
-          {enrollment.working ? <WorkCore size={16} /> : <KeyRound size={16} aria-hidden="true" />}
+          {enrollment.working ? <WorkCore size={16} /> : <Icon name="key-round" size={16} />}
           {enrollment.working ? t("setupSaving") : t("serverAddCheck")}
         </button>
         {!hasTauriRuntime() && <p className="server-form__note">{t("setupDesktopOnly")}</p>}
@@ -52,16 +52,16 @@ function HostKeyField({ form, lookup, t }: { form: SshProfileRequest; lookup: Ho
         <span className="server-form__picker">
           <input value={form.hostKey} onChange={(event) => lookup.editHostKey(event.target.value)} placeholder="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI…" required spellCheck={false} />
           <button className="icon-button icon-button--large" type="button" disabled={!form.host.trim() || lookup.busy || !hasTauriRuntime()} onClick={() => void lookup.lookup()} {...tip(t("setupFetchHostKey"))}>
-            {lookup.busy ? <WorkCore size={16} /> : <ScanSearch size={16} aria-hidden="true" />}
+            {lookup.busy ? <WorkCore size={16} /> : <Icon name="scan-search" size={16} />}
           </button>
         </span>
       </Field>
       {lookup.fetched && (
         <p className="server-form__fingerprint" data-tip={t("setupFingerprintHint")} data-tip-side="start">
-          <Fingerprint size={15} aria-hidden="true" /><span>{t("setupFingerprint")}</span><code>{lookup.fetched.fingerprint}</code>
+          <Icon name="fingerprint-pattern" size={16} /><span>{t("setupFingerprint")}</span><code>{lookup.fetched.fingerprint}</code>
         </p>
       )}
-      {lookup.failure && <p className="server-form__warning" role="alert"><CircleAlert size={14} aria-hidden="true" />{lookup.failure}</p>}
+      {lookup.failure && <p className="server-form__warning" role="alert"><Icon name="circle-exclamation-point" size={16} />{lookup.failure}</p>}
     </>
   );
 }
@@ -75,8 +75,8 @@ function AuthFields({ form, setForm, t }: AuthFieldsProps) {
   return (
     <>
       <div className="server-form__modes" role="radiogroup" aria-label={t("setupServerTitle")}>
-        <button type="button" role="radio" aria-checked={!password} data-active={!password || undefined} onClick={() => choose("key")} {...tip(t("setupAuthKey"))}><KeyRound size={16} aria-hidden="true" /></button>
-        <button type="button" role="radio" aria-checked={password} data-active={password || undefined} onClick={() => choose("password")} {...tip(t("setupAuthPassword"))}><LockKeyhole size={16} aria-hidden="true" /></button>
+        <button type="button" role="radio" aria-checked={!password} data-active={!password || undefined} onClick={() => choose("key")} {...tip(t("setupAuthKey"))}><Icon name="key-round" size={16} /></button>
+        <button type="button" role="radio" aria-checked={password} data-active={password || undefined} onClick={() => choose("password")} {...tip(t("setupAuthPassword"))}><Icon name="lock-keyhole" size={16} /></button>
       </div>
       {password ? <PasswordField form={form} setForm={setForm} t={t} /> : <KeyField form={form} setForm={setForm} t={t} />}
     </>
@@ -88,7 +88,7 @@ function KeyField({ form, setForm, t }: AuthFieldsProps) {
     <Field label={t("setupKey")} hint={t("setupKeyHint")}>
       <span className="server-form__picker">
         <input value={form.keyPath} onChange={(event) => setForm({ ...form, keyPath: event.target.value })} placeholder={t("setupKeyPlaceholder")} required spellCheck={false} />
-        <button className="icon-button icon-button--large" type="button" onClick={() => void pickSshKeyPath().then((path) => path && setForm({ ...form, keyPath: path }))} {...tip(t("setupBrowse"))}><FolderOpen size={16} aria-hidden="true" /></button>
+        <button className="icon-button icon-button--large" type="button" onClick={() => void pickSshKeyPath().then((path) => path && setForm({ ...form, keyPath: path }))} {...tip(t("setupBrowse"))}><Icon name="folder-open" size={16} /></button>
       </span>
     </Field>
   );
@@ -102,11 +102,11 @@ function PasswordField({ form, setForm, t }: AuthFieldsProps) {
         <span className="server-form__picker">
           <input type={visible ? "text" : "password"} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="off" spellCheck={false} maxLength={256} required />
           <button className="icon-button icon-button--large" type="button" aria-pressed={visible} onClick={() => setVisible(!visible)} {...tip(t(visible ? "setupPasswordHide" : "setupPasswordShow"))}>
-            {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+            {visible ? <Icon name="eye-off" size={16} /> : <Icon name="eye" size={16} />}
           </button>
         </span>
       </Field>
-      {form.user.trim() === "root" && <p className="server-form__warning" role="note"><CircleAlert size={14} aria-hidden="true" />{t("setupRootWarning")}</p>}
+      {form.user.trim() === "root" && <p className="server-form__warning" role="note"><Icon name="circle-exclamation-point" size={16} />{t("setupRootWarning")}</p>}
     </>
   );
 }
@@ -114,7 +114,7 @@ function PasswordField({ form, setForm, t }: AuthFieldsProps) {
 function Field({ label, hint, narrow, children }: { label: string; hint?: string; narrow?: boolean; children: ReactNode }) {
   return (
     <label className="field" data-narrow={narrow || undefined}>
-      <span className="field__label">{label}{hint && <span className="field__hint" data-tip={hint} data-tip-side="start" tabIndex={0} role="img" aria-label={hint}><CircleHelp size={13} aria-hidden="true" /></span>}</span>
+      <span className="field__label">{label}{hint && <span className="field__hint" data-tip={hint} data-tip-side="start" tabIndex={0} role="img" aria-label={hint}><Icon name="circle-question-mark" size={16} /></span>}</span>
       {children}
     </label>
   );

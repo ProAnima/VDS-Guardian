@@ -1,5 +1,4 @@
 import type { CSSProperties, KeyboardEvent } from "react";
-import { CircleAlert, RefreshCw } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { RemoteBrowseEntry } from "../../shared/commands";
 import { tip } from "../../shared/tip";
@@ -9,6 +8,7 @@ import { RowFrame } from "./RowFrame";
 import { coveringAncestor } from "./selection";
 import type { TreeRow } from "./tree-rows";
 import { WorkCore } from "../WorkCore";
+import { Icon } from "../Icon";
 
 export interface FileRowContext {
   t: Translate;
@@ -31,7 +31,7 @@ export function EntryRow({ row, context }: { row: Of<"entry">; context: FileRowC
   const isDirectory = entry.kind === "directory";
   return (
     <RowFrame
-      depth={depth} icon={visual.Icon} tone={visual.tone} name={entry.name} dimmed={disabled && !covered} selected={selected}
+      depth={depth} icon={visual.icon} tone={visual.tone} name={entry.name} dimmed={disabled && !covered} selected={selected}
       open={isDirectory ? open : undefined} loading={loading} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
       onToggleOpen={isDirectory ? () => context.onToggleDirectory(entry.absolutePath) : undefined}
       hint={covered ? `${t("browserCoveredReason")} ${covered}` : unavailableReason(entry, t)}
@@ -46,7 +46,7 @@ export function MoreRow({ row, context }: { row: Of<"more">; context: FileRowCon
   return (
     <div className="tree-note" style={{ "--depth": row.depth } as CSSProperties} role="treeitem" aria-level={row.depth + 1} data-row="" tabIndex={-1} onKeyDown={clickOnEnter}>
       <button className="tree-note__action" disabled={row.loading} type="button" tabIndex={-1} onClick={() => context.onMore(row.path)}>
-        {row.loading && <WorkCore size={13} />}{context.t("browserMore")}
+        {row.loading && <WorkCore size={16} />}{context.t("browserMore")}
       </button>
     </div>
   );
@@ -56,11 +56,11 @@ export function NoteRow({ row, context }: { row: Of<"note">; context: FileRowCon
   const { t } = context;
   return (
     <div className="tree-note" data-note={row.note} role="treeitem" aria-level={row.depth + 1} data-row="" tabIndex={-1} style={{ "--depth": row.depth } as CSSProperties} onKeyDown={clickOnEnter}>
-      {row.note === "loading" && <WorkCore size={14} />}
+      {row.note === "loading" && <WorkCore size={16} />}
       {row.note === "empty" && <span>{t("browserEmpty")}</span>}
       {row.note === "failure" && <>
-        <CircleAlert size={14} aria-hidden="true" /><span role="alert">{row.text}</span>
-        <button className="tree-note__icon" type="button" tabIndex={-1} onClick={() => context.onReload(row.path ?? "/")} {...tip(t("browserRetry"))}><RefreshCw size={13} aria-hidden="true" /></button>
+        <Icon name="circle-exclamation-point" size={16} /><span role="alert">{row.text}</span>
+        <button className="tree-note__icon" type="button" tabIndex={-1} onClick={() => context.onReload(row.path ?? "/")} {...tip(t("browserRetry"))}><Icon name="refresh-cw" size={16} /></button>
       </>}
     </div>
   );

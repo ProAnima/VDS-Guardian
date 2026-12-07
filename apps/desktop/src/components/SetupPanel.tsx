@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { KeyRound, Settings2, X } from "lucide-react";
 import type { Translate } from "../i18n";
 import { tip } from "../shared/tip";
 import { useDrawerFocus } from "../shared/useDrawerFocus";
@@ -9,6 +8,7 @@ import { RecoveryImportPanel } from "./RecoveryImportPanel";
 import { RepositoryPanel } from "./RepositoryPanel";
 import { SetupStatusPanel } from "./SetupStatusPanel";
 import { SigningIdentityPanel } from "./SigningIdentityPanel";
+import { Icon } from "./Icon";
 
 interface SetupPanelProps {
   onManageServers: () => void;
@@ -32,7 +32,7 @@ export function SetupPanel({ onManageServers, initialTarget, refreshKey = 0, t }
     <main className="view view--backup">
       <BackupWorkspace
         onPlansChanged={resourcesChanged} resourcesRevision={resourcesRevision + refreshKey} t={t}
-        toolbarEnd={<button className="icon-button icon-button--large" type="button" data-active={settings.open || undefined} onClick={() => (settings.open ? closeSettings() : openSettings())} {...tip(t("backupSettingsTitle"))}><Settings2 size={17} aria-hidden="true" /></button>}
+        toolbarEnd={<button className="icon-button icon-button--large" type="button" data-active={settings.open || undefined} onClick={() => (settings.open ? closeSettings() : openSettings())} {...tip(t("backupSettingsTitle"))}><Icon name="settings-2" size={20} /></button>}
         notReady={<SetupStatusPanel onManageServers={onManageServers} onOpenSettings={openSettings} resourcesRevision={resourcesRevision + refreshKey} t={t} />}
       />
       {settings.open && <SettingsDrawer target={settings.target} onClose={closeSettings} onChanged={resourcesChanged} revision={resourcesRevision} t={t} />}
@@ -60,14 +60,14 @@ function SettingsDrawer({ target, revision, onChanged, onClose, t }: SettingsDra
   return (
     <aside className="drawer" ref={drawer} tabIndex={-1} role="dialog" aria-label={t("backupSettingsTitle")}>
       <header className="drawer__header">
-        <Settings2 size={16} aria-hidden="true" /><strong>{t("backupSettingsTitle")}</strong>
-        <button className="icon-button" type="button" onClick={onClose} {...tip(t("dismiss"))}><X size={15} aria-hidden="true" /></button>
+        <Icon name="settings-2" size={16} /><strong>{t("backupSettingsTitle")}</strong>
+        <button className="icon-button" type="button" onClick={onClose} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>
       </header>
       <div className="drawer__content">
         <div ref={protectionRef}><SigningIdentityPanel onIdentityChanged={onChanged} t={t} /></div>
         <div ref={storageRef}><RepositoryPanel onRepositoriesChanged={onChanged} t={t} /></div>
         <details className="drawer__more">
-          <summary><KeyRound size={15} aria-hidden="true" />{t("recoveryExportEyebrow")}</summary>
+          <summary><Icon name="key-round" size={16} />{t("recoveryExportEyebrow")}</summary>
           <RecoveryBundlePanel resourcesRevision={revision} t={t} />
           <RecoveryImportPanel onRepositoriesChanged={onChanged} t={t} />
         </details>

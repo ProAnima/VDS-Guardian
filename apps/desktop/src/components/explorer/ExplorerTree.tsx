@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type RefObject } from "react";
-import { CircleAlert, Container, HardDrive, RefreshCw } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
@@ -11,6 +10,7 @@ import { buildRows, type SectionId, type SectionState, type TreeRow } from "./tr
 import { useDockerTree } from "./useDockerTree";
 import { useFileTree } from "./useFileTree";
 import { WorkCore } from "../WorkCore";
+import { Icon } from "../Icon";
 
 interface ExplorerTreeProps {
   profileId: string;
@@ -57,13 +57,13 @@ function SectionRow({ row, t, actions, onToggle }: {
   const label = t(docker ? "explorerDocker" : "explorerFiles");
   return (
     <RowFrame
-      depth={0} icon={docker ? Container : HardDrive} tone="section" name={label} open={row.open} loading={row.loading}
+      depth={0} icon={docker ? "container" : "hard-drive"} tone="section" name={label} open={row.open} loading={row.loading}
       openLabel={t(row.open ? "explorerCollapse" : "explorerExpand")} onToggleOpen={onToggle} onReload={actions.reload}
       badge={row.count === undefined ? undefined : String(row.count)} hint={row.failed ? actions.failure : undefined}
     >
-      {row.failed && <CircleAlert className="tree-row__alert" size={14} aria-hidden="true" />}
+      {row.failed && <Icon name="circle-exclamation-point" className="tree-row__alert" size={16} />}
       <button className="tree-row__action" type="button" tabIndex={-1} disabled={row.loading} onClick={actions.reload} {...tip(actions.refresh)}>
-        {row.loading ? <WorkCore size={13} /> : <RefreshCw size={13} aria-hidden="true" />}
+        {row.loading ? <WorkCore size={16} /> : <Icon name="refresh-cw" size={16} />}
       </button>
     </RowFrame>
   );

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CircleAlert, CircleCheck, KeyRound } from "lucide-react";
 import {
   exportRecoveryBundle, hasTauriRuntime, listRepositories, pickRecoveryBundlePath,
   type RepositorySummary,
@@ -8,6 +7,7 @@ import { safeErrorText } from "../shared/safe-error";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 export function RecoveryBundlePanel({ resourcesRevision, t }: { resourcesRevision: number; t: Translate }) {
   const [repositories, setRepositories] = useState<RepositorySummary[]>([]);
@@ -31,17 +31,17 @@ export function RecoveryBundlePanel({ resourcesRevision, t }: { resourcesRevisio
     } catch (reason) { setError(errorText(reason, t)); } finally { setWorking(false); }
   };
   return <section className="repository-panel" aria-labelledby="recovery-bundle-title">
-    <PanelHeader id="recovery-bundle-title" icon={KeyRound} title={t("recoveryExportTitle")} hint={t("recoveryExportBody")} />
+    <PanelHeader id="recovery-bundle-title" icon={"key-round"} title={t("recoveryExportTitle")} hint={t("recoveryExportBody")} />
     <form className="repository-form" onSubmit={(event) => void submit(event)}>
       <label><span>{t("setupStorage")}</span><select value={repositoryId} onChange={(event) => setRepositoryId(event.target.value)} required>{repositories.map((item) => <option key={item.repositoryId} value={item.repositoryId}>{item.label}</option>)}</select></label>
       <label><span>{t("recoveryPassphrase")}</span><input type="password" value={passphrase} onChange={(event) => setPassphrase(event.target.value)} autoComplete="new-password" required /></label>
       <label><span>{t("recoveryPassphraseRepeat")}</span><input type="password" value={passphraseConfirmation} onChange={(event) => setPassphraseConfirmation(event.target.value)} autoComplete="new-password" required /></label>
       <label><span>{t("recoveryConfirmation")}</span><input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder={expected} required /></label>
-      <div className="repository-form__actions"><button className="button button--primary" disabled={working || !repositoryId || passphrase !== passphraseConfirmation || !hasTauriRuntime()} type="submit">{working ? <WorkCore size={16} /> : <KeyRound size={16} />}{working ? t("recoveryExporting") : t("recoveryExportAction")}</button></div>
+      <div className="repository-form__actions"><button className="button button--primary" disabled={working || !repositoryId || passphrase !== passphraseConfirmation || !hasTauriRuntime()} type="submit">{working ? <WorkCore size={16} /> : <Icon name="key-round" size={16} />}{working ? t("recoveryExporting") : t("recoveryExportAction")}</button></div>
     </form>
-    {message && <p className="repository-panel__success" role="status"><CircleCheck size={16} />{message}</p>}
-    {error && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{error}</p>}
-    {!hasTauriRuntime() && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{t("recoveryDesktopOnly")}</p>}
+    {message && <p className="repository-panel__success" role="status"><Icon name="circle-check" size={16} />{message}</p>}
+    {error && <p className="signing-panel__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{error}</p>}
+    {!hasTauriRuntime() && <p className="signing-panel__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{t("recoveryDesktopOnly")}</p>}
   </section>;
 }
 

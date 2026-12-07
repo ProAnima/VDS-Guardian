@@ -1,0 +1,15 @@
+# Third-party notices
+
+VDS Guardian is licensed under the Apache License 2.0 (`LICENSE`). The desktop interface ships the
+following third-party works, which come with ProAnima Brand and are copied into
+`apps/desktop/src/brand/` by `scripts/brand-assets.mjs`. Their licences travel with them in the
+same folder.
+
+| Work | Used for | Licence | Licence text |
+| --- | --- | --- | --- |
+| Inter (The Inter Project Authors) | interface font | SIL Open Font License 1.1 | `apps/desktop/src/brand/fonts/OFL-Inter.txt` |
+| JetBrains Mono (The JetBrains Mono Project Authors) | monospace font for paths and values | SIL Open Font License 1.1 | `apps/desktop/src/brand/fonts/OFL-JetBrainsMono.txt` |
+| Lucide icons, 1.88.0 (Lucide Icons and Contributors; parts from Feather, Cole Bemis) | interface icons, `apps/desktop/src/brand/pa-icons.js` | ISC; the Feather part under MIT | `apps/desktop/src/brand/LICENSE-Lucide.txt` |
+
+Not listed here yet: the licences of npm and Cargo dependencies built into the application. They
+belong in the About window of the product standard, which does not exist yet.

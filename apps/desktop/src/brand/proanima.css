@@ -1,4 +1,4 @@
-/* ProAnima Brand 2.6.1 — generated from tokens/tokens.json. Do not edit. */
+/* ProAnima Brand 2.6.2 — generated from tokens/tokens.json. Do not edit. */
 /* Dark is the default. Light: [data-theme="light"] or the OS preference when no data-theme is set. */
 /* Per product: put data-product="<id>" on the root; use var(--pa-accent). */
 :root {
@@ -22,7 +22,7 @@
   --pa-highlight: rgba(255,255,255,0.05);
   --pa-font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
   --pa-font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pa-font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --pa-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --pa-font-reading: "Literata", Georgia, serif;
   --pa-font-serif: "Cormorant Garamond", "Literata", Georgia, serif;
   --pa-radius-sm: 4px;
@@ -60,7 +60,7 @@
   --pa-press-scale: 0.98;
   --pa-focus-width: 2px;
   --pa-focus-offset: 2px;
-  --pa-scrim: rgba(5,7,10,0.72);
+  --pa-scrim: rgba(5,7,10,0.6);
   --pa-glass-alpha: 0.72;
   --pa-glass-blur: 16px;
   --pa-grid-step: 32px;
@@ -112,6 +112,24 @@
     --pa-grid-line: rgba(10,20,40,0.06);
     --pa-glow-alpha: 0.28;
     --pa-aura-alpha: 0.1;
+    --pa-data-1: #1393B0;
+    --pa-data-2: #C37506;
+    --pa-data-3: #897AE1;
+    --pa-data-4: #3B9B53;
+    --pa-data-5: #E15887;
+    --pa-data-6: #A58510;
+    --pa-data-7: #4D8AD9;
+    --pa-data-8: #D2694D;
+    --pa-data-seq-1: #E5EEF2;
+    --pa-data-seq-2: #B5D0D9;
+    --pa-data-seq-3: #86B3C1;
+    --pa-data-seq-4: #5596A9;
+    --pa-data-seq-5: #117991;
+    --pa-data-div-1: #E95066;
+    --pa-data-div-2: #F6A3A8;
+    --pa-data-div-3: #EBEFF5;
+    --pa-data-div-4: #8EC6AA;
+    --pa-data-div-5: #099A6B;
     color-scheme: light;
   }
 }
@@ -142,8 +160,28 @@
   --pa-grid-line: rgba(10,20,40,0.06);
   --pa-glow-alpha: 0.28;
   --pa-aura-alpha: 0.1;
+  --pa-data-1: #1393B0;
+  --pa-data-2: #C37506;
+  --pa-data-3: #897AE1;
+  --pa-data-4: #3B9B53;
+  --pa-data-5: #E15887;
+  --pa-data-6: #A58510;
+  --pa-data-7: #4D8AD9;
+  --pa-data-8: #D2694D;
+  --pa-data-seq-1: #E5EEF2;
+  --pa-data-seq-2: #B5D0D9;
+  --pa-data-seq-3: #86B3C1;
+  --pa-data-seq-4: #5596A9;
+  --pa-data-seq-5: #117991;
+  --pa-data-div-1: #E95066;
+  --pa-data-div-2: #F6A3A8;
+  --pa-data-div-3: #EBEFF5;
+  --pa-data-div-4: #8EC6AA;
+  --pa-data-div-5: #099A6B;
   color-scheme: light;
 }
+/* Sora has no glyphs for these languages: headings take the body face whole instead of mixing letters. */
+[lang|="ru"], [lang|="uk"], [lang|="be"], [lang|="bg"], [lang|="sr"], [lang|="mk"], [lang|="kk"], [lang|="ky"], [lang|="tg"], [lang|="mn"], [lang|="el"] { --pa-font-display: var(--pa-font-body); }
 [data-product="studio"] {
   --pa-accent-dark: #43D9FF;
   --pa-accent-light: #117991;
@@ -255,7 +293,7 @@
   --pa-dur-stagger: 50ms;
 }
 /* tempo:end */
-/* Data palette: charts, legends, node categories. Always with a label. */
+/* Data palette: charts, legends, node categories. Always with a label. The light theme takes its own values (in the light blocks above). */
 :root {
   --pa-data-1: #43D9FF;
   --pa-data-2: #FFA94D;

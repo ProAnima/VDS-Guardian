@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { CircleAlert, CircleCheck, FolderArchive, HardDrive, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   deleteRepository, hasTauriRuntime, initializeRepositoryRecovery, listRepositories,
   pickRepositoryPath, registerRepository, updateRepositoryPath,
@@ -10,21 +9,22 @@ import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { ResourceLoadFailure } from "./ResourceLoadFailure";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 const emptyForm: RepositoryRequest = { label: "", path: "" };
 
 export function RepositoryPanel({ onRepositoriesChanged, t }: { onRepositoriesChanged: () => void; t: Translate }) {
   const model = useRepository(onRepositoriesChanged, t);
   return <section className="repository-panel" aria-labelledby="repository-title">
-    <PanelHeader id="repository-title" icon={HardDrive} title={t("setupRepositoryTitle")} hint={t("setupRepositoryBody")}><span className="signing-state"><FolderArchive size={14} />{t("setupLocal")}</span></PanelHeader>
+    <PanelHeader id="repository-title" icon={"hard-drive"} title={t("setupRepositoryTitle")} hint={t("setupRepositoryBody")}><span className="signing-state"><Icon name="folder-archive" size={16} />{t("setupLocal")}</span></PanelHeader>
     {model.loadFailure
       ? <ResourceLoadFailure message={model.loadFailure} onRetry={() => void model.refresh()} retryLabel={t("readinessRefresh")} retrying={model.loading} />
       : <>{model.loading && <p className="server-list__empty">{t("readinessLoading")}</p>}
         {!model.loading && <RepositoryCards model={model} t={t} />}
-        {!model.loading && !model.formOpen && <button className="button button--secondary repository-panel__add" type="button" onClick={() => model.setFormOpen(true)}><Plus size={16} />{t("setupCreateRepository")}</button>}
+        {!model.loading && !model.formOpen && <button className="button button--secondary repository-panel__add" type="button" onClick={() => model.setFormOpen(true)}><Icon name="plus" size={16} />{t("setupCreateRepository")}</button>}
         {!model.loading && model.formOpen && <RepositoryForm model={model} t={t} />}</>}
-    {model.failure && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{model.failure}</p>}
-    {model.result && <p className="repository-panel__success"><CircleCheck size={16} />{model.result}</p>}
+    {model.failure && <p className="signing-panel__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{model.failure}</p>}
+    {model.result && <p className="repository-panel__success"><Icon name="circle-check" size={16} />{model.result}</p>}
   </section>;
 }
 
@@ -32,7 +32,7 @@ function RepositoryForm({ model, t }: { model: RepositoryModel; t: Translate }) 
   return <form className="repository-form" onSubmit={(event) => void model.submit(event)}>
     <label><span>{t("setupLabel")}</span><input value={model.form.label} onChange={(event) => model.setForm({ ...model.form, label: event.target.value })} required maxLength={128} /></label>
     <label><span>{t("setupFolder")}</span><span className="path-picker"><input value={model.form.path} onChange={(event) => model.setForm({ ...model.form, path: event.target.value })} placeholder={t("setupPathPlaceholder")} required /><button type="button" onClick={() => void model.pickNewPath()}>{t("setupBrowse")}</button></span></label>
-    <div className="repository-form__actions"><button className="button button--primary" disabled={model.working || !hasTauriRuntime()} type="submit">{model.working ? <WorkCore size={16} /> : <FolderArchive size={16} />}{model.working ? t("setupCreatingRepository") : t("setupCreateRepository")}</button>{model.repositories.length > 0 && <button className="text-button" type="button" onClick={() => model.setFormOpen(false)}>{t("repositoryCancel")}</button>}{!hasTauriRuntime() && <span className="signing-panel__desktop">{t("setupDesktopOnly")}</span>}</div>
+    <div className="repository-form__actions"><button className="button button--primary" disabled={model.working || !hasTauriRuntime()} type="submit">{model.working ? <WorkCore size={16} /> : <Icon name="folder-archive" size={16} />}{model.working ? t("setupCreatingRepository") : t("setupCreateRepository")}</button>{model.repositories.length > 0 && <button className="text-button" type="button" onClick={() => model.setFormOpen(false)}>{t("repositoryCancel")}</button>}{!hasTauriRuntime() && <span className="signing-panel__desktop">{t("setupDesktopOnly")}</span>}</div>
   </form>;
 }
 
@@ -51,7 +51,7 @@ function RepositoryCard({ repository, model, t }: { repository: RepositorySummar
     {!repository.recoveryReady && <button className="button button--secondary" type="button" disabled={model.working} onClick={() => void model.prepare(repository)}>{t("setupPrepareRecovery")}</button>}
     {editing && <RepositoryPathEditor model={model} t={t} />}
     {confirming && <RepositoryDeleteConfirmation repository={repository} model={model} t={t} />}
-    {!editing && !confirming && <div className="repository-card__actions"><button type="button" onClick={() => model.startEditing(repository)}><Pencil size={14} />{t("repositoryChangeFolder")}</button><button className="repository-card__remove" type="button" onClick={() => model.setConfirmingId(repository.repositoryId)}><Trash2 size={14} />{t("repositoryDelete")}</button></div>}
+    {!editing && !confirming && <div className="repository-card__actions"><button type="button" onClick={() => model.startEditing(repository)}><Icon name="pencil" size={16} />{t("repositoryChangeFolder")}</button><button className="repository-card__remove" type="button" onClick={() => model.setConfirmingId(repository.repositoryId)}><Icon name="trash" size={16} />{t("repositoryDelete")}</button></div>}
   </article>;
 }
 
@@ -64,7 +64,7 @@ function RepositoryPathEditor({ model, t }: { model: RepositoryModel; t: Transla
 }
 
 function RepositoryDeleteConfirmation({ repository, model, t }: { repository: RepositorySummary; model: RepositoryModel; t: Translate }) {
-  return <div className="repository-card__confirm" role="alert"><div><strong>{t("repositoryDeleteQuestion")}</strong><span>{t("repositoryDeleteWarning")}</span></div><div><button type="button" onClick={() => model.setConfirmingId(undefined)}>{t("repositoryCancel")}</button><button className="repository-card__delete-confirm" disabled={model.working} type="button" onClick={() => void model.remove(repository)}>{model.working ? <WorkCore size={14} /> : <Trash2 size={14} />}{t("repositoryDelete")}</button></div></div>;
+  return <div className="repository-card__confirm" role="alert"><div><strong>{t("repositoryDeleteQuestion")}</strong><span>{t("repositoryDeleteWarning")}</span></div><div><button type="button" onClick={() => model.setConfirmingId(undefined)}>{t("repositoryCancel")}</button><button className="repository-card__delete-confirm" disabled={model.working} type="button" onClick={() => void model.remove(repository)}>{model.working ? <WorkCore size={16} /> : <Icon name="trash" size={16} />}{t("repositoryDelete")}</button></div></div>;
 }
 
 function useRepository(onRepositoriesChanged: () => void, t: Translate) {

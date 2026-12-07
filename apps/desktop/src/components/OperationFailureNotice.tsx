@@ -1,6 +1,6 @@
-import { CircleAlert } from "lucide-react";
 import type { Translate } from "../i18n";
 import type { MessageKey } from "../i18n/messages-primary";
+import { Icon } from "./Icon";
 
 interface OperationFailureNoticeProps {
   message: string;
@@ -12,7 +12,7 @@ interface OperationFailureNoticeProps {
 export function OperationFailureNotice({ message, safe, changed, t }: OperationFailureNoticeProps) {
   return (
     <section className="operation-failure" role="alert">
-      <CircleAlert size={16} aria-hidden="true" />
+      <Icon name="circle-exclamation-point" size={16} />
       <div>
         <p>{message}</p>
         <p><strong>{t("failureSafeLabel")}</strong> {t(safe)}</p>

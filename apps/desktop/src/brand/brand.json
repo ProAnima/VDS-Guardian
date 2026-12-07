@@ -1,13 +1,24 @@
 {
   "source": "ProAnima Brand",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "product": "vds-guardian",
   "files": {
-    "proanima.css": "c52621d3d4542104bf1debfe4c8a7ef3ac258a22d1df0a368a67b32411d67e95",
-    "proanima-motion.css": "b8ae4b1898211fd2b49e5c8dbbacf41320fd6c2d9138c7a6d5f031512c8cf3c0",
-    "fonts/Inter.ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
-    "fonts/OFL-Inter.txt": "d36c5ba933a06d967511899c1985c93638bf797924dacf202a1943ccbea87294",
-    "fonts/JetBrainsMono.ttf": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
-    "fonts/OFL-JetBrainsMono.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+    "src/brand/proanima.css": "00d0b7d4de2f03773dc4794b9858097f9615ce78f9fe3bf7465600559c1bc196",
+    "src/brand/proanima-motion.css": "e488e37524ffc1c299c16a3b6278196339a9b1085d8d6bd1698373715879655a",
+    "src/brand/pa-icons.js": "96c9377c20043ae16787c9b64ba64591f3d859b63fe7f5203481ba6632273e3f",
+    "src/brand/pa-icons.d.ts": "bfc010b845fe552357b0aa9aa76dd20cbbacf2a4e0f1fedfbeb1eeda9593daf4",
+    "src/brand/LICENSE-Lucide.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "src/brand/vds-guardian-small.svg": "6074efd98fa79d8cea8b5a2f1728a8346321522d3cd1b1c07fabf2a0bc78d54c",
+    "src-tauri/icons/32x32.png": "42b50c270635d4cd8475cedd854b2f1028e48addf73c4685245a997a0accb864",
+    "src-tauri/icons/64x64.png": "666eea3b4131c509aa86c1b27581a5f8a3bc0afa9a3d8257070c2428d96e30c3",
+    "src-tauri/icons/128x128.png": "b23ecdb548e96dba9f8daabec7c6ddfafbaa7b50868deab4458cc59c58383c78",
+    "src-tauri/icons/128x128@2x.png": "6520f1fdbb4762a8f5f8df6362953cc8dc8492e8eecda746204138dab7763ce2",
+    "src-tauri/icons/icon.png": "bccc4822f683f7932c0b5df93ad63c80d48a0776987623b36c0f10069efdc6e6",
+    "src-tauri/icons/icon.ico": "c7688e06f6c9312fc292ab99a4dd713c1fa84970ce9b18f44998aa603f03b965",
+    "src-tauri/icons/icon.icns": "12b1fc304bda37c33ea74bd2ea62f76479672d65b43ef150daa148229ec60a39",
+    "src/brand/fonts/Inter.ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "src/brand/fonts/OFL-Inter.txt": "d36c5ba933a06d967511899c1985c93638bf797924dacf202a1943ccbea87294",
+    "src/brand/fonts/JetBrainsMono.ttf": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "src/brand/fonts/OFL-JetBrainsMono.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
   }
 }

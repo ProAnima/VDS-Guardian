@@ -56,16 +56,12 @@
 }
 
 /* Light mode. Tints are thinner, so a state colour written on its own tint still reads on a card.
-   The brand's data palette has one set of values, picked for the dark canvas: on light surfaces the
-   same hues are mixed half and half with the text colour (4.6:1 or more on every light surface). */
+   The data palette has its own light values in the brand (3:1 on light surfaces, enough for icons
+   and marks); tone colours paint icons only, never text, so the light theme needs nothing more here. */
 :root[data-theme="light"] {
   --accent-soft: color-mix(in srgb, var(--pa-accent) 8%, transparent);
   --success-soft: color-mix(in srgb, var(--pa-success) 8%, transparent);
   --amber-soft: color-mix(in srgb, var(--pa-warning) 8%, transparent);
-  --tone-folder: color-mix(in srgb, var(--pa-data-6) 50%, var(--pa-ink)); --tone-data: color-mix(in srgb, var(--pa-data-4) 50%, var(--pa-ink));
-  --tone-archive: color-mix(in srgb, var(--pa-data-3) 50%, var(--pa-ink)); --tone-media: color-mix(in srgb, var(--pa-data-7) 50%, var(--pa-ink));
-  --tone-code: color-mix(in srgb, var(--pa-data-1) 50%, var(--pa-ink)); --tone-secret: color-mix(in srgb, var(--pa-data-8) 50%, var(--pa-ink));
-  --tone-docker: color-mix(in srgb, var(--pa-data-7) 50%, var(--pa-ink));
 }
 
 * { box-sizing: border-box; }

@@ -1,14 +1,14 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { ChevronRight, type LucideIcon } from "lucide-react";
 import { tip } from "../../shared/tip";
 import type { EntryTone } from "./file-icons";
 import { WorkCore } from "../WorkCore";
+import { Icon, type IconName } from "../Icon";
 
 export interface RowCheck { checked: boolean; indeterminate?: boolean; disabled: boolean; label: string; onChange: () => void }
 
 export interface RowFrameProps {
   depth: number;
-  icon: LucideIcon;
+  icon: IconName;
   tone: EntryTone | "docker" | "section";
   name: string;
   /** Collapse/expand: `undefined` means the row has no children. */
@@ -33,7 +33,7 @@ export interface RowFrameProps {
 }
 
 export function RowFrame(props: RowFrameProps) {
-  const { depth, icon: Icon, tone, name, open, hint, check, selected, dimmed } = props;
+  const { depth, icon, tone, name, open, hint, check, selected, dimmed } = props;
   return (
     <div
       className="tree-row" role="treeitem" tabIndex={-1} data-row="" data-tone={tone}
@@ -45,7 +45,7 @@ export function RowFrame(props: RowFrameProps) {
     >
       <Chevron {...props} />
       {check ? <CheckBox check={check} /> : <span className="tree-row__gap" />}
-      <span className="tree-row__icon" data-tone={tone}><Icon size={16} aria-hidden="true" /></span>
+      <span className="tree-row__icon" data-tone={tone}><Icon name={icon} size={16} /></span>
       <span className="tree-row__name">{name}{props.detail && <code>{props.detail}</code>}{props.state && <i className="tree-row__state" data-state={props.state} aria-hidden="true" />}{props.badge && <b>{props.badge}</b>}</span>
       <span className="tree-row__meta">{props.size}</span>
       <time className="tree-row__meta" title={props.dateTitle}>{props.date}</time>
@@ -58,7 +58,7 @@ function Chevron({ open, loading, openLabel, onToggleOpen }: RowFrameProps) {
   if (open === undefined) return <span />;
   return (
     <button className="tree-row__chevron" type="button" tabIndex={-1} data-open={open || undefined} onClick={onToggleOpen} {...tip(openLabel ?? "")}>
-      {loading ? <WorkCore size={14} /> : <ChevronRight size={14} aria-hidden="true" />}
+      {loading ? <WorkCore size={16} /> : <Icon name="chevron-right" size={16} />}
     </button>
   );
 }

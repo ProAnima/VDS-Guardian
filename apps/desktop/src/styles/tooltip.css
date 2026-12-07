@@ -4,7 +4,7 @@
   border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
   color: var(--text); background: var(--surface-raised); box-shadow: var(--shadow);
   font-size: .7rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; text-align: start;
-  white-space: pre-line; pointer-events: none; animation: tip-in 120ms ease;
+  white-space: pre-line; pointer-events: none; animation: tip-in var(--pa-dur-fast) var(--pa-ease-enter);
 }
 @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tooltip { animation: none; } }

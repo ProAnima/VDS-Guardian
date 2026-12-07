@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { CircleAlert, CircleCheck, KeyRound } from "lucide-react";
 import {
   hasTauriRuntime, importRecoveryBundle, pickRecoveryBundleInput, pickRepositoryPath,
 } from "../shared/commands";
@@ -7,21 +6,22 @@ import { safeErrorText } from "../shared/safe-error";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 export function RecoveryImportPanel({ onRepositoriesChanged, t }: { onRepositoriesChanged: () => void; t: Translate }) {
   const model = useImportModel(onRepositoriesChanged, t);
   return <section className="repository-panel" aria-labelledby="recovery-import-title">
-    <PanelHeader id="recovery-import-title" icon={KeyRound} title={t("recoveryImportTitle")} hint={t("recoveryImportBody")} />
+    <PanelHeader id="recovery-import-title" icon={"key-round"} title={t("recoveryImportTitle")} hint={t("recoveryImportBody")} />
     <form className="repository-form" onSubmit={(event) => void model.submit(event)}>
       <label><span>{t("recoveryRepositoryId")}</span><input value={model.repositoryId} onChange={(event) => model.setRepositoryId(event.target.value)} required /></label>
       <PathField label={t("recoveryRepositoryFolder")} value={model.repositoryPath} onChange={model.setRepositoryPath} pick={pickRepositoryPath} t={t} />
       <PathField label={t("recoveryBundleFile")} value={model.inputPath} onChange={model.setInputPath} pick={pickRecoveryBundleInput} t={t} />
       <label><span>{t("recoveryPassphrase")}</span><input type="password" value={model.passphrase} onChange={(event) => model.setPassphrase(event.target.value)} required /></label>
       <label><span>{t("recoveryConfirmation")}</span><input value={model.confirmation} onChange={(event) => model.setConfirmation(event.target.value)} placeholder={`IMPORT RECOVERY BUNDLE FOR ${model.repositoryId}`} required /></label>
-      <div className="repository-form__actions"><button className="button button--primary" disabled={model.working || !hasTauriRuntime()} type="submit">{model.working ? <WorkCore size={16} /> : <KeyRound size={16} />}{model.working ? t("recoveryImporting") : t("recoveryImportAction")}</button></div>
+      <div className="repository-form__actions"><button className="button button--primary" disabled={model.working || !hasTauriRuntime()} type="submit">{model.working ? <WorkCore size={16} /> : <Icon name="key-round" size={16} />}{model.working ? t("recoveryImporting") : t("recoveryImportAction")}</button></div>
     </form>
-    {model.message && <p className="repository-panel__success" role="status"><CircleCheck size={16} />{model.message}</p>}
-    {model.error && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{model.error}</p>}
+    {model.message && <p className="repository-panel__success" role="status"><Icon name="circle-check" size={16} />{model.message}</p>}
+    {model.error && <p className="signing-panel__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{model.error}</p>}
   </section>;
 }
 

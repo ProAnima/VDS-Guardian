@@ -1,5 +1,5 @@
-import { CircleAlert, RefreshCw } from "lucide-react";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 interface ResourceLoadFailureProps {
   message: string;
@@ -10,10 +10,10 @@ interface ResourceLoadFailureProps {
 
 export function ResourceLoadFailure({ message, onRetry, retryLabel, retrying }: ResourceLoadFailureProps) {
   return <div className="resource-load-failure" role="alert">
-    <CircleAlert size={18} />
+    <Icon name="circle-exclamation-point" size={20} />
     <p>{message}</p>
     <button className="button button--secondary" disabled={retrying} onClick={onRetry} type="button">
-      {retrying ? <WorkCore size={15} /> : <RefreshCw size={15} />}{retryLabel}
+      {retrying ? <WorkCore size={16} /> : <Icon name="refresh-cw" size={16} />}{retryLabel}
     </button>
   </div>;
 }

@@ -1,4 +1,3 @@
-import { Ban, Boxes, Container, FolderInput, HardDrive } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import {
@@ -7,6 +6,7 @@ import {
 import { RowFrame } from "./RowFrame";
 import { hasItem, pathCoverage } from "./selection";
 import type { TreeRow } from "./tree-rows";
+import type { IconName } from "../Icon";
 
 export interface DockerRowContext {
   t: Translate;
@@ -25,7 +25,7 @@ export function ProjectRow({ row, context }: { row: Of<"project">; context: Dock
   const partial = !checked && project.containers.some((container) => selectableMounts(container).some((mount) => pathCoverage(items, mount.path ?? "") !== undefined));
   return (
     <RowFrame
-      depth={depth} icon={Boxes} tone="docker" name={project.id} open={open} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
+      depth={depth} icon="boxes" tone="docker" name={project.id} open={open} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
       onToggleOpen={() => context.onToggleNode(row.key)} state={project.active ? "active" : "stopped"} selected={checked}
       badge={String(project.containers.length)} hint={`${project.containers.length} ${t("dockerContainersCount")} · ${project.paths.length} ${t("dockerPathsCount")}`}
       check={{ checked, indeterminate: partial, disabled: false, label: `${t("browserSelect")} ${project.id}`, onChange: () => context.onSetDocker([group], !checked) }}
@@ -42,7 +42,7 @@ export function ContainerRow({ row, context }: { row: Of<"container">; context: 
   const coveredOnly = all && states.every((state) => state === "covered");
   return (
     <RowFrame
-      depth={depth} icon={Container} tone="docker" name={container.name} open={open} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
+      depth={depth} icon="container" tone="docker" name={container.name} open={open} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
       onToggleOpen={() => context.onToggleNode(row.key)} state={container.active ? "active" : "stopped"} dimmed={mounts.length === 0}
       selected={all && !coveredOnly} hint={mounts.length === 0 ? t("dockerNotPersistent") : coveredOnly ? t("browserCoveredReason") : undefined}
       check={{
@@ -69,9 +69,9 @@ export function MountRow({ row, context }: { row: Of<"mount">; context: DockerRo
   );
 }
 
-function mountIcon(mount: DockerMountNode) {
-  if (!mount.path) return Ban;
-  return mount.kind === "volume" ? HardDrive : FolderInput;
+function mountIcon(mount: DockerMountNode): IconName {
+  if (!mount.path) return "ban";
+  return mount.kind === "volume" ? "hard-drive" : "folder-input";
 }
 
 function mountHint(mount: DockerMountNode, coverage: ReturnType<typeof pathCoverage>, t: Translate): string | undefined {

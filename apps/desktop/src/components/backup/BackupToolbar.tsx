@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Archive, Server } from "lucide-react";
 import type { Translate } from "../../i18n";
 import type { RepositorySummary, SshProfileSummary } from "../../shared/commands";
+import { Icon } from "../Icon";
 
 interface BackupToolbarProps {
   profiles: SshProfileSummary[];
@@ -20,13 +20,13 @@ export function BackupToolbar(props: BackupToolbarProps) {
   return (
     <div className="backup-toolbar" role="toolbar" aria-label={t("backupChooseDataTitle")}>
       <label className="picker" data-tip={t("setupServer")}>
-        <Server size={15} aria-hidden="true" />
+        <Icon name="server" size={16} />
         <select value={props.profileId} disabled={props.disabled} aria-label={t("setupServer")} onChange={(event) => props.onProfile(event.target.value)}>
           {props.profiles.map((profile) => <option key={profile.profileId} value={profile.profileId}>{profile.label}</option>)}
         </select>
       </label>
       <label className="picker" data-tip={t("setupStorage")}>
-        <Archive size={15} aria-hidden="true" />
+        <Icon name="archive" size={16} />
         <select value={props.repositoryId} disabled={props.disabled} aria-label={t("setupStorage")} onChange={(event) => props.onRepository(event.target.value)}>
           {props.repositories.map((repository) => <option key={repository.repositoryId} value={repository.repositoryId}>{repository.label}</option>)}
         </select>

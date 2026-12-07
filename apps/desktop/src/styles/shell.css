@@ -5,9 +5,7 @@
 
 .sidebar { display: flex; z-index: 3; flex-direction: column; align-items: center; gap: 14px; padding: 12px 6px; background: var(--bg-elevated); border-inline-end: 1px solid var(--border-soft); }
 .brand { display: grid; place-items: center; padding: 2px 0 6px; }
-.brand__mark { width: 28px; height: 28px; fill: var(--surface-raised); stroke: var(--accent); stroke-width: 2.1; }
-.brand__mark .brand__v { fill: var(--accent); stroke: none; }
-.brand__mark circle { fill: var(--text); stroke: none; }
+.brand__mark { display: block; width: 28px; height: 28px; user-select: none; }
 .sidebar__nav { display: flex; flex-direction: column; gap: 4px; }
 .nav-button { display: grid; width: 38px; height: 38px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); color: var(--text-muted); background: transparent; cursor: pointer; transition: color var(--ease), background var(--ease); }
 .nav-button:hover { color: var(--text); background: var(--surface-hover); }

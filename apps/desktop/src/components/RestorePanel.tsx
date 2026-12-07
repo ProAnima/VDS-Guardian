@@ -1,4 +1,3 @@
-import { Archive, Check, ServerOff, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "../i18n";
 import { tip } from "../shared/tip";
@@ -11,21 +10,22 @@ import { DestinationBar } from "./restore/DestinationBar";
 import { PlanConfirm } from "./restore/PlanConfirm";
 import { useRestoreModel, type RestoreModel } from "./restore/useRestoreModel";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 interface RestorePanelProps { onManageBackups?: () => void; onManageServers?: () => void; refreshKey?: number; t: Translate }
 
 export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0, t }: RestorePanelProps) {
   const model = useRestoreModel(t, refreshKey);
   const { resources } = model;
-  if (resources.loading) return <main className="view"><div className="workspace-state"><WorkCore size={18} /><span>{t("readinessLoading")}</span></div></main>;
+  if (resources.loading) return <main className="view"><div className="workspace-state"><WorkCore size={20} /><span>{t("readinessLoading")}</span></div></main>;
   if (resources.failure) return <main className="view"><ResourceLoadFailure message={resources.failure} onRetry={resources.retry} retryLabel={t("readinessRefresh")} retrying={false} /></main>;
-  if (resources.repositories.length === 0) return <main className="view"><EmptyNotice icon={Archive} message={t("restoreNoRepositories")} action={t("navBackups")} onAction={onManageBackups} /></main>;
+  if (resources.repositories.length === 0) return <main className="view"><EmptyNotice icon={"archive"} message={t("restoreNoRepositories")} action={t("navBackups")} onAction={onManageBackups} /></main>;
   return (
     <main className="view">
       <section className="restore-workspace">
         <div className="backup-toolbar">
           <label className="picker" data-tip={t("restoreRepository")}>
-            <Archive size={15} aria-hidden="true" />
+            <Icon name="archive" size={16} />
             <select value={resources.repositoryId} aria-label={t("restoreRepository")} disabled={model.action.busy} onChange={(event) => resources.setRepositoryId(event.target.value)}>
               {resources.repositories.map((item) => <option key={item.repositoryId} value={item.repositoryId}>{item.label}</option>)}
             </select>
@@ -40,14 +40,14 @@ export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0,
 }
 
 function Loading({ label }: { label: string }): ReactNode {
-  return <div className="workspace-state"><WorkCore size={18} /><span>{label}</span></div>;
+  return <div className="workspace-state"><WorkCore size={20} /><span>{label}</span></div>;
 }
 
 function BackupsColumn({ model, t }: { model: RestoreModel; t: Translate }) {
   const { backups } = model;
   if (backups.loading) return <Loading label={t("restorePreviewing")} />;
   if (backups.failure) return <ResourceLoadFailure message={backups.failure} onRetry={backups.retry} retryLabel={t("readinessRefresh")} retrying={false} />;
-  if (backups.backups.length === 0) return <EmptyNotice icon={Archive} message={t("restoreNoBackups")} />;
+  if (backups.backups.length === 0) return <EmptyNotice icon={"archive"} message={t("restoreNoBackups")} />;
   return <BackupList backups={backups.backups} selectedId={backups.backupId} onSelect={backups.setBackupId} disabled={model.action.busy} t={t} />;
 }
 
@@ -60,7 +60,7 @@ function DetailColumn({ model, t, onManageServers }: { model: RestoreModel; t: T
     <>
       <BackupContents description={selection.description} t={t} />
       {resources.profiles.length === 0
-        ? <EmptyNotice icon={ServerOff} message={t("deployNoTargetProfiles")} action={t("addServer")} onAction={onManageServers} />
+        ? <EmptyNotice icon={"server-off"} message={t("deployNoTargetProfiles")} action={t("addServer")} onAction={onManageServers} />
         : action.plan ? <PlanConfirm model={model} plan={action.plan} t={t} /> : <DestinationBar model={model} t={t} />}
     </>
   );
@@ -71,7 +71,7 @@ function Feedback({ model, t }: { model: RestoreModel; t: Translate }) {
   if (!action.result && !action.failure) return null;
   return (
     <div className="backup-feedback restore-workspace__feedback">
-      {action.result && <p className="backup-feedback__ok" role="status"><Check size={15} aria-hidden="true" />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("dismiss"))}><X size={13} aria-hidden="true" /></button></p>}
+      {action.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button></p>}
       {action.failure && <OperationFailureNotice message={action.failure} safe="restoreFailureSafe" changed="restoreFailureChanged" t={t} />}
     </div>
   );

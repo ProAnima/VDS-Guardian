@@ -1,10 +1,10 @@
-import { ArrowLeft, CircleAlert, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import type { RestorePlan } from "./useRestoreAction";
 import type { RestoreModel } from "./useRestoreModel";
 import { WorkCore } from "../WorkCore";
+import { Icon } from "../Icon";
 
 /**
  * The last step before a restore. Everything the operator agrees to is spelled out as visible
@@ -22,15 +22,15 @@ export function PlanConfirm({ model, plan, t }: { model: RestoreModel; plan: Res
         <Fact label={t("deployTargetProfile")}>{server}</Fact>
         {plan.mode === "separate" ? <Fact label={t("restorePlanDestination")}><code>{plan.value.targetPath}</code></Fact> : <ReplaceFacts plan={plan.value} t={t} />}
       </dl>
-      {plan.mode === "replace" && <p className="confirm__rollback"><CircleAlert size={14} aria-hidden="true" />{t("restorePlanRollback")}</p>}
-      {conflicts.map((item) => <p className="confirm__conflict" key={item}><CircleAlert size={14} aria-hidden="true" />{conflictText(item, t)}</p>)}
+      {plan.mode === "replace" && <p className="confirm__rollback"><Icon name="circle-exclamation-point" size={16} />{t("restorePlanRollback")}</p>}
+      {conflicts.map((item) => <p className="confirm__conflict" key={item}><Icon name="circle-exclamation-point" size={16} />{conflictText(item, t)}</p>)}
       <code className="confirm__phrase" data-tip={t("restorePlanConfirmLabel")}>{phrase}</code>
       <div className="confirm__actions">
-        <button className="icon-button icon-button--large" type="button" disabled={action.busy} onClick={action.discardPlan} {...tip(t("restoreCancel"))}><ArrowLeft size={16} aria-hidden="true" /></button>
+        <button className="icon-button icon-button--large" type="button" disabled={action.busy} onClick={action.discardPlan} {...tip(t("restoreCancel"))}><Icon name="arrow-left" size={16} /></button>
         <input value={action.confirmation} onChange={(event) => action.setConfirmation(event.target.value)} placeholder={t("restoreConfirmPlaceholder")} aria-label={t("restorePlanConfirmLabel")} spellCheck={false} autoComplete="off" />
-        {action.runId && <button className="button button--secondary" type="button" disabled={action.cancelling} onClick={() => void action.cancel()}>{action.cancelling && <WorkCore size={15} />}{t("restoreCancelRunning")}</button>}
+        {action.runId && <button className="button button--secondary" type="button" disabled={action.cancelling} onClick={() => void action.cancel()}>{action.cancelling && <WorkCore size={16} />}{t("restoreCancelRunning")}</button>}
         <button className="button button--primary" type="button" disabled={action.busy || action.confirmation !== phrase || conflicts.length > 0} onClick={() => void action.execute()}>
-          {action.busy ? <WorkCore size={16} /> : <RotateCcw size={16} aria-hidden="true" />}
+          {action.busy ? <WorkCore size={16} /> : <Icon name="rotate-ccw" size={16} />}
           {action.busy ? t("restoreExecuting") : t("restoreExecute")}
         </button>
       </div>

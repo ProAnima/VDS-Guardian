@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, Fingerprint, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
 import type { Translate } from "../i18n";
 import {
   enrollSigningIdentity, getSigningIdentityStatus, hasTauriRuntime,
@@ -8,6 +7,7 @@ import {
 import { safeErrorText } from "../shared/safe-error";
 import { PanelHeader } from "./PanelHeader";
 import { WorkCore } from "./WorkCore";
+import { Icon } from "./Icon";
 
 interface SigningIdentityPanelProps { onIdentityChanged: () => void; t: Translate; }
 
@@ -17,7 +17,7 @@ export function SigningIdentityPanel({ onIdentityChanged, t }: SigningIdentityPa
     <section className="signing-panel" aria-labelledby="signing-identity-title">
       <SigningHeader state={model.status?.state} t={t} />
       <IdentityDetails status={model.status} t={t} />
-      {model.failure && <p className="signing-panel__error" role="alert"><CircleAlert size={16} />{model.failure}</p>}
+      {model.failure && <p className="signing-panel__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{model.failure}</p>}
       <SigningActions model={model} t={t} />
     </section>
   );
@@ -58,7 +58,7 @@ function useEnrollment(t: Translate, onIdentityChanged: () => void, setStatus: (
 function SigningHeader({ state, t }: { state: SigningIdentityState | undefined; t: Translate }) {
   const label = state ? t(stateLabel(state)) : t("signingLoading");
   const ready = state === "ready";
-  return <PanelHeader id="signing-identity-title" icon={ShieldCheck} title={t("signingTitle")} hint={t("signingBody")}><span className="signing-state" data-ready={ready || undefined}>{ready ? <CircleCheck size={14} /> : <Fingerprint size={14} />}{label}</span></PanelHeader>;
+  return <PanelHeader id="signing-identity-title" icon={"shield-check"} title={t("signingTitle")} hint={t("signingBody")}><span className="signing-state" data-ready={ready || undefined}>{ready ? <Icon name="circle-check" size={16} /> : <Icon name="fingerprint-pattern" size={16} />}{label}</span></PanelHeader>;
 }
 
 function IdentityDetails({ status, t }: { status: SigningIdentityStatus | undefined; t: Translate }) {
@@ -71,11 +71,11 @@ type SigningModel = ReturnType<typeof useSigningIdentity>;
 function SigningActions({ model, t }: { model: SigningModel; t: Translate }) {
   if (model.confirming) return <EnrollmentConfirmation model={model} t={t} />;
   const canEnroll = model.status !== undefined && model.status.state !== "ready" && hasTauriRuntime();
-  return <div className="signing-panel__actions"><button className="text-button" onClick={() => void model.refresh()} type="button"><RefreshCw size={15} />{t("signingRefresh")}</button>{canEnroll && <button className="button button--primary" onClick={() => model.setConfirming(true)} type="button"><KeyRound size={16} />{model.status?.state === "not_enrolled" ? t("signingStart") : t("signingFinish")}</button>}{!hasTauriRuntime() && <span className="signing-panel__desktop">{t("signingDesktopRequired")}</span>}</div>;
+  return <div className="signing-panel__actions"><button className="text-button" onClick={() => void model.refresh()} type="button"><Icon name="refresh-cw" size={16} />{t("signingRefresh")}</button>{canEnroll && <button className="button button--primary" onClick={() => model.setConfirming(true)} type="button"><Icon name="key-round" size={16} />{model.status?.state === "not_enrolled" ? t("signingStart") : t("signingFinish")}</button>}{!hasTauriRuntime() && <span className="signing-panel__desktop">{t("signingDesktopRequired")}</span>}</div>;
 }
 
 function EnrollmentConfirmation({ model, t }: { model: SigningModel; t: Translate }) {
-  return <div className="signing-confirm" aria-live="polite"><div><strong>{t("signingConfirmTitle")}</strong><p>{t("signingConfirmBody")}</p></div><label><input checked={model.acknowledged} onChange={(event) => model.setAcknowledged(event.target.checked)} type="checkbox" />{t("signingAcknowledge")}</label><div className="signing-confirm__actions"><button className="button button--secondary" disabled={model.enrolling} onClick={() => { model.setConfirming(false); model.setAcknowledged(false); }} type="button">{t("signingCancel")}</button><button className="button button--primary" disabled={!model.acknowledged || model.enrolling} onClick={() => void model.submit()} type="button">{model.enrolling ? <WorkCore size={16} /> : <KeyRound size={16} />}{model.enrolling ? t("signingCreating") : t("signingCreate")}</button></div></div>;
+  return <div className="signing-confirm" aria-live="polite"><div><strong>{t("signingConfirmTitle")}</strong><p>{t("signingConfirmBody")}</p></div><label><input checked={model.acknowledged} onChange={(event) => model.setAcknowledged(event.target.checked)} type="checkbox" />{t("signingAcknowledge")}</label><div className="signing-confirm__actions"><button className="button button--secondary" disabled={model.enrolling} onClick={() => { model.setConfirming(false); model.setAcknowledged(false); }} type="button">{t("signingCancel")}</button><button className="button button--primary" disabled={!model.acknowledged || model.enrolling} onClick={() => void model.submit()} type="button">{model.enrolling ? <WorkCore size={16} /> : <Icon name="key-round" size={16} />}{model.enrolling ? t("signingCreating") : t("signingCreate")}</button></div></div>;
 }
 
 function stateLabel(state: SigningIdentityState) {
