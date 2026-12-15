@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const ar = {
   appTagline: "النسخ الاحتياطية والاسترداد", navOverview: "نظرة عامة", navServers: "الخوادم",
-  navBackups: "النسخ الاحتياطية", navRestore: "استعادة", language: "اللغة",
-  theme: "المظهر", themeSystem: "النظام", themeLight: "فاتح",
-  themeDark: "داكن", addServer: "أضف الخادم",
+  navBackups: "النسخ الاحتياطية", navRestore: "استعادة", 
+  addServer: "أضف الخادم",
   lockedTitle: "العمليات المباشرة مقفلة", lockedBody: "أساس السلامة جاهز. يظل الوصول إلى الخادم معطلاً حتى يتم عزل المستودع واختبارات الاستعادة.", statusReady: "جاهز",
   statusInProgress: "قيد التقدم",
   securityBody: "تصبح النسخة الاحتياطية متاحة للاستعادة فقط بعد التحقق من محتوياتها وسلامتها.", signingTitle: "حماية النسخ الاحتياطية", signingBody: "قم بإنشاء مفتاح تحقق محلي للنسخ الاحتياطية الخاصة بك. يبقى سرها في مخزن بيانات اعتماد نظام التشغيل.",
@@ -69,9 +68,8 @@ export const ar = {
   repositoryChangeFolder: "تغيير المجلد", repositorySaveFolder: "حفظ المجلد", repositoryCancel: "إلغاء",
   repositoryDelete: "إزالة من التطبيق", repositoryDeleteQuestion: "هل تريد إزالة مساحة التخزين هذه من التطبيق؟", repositoryDeleteWarning: "ستبقى النسخ الاحتياطية على القرص دون تغيير.",
   repositoryDeleted: "تمت إزالة مساحة التخزين من التطبيق:", repositoryPathUpdated: "تم تغيير مجلد التخزين:", repositoryPathHint: "اختر مجلداً موجوداً لمساحة التخزين نفسها. لن يتم نقل الملفات.",
-  explorerFiles: "الملفات", explorerDocker: "Docker", explorerExpand: "توسيع", explorerCollapse: "طي", dockerNotPersistent: "وحدة مؤقتة وليست بيانات دائمة", dockerUnresolved: "تعذر تحديد مسار المضيف", reviewBack: "العودة إلى التحديد", dismiss: "إغلاق",
+  explorerFiles: "الملفات", explorerDocker: "Docker", explorerExpand: "توسيع", explorerCollapse: "طي", dockerNotPersistent: "وحدة مؤقتة وليست بيانات دائمة", dockerUnresolved: "تعذر تحديد مسار المضيف", reviewBack: "العودة إلى التحديد", 
   setupAuthKey: "مفتاح SSH", setupAuthPassword: "كلمة مرور الدخول", setupPassword: "كلمة المرور", setupPasswordHint: "تُحفظ في مخزن بيانات اعتماد نظام التشغيل فقط وتُرسل فقط بعد تطابق مفتاح المضيف الموثّق للخادم.", setupPasswordShow: "إظهار كلمة المرور", setupPasswordHide: "إخفاء كلمة المرور", setupRootWarning: "تسجيل الدخول بحساب root وكلمة مرور ممكن، لكن مستخدم نسخ احتياطي مخصص أكثر أماناً.",
   setupFetchHostKey: "جلب مفتاح مضيف الخادم", setupFingerprint: "البصمة", setupFingerprintHint: "قارنها ببصمة لوحة مزوّدك أو بمخرجات ssh-keygen -l قبل التأكيد.", setupVerifyFingerprint: "قارنتُ هذه البصمة ببصمة مزوّدي أو بقناة موثوقة أخرى.", setupFetchFailed: "تعذّرت قراءة مفتاح مضيف الخادم. تحقق من العنوان والمنفذ أو الصق المفتاح يدوياً.",
   serversAuthAgent: "مفتاح وكيل SSH",
-  dialogUnsavedTitle: "الإغلاق دون حفظ؟", dialogUnsavedBody: "سيُفقد ما أدخلته في هذه النافذة.", dialogUnsavedKeep: "متابعة التحرير", dialogUnsavedDiscard: "إغلاق دون حفظ",
 } satisfies Record<MessageKey, string>;

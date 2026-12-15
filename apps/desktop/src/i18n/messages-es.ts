@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const es = {
   appTagline: "Copias de seguridad y recuperación", navOverview: "Descripción general", navServers: "Servidores",
-  navBackups: "Copias de seguridad", navRestore: "Restaurar", language: "Idioma",
-  theme: "Tema", themeSystem: "Sistema", themeLight: "Luz",
-  themeDark: "oscuro", addServer: "Agregar servidor",
+  navBackups: "Copias de seguridad", navRestore: "Restaurar", 
+  addServer: "Agregar servidor",
   lockedTitle: "Las operaciones en vivo están bloqueadas", lockedBody: "La base de seguridad está lista. El acceso al servidor permanece deshabilitado hasta que pasen las pruebas de aislamiento y restauración del repositorio.", statusReady: "Listo",
   statusInProgress: "En progreso",
   securityBody: "Una copia de seguridad está disponible para restaurar solo después de que se hayan verificado su contenido e integridad.", signingTitle: "Proteger copias de seguridad", signingBody: "Cree una clave de verificación local para sus copias de seguridad. Su secreto permanece en el almacén de credenciales del sistema operativo.",
@@ -69,9 +68,8 @@ export const es = {
   repositoryChangeFolder: "Cambiar carpeta", repositorySaveFolder: "Guardar carpeta", repositoryCancel: "Cancelar",
   repositoryDelete: "Quitar de la aplicación", repositoryDeleteQuestion: "¿Quitar este almacenamiento de la aplicación?", repositoryDeleteWarning: "Las copias del disco permanecerán intactas.",
   repositoryDeleted: "Almacenamiento eliminado de la aplicación:", repositoryPathUpdated: "Carpeta de almacenamiento cambiada:", repositoryPathHint: "Elija una carpeta existente de este mismo almacenamiento. Los archivos no se mueven.",
-  explorerFiles: "Archivos", explorerDocker: "Docker", explorerExpand: "Expandir", explorerCollapse: "Contraer", dockerNotPersistent: "Montaje temporal, datos no persistentes", dockerUnresolved: "No se pudo resolver la ruta del host", reviewBack: "Volver a la selección", dismiss: "Cerrar",
+  explorerFiles: "Archivos", explorerDocker: "Docker", explorerExpand: "Expandir", explorerCollapse: "Contraer", dockerNotPersistent: "Montaje temporal, datos no persistentes", dockerUnresolved: "No se pudo resolver la ruta del host", reviewBack: "Volver a la selección", 
   setupAuthKey: "Clave SSH", setupAuthPassword: "Contraseña de acceso", setupPassword: "Contraseña", setupPasswordHint: "Se guarda solo en el almacén de credenciales del sistema y se envía únicamente cuando coincide la clave de host verificada del servidor.", setupPasswordShow: "Mostrar contraseña", setupPasswordHide: "Ocultar contraseña", setupRootWarning: "Entrar como root con contraseña funciona, pero un usuario de copias dedicado es más seguro.",
   setupFetchHostKey: "Obtener la clave de host del servidor", setupFingerprint: "Huella digital", setupFingerprintHint: "Compárela con la huella del panel de su proveedor o con la salida de ssh-keygen -l antes de confirmar.", setupVerifyFingerprint: "He comparado esta huella con la de mi proveedor o con otro canal de confianza.", setupFetchFailed: "No se pudo leer la clave de host del servidor. Compruebe la dirección y el puerto, o pegue la clave manualmente.",
   serversAuthAgent: "Clave del agente SSH",
-  dialogUnsavedTitle: "¿Cerrar sin guardar?", dialogUnsavedBody: "Lo que ha escrito en esta ventana se perderá.", dialogUnsavedKeep: "Seguir editando", dialogUnsavedDiscard: "Cerrar sin guardar",
 } satisfies Record<MessageKey, string>;

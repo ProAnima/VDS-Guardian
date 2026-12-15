@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import type { LocaleId } from "../i18n";
+import { resolveLocale, type LanguageSetting } from "../i18n";
 import {
   applyDocumentPreferences,
   createTranslator,
-  getInitialLocale,
+  getInitialLanguage,
   readTheme,
   resolveTheme,
   storageKeys,
+  systemLanguages,
   type ThemeId,
 } from "./preferences";
 
 export function usePreferences() {
-  const [locale, setLocale] = useState<LocaleId>(getInitialLocale);
+  const [language, setLanguage] = useState<LanguageSetting>(getInitialLanguage);
+  const [system, setSystem] = useState(systemLanguages);
+  const locale = resolveLocale(language, system);
   const [theme, setTheme] = useState<ThemeId>(() => readTheme(localStorage.getItem(storageKeys.theme)));
   const [systemDark, setSystemDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
   const resolvedTheme = resolveTheme(theme, systemDark);
@@ -19,19 +22,24 @@ export function usePreferences() {
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     const update = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    const updateLanguages = () => setSystem(systemLanguages());
     media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    addEventListener("languagechange", updateLanguages);
+    return () => {
+      media.removeEventListener("change", update);
+      removeEventListener("languagechange", updateLanguages);
+    };
   }, []);
 
   useEffect(() => {
     applyDocumentPreferences(locale, resolvedTheme);
-    localStorage.setItem(storageKeys.locale, locale);
+    localStorage.setItem(storageKeys.locale, language);
     localStorage.setItem(storageKeys.theme, theme);
-  }, [locale, resolvedTheme, theme]);
+  }, [language, locale, resolvedTheme, theme]);
 
   return useMemo(() => ({
-    locale, setLocale, theme, setTheme, resolvedTheme, t: createTranslator(locale),
-  }), [locale, resolvedTheme, theme]);
+    language, setLanguage, locale, theme, setTheme, resolvedTheme, t: createTranslator(locale),
+  }), [language, locale, resolvedTheme, theme]);
 }
 
 export type Preferences = ReturnType<typeof usePreferences>;

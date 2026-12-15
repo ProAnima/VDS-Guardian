@@ -8,6 +8,8 @@
 //   src/brand/proanima.css            tokens: surfaces, text, state and data colours, the product accent, tempo
 //   src/brand/proanima-motion.css     curves, the core and its states, reduced motion
 //   src/brand/pa-icons.js, .d.ts      the brand's UI icons (Lucide), used by components/Icon.tsx
+//   src/brand/pa-lang.js, .d.ts       the set of languages and the language choice, used by i18n/
+//   src/brand/l10n/<code>.json        the studio's shared strings in every language of the set
 //   src/brand/LICENSE-Lucide.txt      the licence of those icons (ISC, Feather icons MIT)
 //   src/brand/vds-guardian-small.svg  the product tile, the mark in the sidebar
 //   src/brand/fonts/                  Inter and JetBrains Mono with their licences
@@ -32,8 +34,12 @@ const VERSIONED = [
   ["dist/css/proanima-motion.css", "src/brand/proanima-motion.css"],
   ["dist/web/pa-icons.js", "src/brand/pa-icons.js"],
   ["dist/web/pa-icons.d.ts", "src/brand/pa-icons.d.ts"],
+  ["dist/web/pa-lang.js", "src/brand/pa-lang.js"],
 ];
+const LANGUAGES = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"];
 const PLAIN = [
+  ["dist/web/pa-lang.d.ts", "src/brand/pa-lang.d.ts"],
+  ...LANGUAGES.map((code) => [`dist/l10n/proanima-common.${code}.json`, `src/brand/l10n/${code}.json`]),
   ["vendor/lucide/LICENSE", "src/brand/LICENSE-Lucide.txt"],
   ["icons/products/vds-guardian-small.svg", "src/brand/vds-guardian-small.svg"],
   ["icons/platform/vds-guardian/png/vds-guardian-32.png", "src-tauri/icons/32x32.png"],

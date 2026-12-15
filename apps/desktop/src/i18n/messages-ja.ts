@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const ja = {
   appTagline: "バックアップとリカバリ", navOverview: "概要", navServers: "サーバー",
-  navBackups: "バックアップ", navRestore: "復元", language: "言語",
-  theme: "テーマ", themeSystem: "システム", themeLight: "ライト",
-  themeDark: "暗い", addServer: "サーバーの追加",
+  navBackups: "バックアップ", navRestore: "復元", 
+  addServer: "サーバーの追加",
   lockedTitle: "ライブ操作はロックされています", lockedBody: "安全の基盤が整いました。リポジトリの分離と復元のテストに合格するまで、サーバー アクセスは無効のままになります。", statusReady: "準備完了",
   statusInProgress: "進行中",
   securityBody: "バックアップは、その内容と整合性がチェックされた後にのみ復元可能になります。", signingTitle: "バックアップを保護する", signingBody: "バックアップ用のローカル検証キーを作成します。その秘密はオペレーティング システムの資格情報ストアに保存されます。",
@@ -69,9 +68,8 @@ export const ja = {
   repositoryChangeFolder: "フォルダーを変更", repositorySaveFolder: "フォルダーを保存", repositoryCancel: "キャンセル",
   repositoryDelete: "アプリから削除", repositoryDeleteQuestion: "このストレージをアプリから削除しますか？", repositoryDeleteWarning: "ディスク上のバックアップは変更されません。",
   repositoryDeleted: "ストレージをアプリから削除しました：", repositoryPathUpdated: "ストレージフォルダーを変更しました：", repositoryPathHint: "同じストレージの既存フォルダーを選択してください。ファイルは移動されません。",
-  explorerFiles: "ファイル", explorerDocker: "Docker", explorerExpand: "展開", explorerCollapse: "折りたたむ", dockerNotPersistent: "一時マウント（永続データではありません）", dockerUnresolved: "ホストパスを解決できません", reviewBack: "選択に戻る", dismiss: "閉じる",
+  explorerFiles: "ファイル", explorerDocker: "Docker", explorerExpand: "展開", explorerCollapse: "折りたたむ", dockerNotPersistent: "一時マウント（永続データではありません）", dockerUnresolved: "ホストパスを解決できません", reviewBack: "選択に戻る", 
   setupAuthKey: "SSH 鍵", setupAuthPassword: "ログインパスワード", setupPassword: "パスワード", setupPasswordHint: "OS の資格情報ストアにのみ保存され、サーバーの検証済みホスト鍵が一致した後にのみ送信されます。", setupPasswordShow: "パスワードを表示", setupPasswordHide: "パスワードを非表示", setupRootWarning: "root とパスワードでのログインは可能ですが、専用のバックアップユーザーの方が安全です。",
   setupFetchHostKey: "サーバーのホスト鍵を取得", setupFingerprint: "フィンガープリント", setupFingerprintHint: "確認する前に、プロバイダーのパネルまたは ssh-keygen -l の出力のフィンガープリントと照合してください。", setupVerifyFingerprint: "このフィンガープリントをプロバイダーまたは他の信頼できる経路のものと照合しました。", setupFetchFailed: "サーバーのホスト鍵を読み取れませんでした。アドレスとポートを確認するか、鍵を手動で貼り付けてください。",
   serversAuthAgent: "SSH エージェントの鍵",
-  dialogUnsavedTitle: "保存せずに閉じますか？", dialogUnsavedBody: "このウィンドウに入力した内容は失われます。", dialogUnsavedKeep: "編集を続ける", dialogUnsavedDiscard: "保存せずに閉じる",
 } satisfies Record<MessageKey, string>;

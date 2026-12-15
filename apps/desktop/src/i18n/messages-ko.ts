@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const ko = {
   appTagline: "백업 및 복구", navOverview: "개요", navServers: "서버",
-  navBackups: "백업", navRestore: "복원", language: "언어",
-  theme: "테마", themeSystem: "시스템", themeLight: "빛",
-  themeDark: "어둠", addServer: "서버 추가",
+  navBackups: "백업", navRestore: "복원", 
+  addServer: "서버 추가",
   lockedTitle: "실시간 작업이 잠겨 있습니다.", lockedBody: "안전 기반이 준비되었습니다. 저장소 격리 및 복원 테스트가 통과될 때까지 서버 액세스는 비활성화된 상태로 유지됩니다.", statusReady: "준비",
   statusInProgress: "진행 중",
   securityBody: "백업 내용과 무결성을 확인한 후에만 백업을 복원할 수 있습니다.", signingTitle: "백업 보호", signingBody: "백업을 위한 로컬 확인 키를 생성하세요. 그 비밀은 운영 체제 자격 증명 저장소에 있습니다.",
@@ -69,9 +68,8 @@ export const ko = {
   repositoryChangeFolder: "폴더 변경", repositorySaveFolder: "폴더 저장", repositoryCancel: "취소",
   repositoryDelete: "앱에서 제거", repositoryDeleteQuestion: "이 저장소를 앱에서 제거하시겠습니까?", repositoryDeleteWarning: "디스크의 백업은 그대로 유지됩니다.",
   repositoryDeleted: "앱에서 저장소 제거됨:", repositoryPathUpdated: "저장소 폴더 변경됨:", repositoryPathHint: "동일한 저장소의 기존 폴더를 선택하세요. 파일은 이동되지 않습니다.",
-  explorerFiles: "파일", explorerDocker: "Docker", explorerExpand: "펼치기", explorerCollapse: "접기", dockerNotPersistent: "임시 마운트이며 영구 데이터가 아닙니다", dockerUnresolved: "호스트 경로를 확인할 수 없습니다", reviewBack: "선택으로 돌아가기", dismiss: "닫기",
+  explorerFiles: "파일", explorerDocker: "Docker", explorerExpand: "펼치기", explorerCollapse: "접기", dockerNotPersistent: "임시 마운트이며 영구 데이터가 아닙니다", dockerUnresolved: "호스트 경로를 확인할 수 없습니다", reviewBack: "선택으로 돌아가기", 
   setupAuthKey: "SSH 키", setupAuthPassword: "로그인 비밀번호", setupPassword: "비밀번호", setupPasswordHint: "운영 체제 자격 증명 저장소에만 저장되며 서버의 검증된 호스트 키가 일치한 후에만 전송됩니다.", setupPasswordShow: "비밀번호 표시", setupPasswordHide: "비밀번호 숨기기", setupRootWarning: "root와 비밀번호로 로그인할 수 있지만 전용 백업 사용자가 더 안전합니다.",
   setupFetchHostKey: "서버 호스트 키 가져오기", setupFingerprint: "지문", setupFingerprintHint: "확인하기 전에 제공업체 패널의 지문 또는 ssh-keygen -l 출력과 비교하세요.", setupVerifyFingerprint: "이 지문을 제공업체 또는 다른 신뢰할 수 있는 경로의 지문과 비교했습니다.", setupFetchFailed: "서버의 호스트 키를 읽을 수 없습니다. 주소와 포트를 확인하거나 키를 직접 붙여넣으세요.",
   serversAuthAgent: "SSH 에이전트 키",
-  dialogUnsavedTitle: "저장하지 않고 닫을까요?", dialogUnsavedBody: "이 창에 입력한 내용이 사라집니다.", dialogUnsavedKeep: "계속 편집", dialogUnsavedDiscard: "저장하지 않고 닫기",
 } satisfies Record<MessageKey, string>;

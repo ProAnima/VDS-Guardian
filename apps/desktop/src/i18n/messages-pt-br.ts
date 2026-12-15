@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const ptBr = {
   appTagline: "Backups e recuperação", navOverview: "Visão geral", navServers: "Servidores",
-  navBackups: "Cópias de segurança", navRestore: "Restaurar", language: "Idioma",
-  theme: "Tema", themeSystem: "Sistema", themeLight: "Luz",
-  themeDark: "Escuro", addServer: "Adicionar servidor",
+  navBackups: "Cópias de segurança", navRestore: "Restaurar", 
+  addServer: "Adicionar servidor",
   lockedTitle: "As operações ao vivo estão bloqueadas", lockedBody: "A base de segurança está pronta. O acesso ao servidor permanece desativado até que os testes de isolamento e restauração do repositório sejam aprovados.", statusReady: "Pronto",
   statusInProgress: "Em andamento",
   securityBody: "Um backup fica disponível para restauração somente após seu conteúdo e integridade terem sido verificados.", signingTitle: "Proteja backups", signingBody: "Crie uma chave de verificação local para seus backups. Seu segredo permanece no armazenamento de credenciais do sistema operacional.",
@@ -69,9 +68,8 @@ export const ptBr = {
   repositoryChangeFolder: "Alterar pasta", repositorySaveFolder: "Salvar pasta", repositoryCancel: "Cancelar",
   repositoryDelete: "Remover do aplicativo", repositoryDeleteQuestion: "Remover este armazenamento do aplicativo?", repositoryDeleteWarning: "Os backups no disco permanecerão intactos.",
   repositoryDeleted: "Armazenamento removido do aplicativo:", repositoryPathUpdated: "Pasta de armazenamento alterada:", repositoryPathHint: "Escolha uma pasta existente deste mesmo armazenamento. Os arquivos não são movidos.",
-  explorerFiles: "Arquivos", explorerDocker: "Docker", explorerExpand: "Expandir", explorerCollapse: "Recolher", dockerNotPersistent: "Montagem temporária, dados não persistentes", dockerUnresolved: "Não foi possível resolver o caminho do host", reviewBack: "Voltar à seleção", dismiss: "Fechar",
+  explorerFiles: "Arquivos", explorerDocker: "Docker", explorerExpand: "Expandir", explorerCollapse: "Recolher", dockerNotPersistent: "Montagem temporária, dados não persistentes", dockerUnresolved: "Não foi possível resolver o caminho do host", reviewBack: "Voltar à seleção", 
   setupAuthKey: "Chave SSH", setupAuthPassword: "Senha de login", setupPassword: "Senha", setupPasswordHint: "Armazenada apenas no cofre de credenciais do sistema e enviada somente depois que a chave de host verificada do servidor coincidir.", setupPasswordShow: "Mostrar senha", setupPasswordHide: "Ocultar senha", setupRootWarning: "Entrar como root com senha funciona, mas um usuário de backup dedicado é mais seguro.",
   setupFetchHostKey: "Obter a chave de host do servidor", setupFingerprint: "Impressão digital", setupFingerprintHint: "Compare-a com a impressão digital do painel do seu provedor ou com a saída de ssh-keygen -l antes de confirmar.", setupVerifyFingerprint: "Comparei esta impressão digital com a do meu provedor ou de outro canal confiável.", setupFetchFailed: "Não foi possível ler a chave de host do servidor. Verifique o endereço e a porta ou cole a chave manualmente.",
   serversAuthAgent: "Chave do agente SSH",
-  dialogUnsavedTitle: "Fechar sem salvar?", dialogUnsavedBody: "O que você digitou nesta janela será perdido.", dialogUnsavedKeep: "Continuar editando", dialogUnsavedDiscard: "Fechar sem salvar",
 } satisfies Record<MessageKey, string>;

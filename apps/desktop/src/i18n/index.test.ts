@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { getDirection, localeIds, messages, resolveLocale } from ".";
+import { getDirection, localeIds, localeNames, messages, readLanguageSetting, resolveLocale } from ".";
 
 describe("localization registry", () => {
-  it("ships ten complete locales without fallback gaps", () => {
-    expect(localeIds).toHaveLength(10);
+  it("ships every language of the brand set, complete and in the brand's order", () => {
+    expect(localeIds).toEqual(["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]);
     const englishKeys = Object.keys(messages.en).sort();
     for (const locale of localeIds) {
       expect(Object.keys(messages[locale]).sort(), locale).toEqual(englishKeys);
       expect(Object.values(messages[locale]).every((value) => value.trim().length > 0), locale).toBe(true);
     }
+    expect(localeNames.hi).toBe("हिन्दी");
   });
 
   it("keeps Russian complete and production components free of hard-coded Cyrillic copy", () => {
@@ -33,11 +34,19 @@ describe("localization registry", () => {
     }
   });
 
-  it("resolves regional browser locales and RTL direction", () => {
-    expect(resolveLocale("ru-RU")).toBe("ru");
-    expect(resolveLocale("pt-PT")).toBe("pt-BR");
-    expect(resolveLocale("zh-TW")).toBe("zh-CN");
-    expect(resolveLocale("unknown")).toBe("en");
+  it("follows the brand's choice rule: saved, else system, else English", () => {
+    expect(resolveLocale("de", ["ru-RU"])).toBe("de");
+    expect(resolveLocale("system", ["ru-RU"])).toBe("ru");
+    expect(resolveLocale("system", ["pt-PT"])).toBe("pt-BR");
+    expect(resolveLocale("system", ["zh-TW"])).toBe("zh-Hans");
+    expect(resolveLocale("system", ["sw-KE"])).toBe("en");
     expect(getDirection("ar")).toBe("rtl");
+  });
+
+  it("reads saved values of earlier versions", () => {
+    expect(readLanguageSetting("zh-CN")).toBe("zh-Hans");
+    expect(readLanguageSetting("system")).toBe("system");
+    expect(readLanguageSetting(null)).toBe("system");
+    expect(readLanguageSetting("klingon")).toBe("system");
   });
 });

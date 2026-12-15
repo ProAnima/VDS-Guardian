@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const fr = {
   appTagline: "Sauvegardes et récupération", navOverview: "Aperçu", navServers: "Serveurs",
-  navBackups: "Sauvegardes", navRestore: "Restaurer", language: "Langue",
-  theme: "Thème", themeSystem: "Système", themeLight: "Lumière",
-  themeDark: "Sombre", addServer: "Ajouter un serveur",
+  navBackups: "Sauvegardes", navRestore: "Restaurer", 
+  addServer: "Ajouter un serveur",
   lockedTitle: "Les opérations en direct sont verrouillées", lockedBody: "Les bases de la sécurité sont prêtes. L'accès au serveur reste désactivé jusqu'à ce que les tests d'isolation et de restauration du référentiel réussissent.", statusReady: "Prêt",
   statusInProgress: "En cours",
   securityBody: "Une sauvegarde n'est disponible pour la restauration qu'après vérification de son contenu et de son intégrité.", signingTitle: "Protéger les sauvegardes", signingBody: "Créez une clé de vérification locale pour vos sauvegardes. Son secret reste dans le magasin d’informations d’identification du système d’exploitation.",
@@ -69,9 +68,8 @@ export const fr = {
   repositoryChangeFolder: "Changer de dossier", repositorySaveFolder: "Enregistrer le dossier", repositoryCancel: "Annuler",
   repositoryDelete: "Retirer de l’application", repositoryDeleteQuestion: "Retirer ce stockage de l’application ?", repositoryDeleteWarning: "Les sauvegardes sur le disque resteront intactes.",
   repositoryDeleted: "Stockage retiré de l’application :", repositoryPathUpdated: "Dossier de stockage modifié :", repositoryPathHint: "Choisissez un dossier existant de ce même stockage. Les fichiers ne sont pas déplacés.",
-  explorerFiles: "Fichiers", explorerDocker: "Docker", explorerExpand: "Développer", explorerCollapse: "Réduire", dockerNotPersistent: "Montage temporaire, données non persistantes", dockerUnresolved: "Chemin hôte introuvable", reviewBack: "Retour à la sélection", dismiss: "Fermer",
+  explorerFiles: "Fichiers", explorerDocker: "Docker", explorerExpand: "Développer", explorerCollapse: "Réduire", dockerNotPersistent: "Montage temporaire, données non persistantes", dockerUnresolved: "Chemin hôte introuvable", reviewBack: "Retour à la sélection", 
   setupAuthKey: "Clé SSH", setupAuthPassword: "Mot de passe de connexion", setupPassword: "Mot de passe", setupPasswordHint: "Stocké uniquement dans le magasin d’identifiants du système et envoyé seulement après correspondance de la clé d’hôte vérifiée du serveur.", setupPasswordShow: "Afficher le mot de passe", setupPasswordHide: "Masquer le mot de passe", setupRootWarning: "La connexion en root avec mot de passe fonctionne, mais un utilisateur de sauvegarde dédié est plus sûr.",
   setupFetchHostKey: "Récupérer la clé d’hôte du serveur", setupFingerprint: "Empreinte", setupFingerprintHint: "Comparez-la avec l’empreinte du panneau de votre hébergeur ou avec la sortie de ssh-keygen -l avant de confirmer.", setupVerifyFingerprint: "J’ai comparé cette empreinte avec celle de mon hébergeur ou d’un autre canal de confiance.", setupFetchFailed: "La clé d’hôte du serveur n’a pas pu être lue. Vérifiez l’adresse et le port, ou collez la clé manuellement.",
   serversAuthAgent: "Clé de l’agent SSH",
-  dialogUnsavedTitle: "Fermer sans enregistrer ?", dialogUnsavedBody: "Ce que vous avez saisi dans cette fenêtre sera perdu.", dialogUnsavedKeep: "Continuer la saisie", dialogUnsavedDiscard: "Fermer sans enregistrer",
 } satisfies Record<MessageKey, string>;

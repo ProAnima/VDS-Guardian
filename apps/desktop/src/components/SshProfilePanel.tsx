@@ -34,7 +34,7 @@ function Notices({ model, t }: { model: ServersModel; t: Translate }) {
   if (!model.result && !model.failure) return null;
   return (
     <div className="backup-feedback">
-      {model.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{model.result}<button className="icon-button" type="button" onClick={model.dismiss} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button></p>}
+      {model.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{model.result}<button className="icon-button" type="button" onClick={model.dismiss} {...tip(t("action.close"))}><Icon name="x" size={16} /></button></p>}
       {model.failure && <p className="servers-view__error" role="alert"><Icon name="circle-exclamation-point" size={16} />{model.failure}</p>}
     </div>
   );

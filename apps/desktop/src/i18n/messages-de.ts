@@ -2,9 +2,8 @@ import type { MessageKey } from "./messages-primary";
 
 export const de = {
   appTagline: "Backups und Wiederherstellung", navOverview: "Übersicht", navServers: "Server",
-  navBackups: "Backups", navRestore: "Wiederherstellen", language: "Sprache",
-  theme: "Thema", themeSystem: "System", themeLight: "Licht",
-  themeDark: "Dunkel", addServer: "Server hinzufügen",
+  navBackups: "Backups", navRestore: "Wiederherstellen", 
+  addServer: "Server hinzufügen",
   lockedTitle: "Der Live-Betrieb ist gesperrt", lockedBody: "Das Sicherheitsfundament ist fertig. Der Serverzugriff bleibt deaktiviert, bis die Repository-Isolations- und Wiederherstellungstests bestanden sind.", statusReady: "Bereit",
   statusInProgress: "In Bearbeitung",
   securityBody: "Eine Sicherung steht erst dann für die Wiederherstellung zur Verfügung, wenn ihr Inhalt und ihre Integrität überprüft wurden.", signingTitle: "Backups schützen", signingBody: "Erstellen Sie einen lokalen Verifizierungsschlüssel für Ihre Backups. Sein Geheimnis bleibt im Anmeldeinformationsspeicher des Betriebssystems.",
@@ -69,9 +68,8 @@ export const de = {
   repositoryChangeFolder: "Ordner ändern", repositorySaveFolder: "Ordner speichern", repositoryCancel: "Abbrechen",
   repositoryDelete: "Aus App entfernen", repositoryDeleteQuestion: "Diesen Speicher aus der App entfernen?", repositoryDeleteWarning: "Die Backups auf dem Datenträger bleiben unverändert.",
   repositoryDeleted: "Speicher aus der App entfernt:", repositoryPathUpdated: "Speicherordner geändert:", repositoryPathHint: "Wählen Sie einen vorhandenen Ordner desselben Speichers. Dateien werden nicht verschoben.",
-  explorerFiles: "Dateien", explorerDocker: "Docker", explorerExpand: "Aufklappen", explorerCollapse: "Zuklappen", dockerNotPersistent: "Temporärer Mount, keine persistenten Daten", dockerUnresolved: "Host-Pfad konnte nicht ermittelt werden", reviewBack: "Zurück zur Auswahl", dismiss: "Schließen",
+  explorerFiles: "Dateien", explorerDocker: "Docker", explorerExpand: "Aufklappen", explorerCollapse: "Zuklappen", dockerNotPersistent: "Temporärer Mount, keine persistenten Daten", dockerUnresolved: "Host-Pfad konnte nicht ermittelt werden", reviewBack: "Zurück zur Auswahl", 
   setupAuthKey: "SSH-Schlüssel", setupAuthPassword: "Login-Passwort", setupPassword: "Passwort", setupPasswordHint: "Wird nur im Anmeldeinformationsspeicher des Betriebssystems abgelegt und erst gesendet, wenn der geprüfte Hostschlüssel des Servers übereinstimmt.", setupPasswordShow: "Passwort anzeigen", setupPasswordHide: "Passwort verbergen", setupRootWarning: "Die Anmeldung als root mit Passwort funktioniert, aber ein eigener Backup-Benutzer ist sicherer.",
   setupFetchHostKey: "Hostschlüssel des Servers abrufen", setupFingerprint: "Fingerabdruck", setupFingerprintHint: "Vergleichen Sie ihn vor der Bestätigung mit dem Fingerabdruck im Anbieter-Panel oder der Ausgabe von ssh-keygen -l.", setupVerifyFingerprint: "Ich habe diesen Fingerabdruck mit dem meines Anbieters oder einem anderen vertrauenswürdigen Kanal verglichen.", setupFetchFailed: "Der Hostschlüssel des Servers konnte nicht gelesen werden. Prüfen Sie Adresse und Port oder fügen Sie den Schlüssel manuell ein.",
   serversAuthAgent: "Schlüssel aus dem SSH-Agenten",
-  dialogUnsavedTitle: "Ohne Speichern schließen?", dialogUnsavedBody: "Ihre Eingaben in diesem Fenster gehen verloren.", dialogUnsavedKeep: "Weiter bearbeiten", dialogUnsavedDiscard: "Ohne Speichern schließen",
 } satisfies Record<MessageKey, string>;

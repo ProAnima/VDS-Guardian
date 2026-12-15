@@ -1,10 +1,9 @@
 import type { MessageKey } from "./messages-primary";
 
-export const zhCn = {
+export const zhHans = {
   appTagline: "备份和恢复", navOverview: "概述", navServers: "服务器",
-  navBackups: "备份", navRestore: "恢复", language: "语言",
-  theme: "主题", themeSystem: "系统", themeLight: "光",
-  themeDark: "黑暗", addServer: "添加服务器",
+  navBackups: "备份", navRestore: "恢复", 
+  addServer: "添加服务器",
   lockedTitle: "实时操作被锁定", lockedBody: "安全基础已准备就绪。在存储库隔离和恢复测试通过之前，服务器访问将保持禁用状态。", statusReady: "准备好",
   statusInProgress: "进行中",
   securityBody: "仅在检查其内容和完整性后，备份才可用于恢复。", signingTitle: "保护备份", signingBody: "为您的备份创建本地验证密钥。它的秘密位于操作系统凭证存储中。",
@@ -69,9 +68,8 @@ export const zhCn = {
   repositoryChangeFolder: "更改文件夹", repositorySaveFolder: "保存文件夹", repositoryCancel: "取消",
   repositoryDelete: "从应用中移除", repositoryDeleteQuestion: "从应用中移除此存储？", repositoryDeleteWarning: "磁盘上的备份将保持不变。",
   repositoryDeleted: "已从应用中移除存储：", repositoryPathUpdated: "存储文件夹已更改：", repositoryPathHint: "请选择同一存储的现有文件夹。文件不会被移动。",
-  explorerFiles: "文件", explorerDocker: "Docker", explorerExpand: "展开", explorerCollapse: "折叠", dockerNotPersistent: "临时挂载，非持久数据", dockerUnresolved: "无法解析主机路径", reviewBack: "返回选择", dismiss: "关闭",
+  explorerFiles: "文件", explorerDocker: "Docker", explorerExpand: "展开", explorerCollapse: "折叠", dockerNotPersistent: "临时挂载，非持久数据", dockerUnresolved: "无法解析主机路径", reviewBack: "返回选择", 
   setupAuthKey: "SSH 密钥", setupAuthPassword: "登录密码", setupPassword: "密码", setupPasswordHint: "仅保存在操作系统的凭据存储中，并且只有在服务器已验证的主机密钥匹配后才会发送。", setupPasswordShow: "显示密码", setupPasswordHide: "隐藏密码", setupRootWarning: "使用 root 和密码登录可行，但使用专用备份用户更安全。",
   setupFetchHostKey: "获取服务器主机密钥", setupFingerprint: "指纹", setupFingerprintHint: "确认前，请将其与服务商面板中的指纹或 ssh-keygen -l 的输出进行比对。", setupVerifyFingerprint: "我已将此指纹与服务商或其他可信渠道提供的指纹进行比对。", setupFetchFailed: "无法读取服务器的主机密钥。请检查地址和端口，或手动粘贴密钥。",
   serversAuthAgent: "SSH 代理中的密钥",
-  dialogUnsavedTitle: "不保存就关闭吗？", dialogUnsavedBody: "您在此窗口中输入的内容将会丢失。", dialogUnsavedKeep: "继续编辑", dialogUnsavedDiscard: "不保存并关闭",
 } satisfies Record<MessageKey, string>;

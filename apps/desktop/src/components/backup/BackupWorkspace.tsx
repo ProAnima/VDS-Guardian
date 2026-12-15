@@ -59,7 +59,7 @@ function Feedback({ run, t }: { run: ReturnType<typeof useCaptureRun>; t: Transl
   if (!run.result && !run.failure) return null;
   return (
     <div className="backup-feedback">
-      {run.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{run.result}<button className="icon-button" type="button" onClick={run.dismissResult} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button></p>}
+      {run.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{run.result}<button className="icon-button" type="button" onClick={run.dismissResult} {...tip(t("action.close"))}><Icon name="x" size={16} /></button></p>}
       {run.failure && <OperationFailureNotice message={run.failure} safe="captureFailureSafe" changed="captureFailureChanged" t={t} />}
     </div>
   );

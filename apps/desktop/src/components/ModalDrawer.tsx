@@ -36,7 +36,7 @@ export function ModalDrawer({ title, icon, onClose, unsaved, children, t }: Moda
       onCancel={(event) => { event.preventDefault(); requestClose(); }}>
       <header className="drawer__header">
         <Icon name={icon} size={16} /><strong>{title}</strong>
-        <button className="icon-button" type="button" onClick={requestClose} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>
+        <button className="icon-button" type="button" onClick={requestClose} {...tip(t("action.close"))}><Icon name="x" size={16} /></button>
       </header>
       <UnsavedInputContext.Provider value={fields}>{children}</UnsavedInputContext.Provider>
       {asking && <UnsavedQuestion onKeep={() => setAsking(false)} onDiscard={() => { setAsking(false); onClose(); }} t={t} />}

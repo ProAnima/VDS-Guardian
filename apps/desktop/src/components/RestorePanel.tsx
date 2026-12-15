@@ -71,7 +71,7 @@ function Feedback({ model, t }: { model: RestoreModel; t: Translate }) {
   if (!action.result && !action.failure) return null;
   return (
     <div className="backup-feedback restore-workspace__feedback">
-      {action.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button></p>}
+      {action.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("action.close"))}><Icon name="x" size={16} /></button></p>}
       {action.failure && <OperationFailureNotice message={action.failure} safe="restoreFailureSafe" changed="restoreFailureChanged" t={t} />}
     </div>
   );

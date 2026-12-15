@@ -269,7 +269,7 @@ describe("password login enrollment", () => {
     const escape = () => act(async () => { dialog()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
     await escape();
     expect(container.querySelector("dialog.unsaved-question")).not.toBeNull();
-    await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "dialogUnsavedDiscard")?.click());
+    await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "dialog.unsaved.discard")?.click());
     expect(dialog()).toBeNull();
     expect(container.textContent).toContain("serversEmpty");
   });

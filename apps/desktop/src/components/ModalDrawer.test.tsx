@@ -47,7 +47,7 @@ describe("modal drawer (ProAnima Brand dialogs)", () => {
     await render();
     await escape(drawer());
     expect(onClose).toHaveBeenCalledOnce();
-    await act(async () => button("dismiss").click());
+    await act(async () => button("action.close").click());
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(question()).toBeNull();
   });
@@ -58,8 +58,8 @@ describe("modal drawer (ProAnima Brand dialogs)", () => {
     await escape(container.querySelector("input") as HTMLInputElement);
     expect(onClose).not.toHaveBeenCalled();
     expect(question()?.open).toBe(true);
-    expect(question()?.textContent).toContain("dialogUnsavedTitle");
-    expect(document.activeElement?.textContent).toBe("dialogUnsavedKeep");
+    expect(question()?.textContent).toContain("dialog.unsaved.title");
+    expect(document.activeElement?.textContent).toBe("dialog.unsaved.keep");
     await escape(question() as HTMLDialogElement);
     expect(question()).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
@@ -69,9 +69,9 @@ describe("modal drawer (ProAnima Brand dialogs)", () => {
   it("closes after Close without saving, and asks for the cross as for Esc", async () => {
     await render();
     await type("vds-1");
-    await act(async () => button("dismiss").click());
+    await act(async () => button("action.close").click());
     expect(question()).not.toBeNull();
-    await act(async () => button("dialogUnsavedDiscard").click());
+    await act(async () => button("dialog.unsaved.discard").click());
     expect(onClose).toHaveBeenCalledOnce();
   });
 

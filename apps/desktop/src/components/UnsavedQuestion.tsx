@@ -24,11 +24,11 @@ export function UnsavedQuestion({ onKeep, onDiscard, t }: { onKeep: () => void; 
   return (
     <dialog ref={dialog} className="unsaved-question pa-pop" role="alertdialog" aria-labelledby={`${id}title`} aria-describedby={`${id}body`}
       onKeyDown={onKeyDown} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onKeep(); }}>
-      <h2 id={`${id}title`}>{t("dialogUnsavedTitle")}</h2>
-      <p id={`${id}body`}>{t("dialogUnsavedBody")}</p>
+      <h2 id={`${id}title`}>{t("dialog.unsaved.title")}</h2>
+      <p id={`${id}body`}>{t("dialog.unsaved.body")}</p>
       <footer className="unsaved-question__actions">
-        <button className="button button--secondary" type="button" onClick={onDiscard}>{t("dialogUnsavedDiscard")}</button>
-        <button className="button button--primary" type="button" ref={keep} onClick={onKeep}>{t("dialogUnsavedKeep")}</button>
+        <button className="button button--secondary" type="button" onClick={onDiscard}>{t("dialog.unsaved.discard")}</button>
+        <button className="button button--primary" type="button" ref={keep} onClick={onKeep}>{t("dialog.unsaved.keep")}</button>
       </footer>
     </dialog>
   );
