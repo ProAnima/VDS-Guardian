@@ -151,8 +151,10 @@ The desktop navigation is a sidebar rail with three views. Servers is the home
 view: every saved server with its login method, its backup status from
 `backup_status` (a health dot, last backup and size, the last 14 outcomes; ADR
 0019), a per-row Back up action that opens Backup on that server, enrollment
-and deletion; only the setup steps still open appear above the list. Backup and
-Restore follow. The Backup
+and deletion; only the setup steps still open appear above the list. The
+server's name opens its card: the on-demand `server_report` (system, uptime,
+load, memory, disks, Docker containers, failed services; ADR 0020), read when
+the card opens and on request. Backup and Restore follow. The Backup
 view owns capture; its settings drawer holds signing ("protection"),
 repository storage, and the recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without

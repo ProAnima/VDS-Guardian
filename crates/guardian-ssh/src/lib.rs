@@ -11,6 +11,7 @@ mod push;
 mod remote_browser;
 mod remote_commands;
 mod secret_identity;
+mod server_report;
 mod stream;
 mod target;
 
@@ -28,6 +29,10 @@ pub use remote_browser::SshRemoteBrowserAdapter;
 pub use secret_identity::{
     SshIdentity, init_password_helper, password_logins_available,
     register_current_executable_as_password_helper, register_password_helper,
+};
+pub use server_report::{
+    MAX_REPORT_OUTPUT_BYTES, REPORT_TIMEOUT, SshServerReportAdapter, parse_server_report,
+    server_report_command,
 };
 pub use target::{PinnedHost, RemoteCapturePlan, SshUser};
 

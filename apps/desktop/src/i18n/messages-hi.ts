@@ -122,4 +122,5 @@ export const hi = {
   setupFetchFailed: "सर्वर की होस्ट कुंजी पढ़ी नहीं जा सकी। पता और पोर्ट जाँचें, या कुंजी मैन्युअल रूप से पेस्ट करें।",
   serversAuthAgent: "SSH एजेंट कुंजी",
   serverBackupNever: "अभी कोई बैकअप नहीं", serverBackupDone: "बैकअप बन गया", serverBackupFailed: "पिछला रन विफल रहा", serverBackupCancelled: "पिछला रन रद्द हुआ", serverBackupRecent: "हाल के रन", serverBackupCount: "बैकअप", serverBackupNow: "बैकअप लें", serverFailureTransport: "सर्वर से संपर्क नहीं हो सका", serverFailureDiskSpace: "स्टोरेज में जगह नहीं है", storageUnavailable: "स्टोरेज उपलब्ध नहीं",
+  reportOpen: "सर्वर की स्थिति", reportRefresh: "अभी जाँचें", reportFailed: "रिपोर्ट नहीं मिल सकी", reportUptime: "चालू रहने का समय", reportLoad: "लोड (1, 5, 15 मिनट)", reportCpus: "प्रोसेसर", reportMemory: "मेमोरी", reportSwap: "स्वैप", reportContainers: "कंटेनर", reportDockerUnavailable: "Docker तक पहुँच नहीं", reportFailedUnits: "विफल सेवाएँ",
 } satisfies Record<MessageKey, string>;

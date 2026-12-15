@@ -12,14 +12,15 @@ interface ServerListProps {
   model: ServersModel;
   status: Map<string, ServerBackupStatus>;
   onBackup: (profileId: string) => void;
+  onOpen: (profile: SshProfileSummary) => void;
   t: Translate;
 }
 
-export function ServerList({ model, status, onBackup, t }: ServerListProps) {
+export function ServerList({ model, status, onBackup, onOpen, t }: ServerListProps) {
   const { list } = model;
   return (
     <ul className="server-rows" aria-label={t("serverManagerTitle")}>
-      {list.profiles.map((profile) => <ServerRow key={profile.profileId} profile={profile} status={status.get(profile.profileId)} model={model} onBackup={onBackup} t={t} />)}
+      {list.profiles.map((profile) => <ServerRow key={profile.profileId} profile={profile} status={status.get(profile.profileId)} model={model} onBackup={onBackup} onOpen={onOpen} t={t} />)}
     </ul>
   );
 }
@@ -29,10 +30,11 @@ interface ServerRowProps {
   status: ServerBackupStatus | undefined;
   model: ServersModel;
   onBackup: (profileId: string) => void;
+  onOpen: (profile: SshProfileSummary) => void;
   t: Translate;
 }
 
-function ServerRow({ profile, status, model, onBackup, t }: ServerRowProps) {
+function ServerRow({ profile, status, model, onBackup, onOpen, t }: ServerRowProps) {
   const { list } = model;
   const confirming = list.confirmingId === profile.profileId;
   const deleting = list.deletingId === profile.profileId;
@@ -46,7 +48,7 @@ function ServerRow({ profile, status, model, onBackup, t }: ServerRowProps) {
   return (
     <li className="server-row" data-confirming={confirming || undefined}>
       <span className="server-row__icon" data-health={serverHealth(status)}><Icon name="server" size={20} /></span>
-      <strong>{profile.label}</strong>
+      <button className="server-row__name" type="button" onClick={() => onOpen(profile)} {...tip(`${t("reportOpen")} ${profile.label}`)}>{profile.label}</button>
       <code>{profile.user}@{profile.host}:{profile.port}</code>
       <ServerBackupCell status={status} t={t} />
       <AuthBadge kind={profile.authKind} t={t} />

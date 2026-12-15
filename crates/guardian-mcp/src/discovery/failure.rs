@@ -40,6 +40,18 @@ impl DiscoveryFailure {
             message: "The requested server directory could not be read safely.",
         }
     }
+    pub(super) fn server_unreachable() -> Self {
+        Self {
+            code: "server_unreachable",
+            message: "The server did not answer.",
+        }
+    }
+    pub(super) fn report_rejected() -> Self {
+        Self {
+            code: "server_report_rejected",
+            message: "The server's answer could not be read safely.",
+        }
+    }
     pub(super) fn rejected() -> Self {
         Self {
             code: "listing_rejected",

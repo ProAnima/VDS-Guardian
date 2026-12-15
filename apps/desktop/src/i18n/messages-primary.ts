@@ -52,6 +52,7 @@ export const en = {
   setupFetchHostKey: "Fetch the server's host key", setupFingerprint: "Fingerprint", setupFingerprintHint: "Compare this with the fingerprint in your provider's panel or the output of ssh-keygen -l before confirming.", setupVerifyFingerprint: "I compared this fingerprint with one from my provider or another trusted channel.", setupFetchFailed: "The server's host key could not be read. Check the address and port, or paste the key manually.",
   serversAuthAgent: "SSH agent key",
   serverBackupNever: "No backups yet", serverBackupDone: "Backup created", serverBackupFailed: "Last run failed", serverBackupCancelled: "Last run cancelled", serverBackupRecent: "Recent runs", serverBackupCount: "Backups", serverBackupNow: "Back up", serverFailureTransport: "Server could not be reached", serverFailureDiskSpace: "Storage is out of space", storageUnavailable: "Storage unavailable",
+  reportOpen: "Server health", reportRefresh: "Check now", reportFailed: "Could not get the report", reportUptime: "Uptime", reportLoad: "Load (1, 5, 15 min)", reportCpus: "Processors", reportMemory: "Memory", reportSwap: "Swap", reportContainers: "Containers", reportDockerUnavailable: "No access to Docker", reportFailedUnits: "Failed services",
 } as const;
 export type MessageKey = keyof typeof en;
 export type Messages = Partial<Record<MessageKey, string>>;
@@ -111,4 +112,5 @@ export const ru = {
   setupFetchHostKey: "Получить ключ сервера", setupFingerprint: "Отпечаток", setupFingerprintHint: "Сверьте его с отпечатком в панели провайдера или с выводом ssh-keygen -l, прежде чем подтверждать.", setupVerifyFingerprint: "Я сверил этот отпечаток с данными провайдера или другим доверенным способом.", setupFetchFailed: "Не удалось прочитать ключ сервера. Проверьте адрес и порт или вставьте ключ вручную.",
   serversAuthAgent: "Ключ из SSH-агента",
   serverBackupNever: "Бэкапов пока нет", serverBackupDone: "Бэкап создан", serverBackupFailed: "Последний запуск не удался", serverBackupCancelled: "Последний запуск отменён", serverBackupRecent: "Последние запуски", serverBackupCount: "Бэкапов", serverBackupNow: "Сделать бэкап", serverFailureTransport: "Сервер не ответил", serverFailureDiskSpace: "В хранилище не хватает места", storageUnavailable: "Хранилище недоступно",
+  reportOpen: "Состояние сервера", reportRefresh: "Опросить", reportFailed: "Не удалось получить отчёт", reportUptime: "Работает без перезагрузки", reportLoad: "Нагрузка (1, 5, 15 мин)", reportCpus: "Процессоры", reportMemory: "Память", reportSwap: "Подкачка", reportContainers: "Контейнеры", reportDockerUnavailable: "Нет доступа к Docker", reportFailedUnits: "Службы со сбоем",
 };

@@ -28,6 +28,7 @@ mod replace;
 mod restore;
 mod retention;
 mod secret;
+mod server_report;
 mod signature;
 mod source_layout;
 mod state;
@@ -106,6 +107,12 @@ pub use retention::{
     RetentionSnapshotEntry, build_retention_plan,
 };
 pub use secret::{SecretStore, SecretStoreError, SecretValue};
+pub use server_report::{
+    CollectServerReportError, CollectServerReportUseCase, ContainerReport, DiskUsage, DockerReport,
+    LoadAverage, MAX_REPORT_CONTAINERS, MAX_REPORT_DISKS, MAX_REPORT_FAILED_UNITS, MAX_REPORT_TEXT,
+    MemoryUsage, ServerFacts, ServerReport, ServerReportError, ServerReportPort,
+    ServerReportPortError, is_report_text,
+};
 pub use signature::{ManifestSigner, ManifestVerifier, SignatureEnvelope, SigningError};
 pub use source_layout::{
     DockerMountSnapshot, DockerWorkloadSnapshot, SourceLayout, SourceLayoutError,

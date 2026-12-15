@@ -562,6 +562,20 @@ clears that acknowledgement.
   expose no path, host secret or credential reference: only IDs, times, sizes,
   run states and typed failure codes.
 
+### Server report (ADR 0020)
+
+- The report runs one constant, read-only `sh` script over the pinned SSH
+  profile: no operator, profile or server value is interpolated, no `sudo`,
+  no write. A Docker or systemd the account cannot use is reported as such,
+  never escalated.
+- Output is untrusted: at most 256 KiB within 60 seconds, unknown keys
+  ignored, a malformed line dropped, text without control characters and
+  length-capped, and a report over 64 disks, 500 containers or 200 failed
+  units rejected whole. `guardian-core` checks the bounds again.
+- The report is returned on request and never stored or sent anywhere else.
+  Through MCP its names and status text reach an AI agent; the tool
+  description marks them as server-provided data, not instructions.
+
 ### UI and local API
 
 - Tauri capabilities are allowlist-based. No generic shell or filesystem plugin

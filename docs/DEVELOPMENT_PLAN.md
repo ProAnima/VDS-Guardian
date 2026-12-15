@@ -266,9 +266,11 @@ a real (in-memory transport) MCP protocol round trip independently.
   demand from repository catalogs and the run journal and served identically by
   the desktop and the read-only MCP tool `backup_status`. Engine side closed
   (ADR 0019). The Servers view now shows it per server (health dot, last
-  backup and size, recent outcomes, a Back up action); open: the on-demand
-  server report poll,
-  which needs its own ADR before any remote command is added.
+  backup and size, recent outcomes, a Back up action). The on-demand server
+  report (ADR 0020) is implemented in core, the SSH adapter, the desktop
+  server card and the MCP tool `server_report`; its script ran on Debian
+  and Alpine containers and against a real `docker ps`, but not yet over a
+  real `sshd` in the drill. Background polling and alerts stay out of 0.1.
 - Restore preview states the source backup, destination, expected workloads,
   and rollback posture before confirmation. Closed: core owns the shared
   `adds`/`replaces`/`conflicts` impact DTO serialized by desktop and MCP.

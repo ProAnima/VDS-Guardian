@@ -1,6 +1,6 @@
 //! Read-only discovery tools: list already-enrolled profiles, registered
-//! repositories, saved capture plans, a server's Docker inventory, and a
-//! repository's sealed backups. None of these mutate anything, so none
+//! repositories, saved capture plans, a server's Docker inventory and health
+//! report, and a repository's sealed backups. None of these mutate anything, so none
 //! carry a confirmation gate.
 
 use crate::{config::ServerConfig, secret_store::resolve_store};
@@ -17,11 +17,13 @@ use std::time::Duration;
 
 mod backups;
 mod failure;
+mod report;
 #[cfg(test)]
 mod tests;
 
 pub(crate) use backups::{backup_status, list_backups};
 pub use failure::DiscoveryFailure;
+pub(crate) use report::server_report;
 
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

@@ -168,6 +168,12 @@ export interface ReplacementResult {
 
 export interface DockerMountSummary { kind: "bind" | "volume" | "tmpfs"; destination: string; capturablePath?: string; }
 export interface DockerContainerSummary { id: string; name: string; composeProject?: string; state: "created" | "running" | "paused" | "restarting" | "exited" | "dead"; mounts: DockerMountSummary[]; }
+export type ContainerHealth = "starting" | "healthy" | "unhealthy" | "none";
+export interface ContainerReport { name: string; state: DockerContainerSummary["state"]; health: ContainerHealth; status: string; }
+export type DockerReport = { state: "absent" | "unavailable" } | { state: "listed"; containers: ContainerReport[] };
+export interface DiskUsage { mountPoint: string; totalKib: number; usedKib: number; availableKib: number; }
+export interface MemoryUsage { totalKib: number; availableKib: number; swapTotalKib: number; swapFreeKib: number; }
+export interface ServerReport { profileId: string; checkedAt: string; os: string | null; kernel: string | null; uptimeSeconds: number | null; cpus: number | null; load: { one: number; five: number; fifteen: number } | null; memory: MemoryUsage | null; disks: DiskUsage[]; docker: DockerReport; failedUnits: string[]; }
 export interface DockerCommandFailure { code: string; message: string; remediation: string; }
 export type RemoteEntryKind = "directory" | "regular_file" | "symlink" | "other";
 export interface RemoteBrowseEntry { name: string; absolutePath: string; kind: RemoteEntryKind; size?: number; modifiedAt?: string; selectable: boolean; unavailableReason?: "symlink" | "special_file"; }
@@ -257,6 +263,7 @@ export async function previewCaptureSelection(request: BackupSelection): Promise
 export async function runCaptureSelection(request: CaptureSelectionExecutionRequest): Promise<CaptureJobSummary> { requireTauriRuntime(); return invoke<CaptureJobSummary>("run_capture_selection", { request }); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
 export async function getBackupStatus(): Promise<FleetBackupStatus> { if (!hasTauriRuntime()) return { checkedAt: "", servers: [], repositories: [] }; return invoke<FleetBackupStatus>("backup_status"); }
+export async function getServerReport(profileId: string): Promise<ServerReport> { requireTauriRuntime(); return invoke<ServerReport>("server_report", { profileId }); }
 export async function listBackups(repositoryId: string): Promise<BackupSummary[]> { if (!hasTauriRuntime()) return []; return invoke<BackupSummary[]>("list_backups", { repositoryId }); }
 export async function inspectRestoreBackup(repositoryId: string, backupId: string, offset = 0): Promise<BackupRestoreDescription> {
   requireTauriRuntime();

@@ -71,4 +71,5 @@ export const zhHans = {
   setupFetchHostKey: "获取服务器主机密钥", setupFingerprint: "指纹", setupFingerprintHint: "确认前，请将其与服务商面板中的指纹或 ssh-keygen -l 的输出进行比对。", setupVerifyFingerprint: "我已将此指纹与服务商或其他可信渠道提供的指纹进行比对。", setupFetchFailed: "无法读取服务器的主机密钥。请检查地址和端口，或手动粘贴密钥。",
   serversAuthAgent: "SSH 代理中的密钥",
   serverBackupNever: "暂无备份", serverBackupDone: "备份已创建", serverBackupFailed: "上次运行失败", serverBackupCancelled: "上次运行已取消", serverBackupRecent: "最近运行", serverBackupCount: "备份", serverBackupNow: "立即备份", serverFailureTransport: "无法连接服务器", serverFailureDiskSpace: "存储空间不足", storageUnavailable: "存储不可用",
+  reportOpen: "服务器状态", reportRefresh: "立即检查", reportFailed: "无法获取报告", reportUptime: "运行时间", reportLoad: "负载（1、5、15 分钟）", reportCpus: "处理器", reportMemory: "内存", reportSwap: "交换空间", reportContainers: "容器", reportDockerUnavailable: "无法访问 Docker", reportFailedUnits: "失败的服务",
 } satisfies Record<MessageKey, string>;

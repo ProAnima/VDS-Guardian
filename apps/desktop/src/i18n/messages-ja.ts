@@ -71,4 +71,5 @@ export const ja = {
   setupFetchHostKey: "サーバーのホスト鍵を取得", setupFingerprint: "フィンガープリント", setupFingerprintHint: "確認する前に、プロバイダーのパネルまたは ssh-keygen -l の出力のフィンガープリントと照合してください。", setupVerifyFingerprint: "このフィンガープリントをプロバイダーまたは他の信頼できる経路のものと照合しました。", setupFetchFailed: "サーバーのホスト鍵を読み取れませんでした。アドレスとポートを確認するか、鍵を手動で貼り付けてください。",
   serversAuthAgent: "SSH エージェントの鍵",
   serverBackupNever: "バックアップはまだありません", serverBackupDone: "バックアップを作成しました", serverBackupFailed: "前回の実行は失敗しました", serverBackupCancelled: "前回の実行はキャンセルされました", serverBackupRecent: "最近の実行", serverBackupCount: "バックアップ", serverBackupNow: "バックアップする", serverFailureTransport: "サーバーに接続できませんでした", serverFailureDiskSpace: "ストレージの空き容量が不足しています", storageUnavailable: "ストレージを利用できません",
+  reportOpen: "サーバーの状態", reportRefresh: "今すぐ確認", reportFailed: "レポートを取得できませんでした", reportUptime: "稼働時間", reportLoad: "負荷（1・5・15 分）", reportCpus: "プロセッサー", reportMemory: "メモリ", reportSwap: "スワップ", reportContainers: "コンテナー", reportDockerUnavailable: "Docker にアクセスできません", reportFailedUnits: "失敗したサービス",
 } satisfies Record<MessageKey, string>;

@@ -8,6 +8,7 @@ mod profile_commands;
 mod profile_delete;
 mod remote_browser_commands;
 mod replacement_commands;
+mod report_commands;
 mod repository_commands;
 mod restore_commands;
 mod signing_commands;
@@ -148,6 +149,14 @@ async fn backup_status(
 }
 
 #[tauri::command]
+async fn server_report(
+    app: tauri::AppHandle,
+    profile_id: String,
+) -> Result<guardian_core::ServerReport, report_commands::ReportFailure> {
+    report_commands::server_report(app, profile_id).await
+}
+
+#[tauri::command]
 async fn list_backups(
     app: tauri::AppHandle,
     repository_id: String,
@@ -247,6 +256,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             preview_capture_selection,
             run_capture_selection,
             backup_status,
+            server_report,
             list_backups,
             inspect_restore_backup,
             preview_deploy,

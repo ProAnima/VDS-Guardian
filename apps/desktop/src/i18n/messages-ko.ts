@@ -71,4 +71,5 @@ export const ko = {
   setupFetchHostKey: "서버 호스트 키 가져오기", setupFingerprint: "지문", setupFingerprintHint: "확인하기 전에 제공업체 패널의 지문 또는 ssh-keygen -l 출력과 비교하세요.", setupVerifyFingerprint: "이 지문을 제공업체 또는 다른 신뢰할 수 있는 경로의 지문과 비교했습니다.", setupFetchFailed: "서버의 호스트 키를 읽을 수 없습니다. 주소와 포트를 확인하거나 키를 직접 붙여넣으세요.",
   serversAuthAgent: "SSH 에이전트 키",
   serverBackupNever: "아직 백업이 없습니다", serverBackupDone: "백업이 생성되었습니다", serverBackupFailed: "마지막 실행이 실패했습니다", serverBackupCancelled: "마지막 실행이 취소되었습니다", serverBackupRecent: "최근 실행", serverBackupCount: "백업", serverBackupNow: "백업하기", serverFailureTransport: "서버에 연결할 수 없습니다", serverFailureDiskSpace: "저장소 공간이 부족합니다", storageUnavailable: "저장소를 사용할 수 없습니다",
+  reportOpen: "서버 상태", reportRefresh: "지금 확인", reportFailed: "보고서를 가져오지 못했습니다", reportUptime: "가동 시간", reportLoad: "부하(1, 5, 15분)", reportCpus: "프로세서", reportMemory: "메모리", reportSwap: "스왑", reportContainers: "컨테이너", reportDockerUnavailable: "Docker에 접근할 수 없습니다", reportFailedUnits: "실패한 서비스",
 } satisfies Record<MessageKey, string>;

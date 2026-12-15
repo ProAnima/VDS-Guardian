@@ -157,7 +157,7 @@ impl SystemOpenSsh {
 
     /// Runs `remote_command` and streams its stdout into a new, owner-only `destination`. On any
     /// failure after the pin is written the partial file is removed.
-    fn run_to(
+    pub(crate) fn run_to(
         &self,
         host: &PinnedHost,
         user: &SshUser,

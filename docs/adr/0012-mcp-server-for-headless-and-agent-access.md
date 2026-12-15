@@ -160,7 +160,8 @@ real authentication design, not a retrofit onto this one.
 mirroring the exact desktop/CLI call shape. ADR 0019 later moved
 `list_backups` to the lock-free `LocalRepository::backup_catalog` and added the
 read-only `backup_status` (every server's backup status, the same DTO as the
-desktop's).
+desktop's). ADR 0020 added the read-only `server_report` (one fixed command
+over pinned SSH, returned and never stored).
 
 **Plan/preview** (no mutation): `plan_capture` (new, but trivial — resolves
 a saved plan's profile and repository into a preview DTO, no new domain

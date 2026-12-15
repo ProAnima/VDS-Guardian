@@ -276,3 +276,37 @@ dialog.drawer::backdrop { background: var(--pa-scrim); }
 .server-form__fingerprint { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text-secondary); background: var(--surface); font-size: .72rem; }
 .server-form__fingerprint code { overflow-wrap: anywhere; color: var(--text); font: .72rem var(--font-mono); user-select: all; }
 @media (max-width: 620px) { .backup-toolbar .picker { flex: 1 1 140px; } .backup-toolbar .picker select { min-width: 0; max-width: none; flex: 1; } .confirm__facts { grid-template-columns: minmax(0, 1fr); } .confirm__fact dd { margin-bottom: 4px; } }
+.server-row__name { min-width: 0; overflow: hidden; padding: 0; border: 0; color: var(--text); background: none; font: inherit; font-weight: 600; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.server-row__name:hover { color: var(--accent); }
+.report { display: grid; align-content: start; gap: 16px; padding: 14px; overflow: auto; }
+.report__bar { display: flex; align-items: center; gap: 10px; }
+.report__bar code { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); font: .74rem var(--font-mono); text-overflow: ellipsis; white-space: nowrap; direction: ltr; unicode-bidi: plaintext; }
+.report__bar small { color: var(--text-muted); font-size: .72rem; white-space: nowrap; }
+.report__loading { display: grid; min-height: 160px; place-items: center; }
+.report__system { display: grid; gap: 4px; }
+.report__system strong { font-size: .9rem; }
+.report__system small { color: var(--text-muted); font: .72rem var(--font-mono); }
+.report__facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; color: var(--text-secondary); font-size: .76rem; }
+.report__facts span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.report__facts svg { color: var(--text-muted); }
+.report__meters { display: grid; gap: 10px; }
+.report-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: .76rem; }
+.report-meter > :is(span, code) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-meter code { font: .74rem var(--font-mono); direction: ltr; unicode-bidi: plaintext; }
+.report-meter small { color: var(--text-muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.report-meter [role="meter"] { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--surface-muted); }
+.report-meter [role="meter"] i { display: block; height: 100%; border-radius: inherit; background: var(--success); }
+.report-meter[data-level="warn"] [role="meter"] i { background: var(--amber); }
+.report-meter[data-level="high"] [role="meter"] i { background: var(--danger); }
+.report__list { display: grid; gap: 6px; }
+.report__list h3 { margin: 0; color: var(--text-muted); font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.report__list ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.report__list li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 28px; font-size: .78rem; }
+.report__list li > :is(span, code) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report__list li code { font: .74rem var(--font-mono); }
+.report__list li small { color: var(--text-muted); font-size: .72rem; white-space: nowrap; }
+.report__list li i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.report__list li[data-state="running"] i { background: var(--success); }
+.report__list li[data-state="restarting"] i, .report__list li[data-state="paused"] i, .report__list li[data-health="starting"] i { background: var(--amber); }
+.report__list li[data-health="unhealthy"] i, .report__list li[data-state="dead"] i { background: var(--danger); }
+.report__note { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-muted); font-size: .76rem; }

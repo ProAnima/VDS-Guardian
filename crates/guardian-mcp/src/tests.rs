@@ -70,6 +70,7 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
     for expected in [
         "list_ssh_profiles",
         "backup_status",
+        "server_report",
         "browse_remote_directory",
         "preview_capture_selection",
         "execute_capture_selection",
