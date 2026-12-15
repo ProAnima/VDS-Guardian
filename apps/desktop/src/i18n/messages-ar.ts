@@ -73,4 +73,5 @@ export const ar = {
   setupAuthKey: "مفتاح SSH", setupAuthPassword: "كلمة مرور الدخول", setupPassword: "كلمة المرور", setupPasswordHint: "تُحفظ في مخزن بيانات اعتماد نظام التشغيل فقط وتُرسل فقط بعد تطابق مفتاح المضيف الموثّق للخادم.", setupPasswordShow: "إظهار كلمة المرور", setupPasswordHide: "إخفاء كلمة المرور", setupRootWarning: "تسجيل الدخول بحساب root وكلمة مرور ممكن، لكن مستخدم نسخ احتياطي مخصص أكثر أماناً.",
   setupFetchHostKey: "جلب مفتاح مضيف الخادم", setupFingerprint: "البصمة", setupFingerprintHint: "قارنها ببصمة لوحة مزوّدك أو بمخرجات ssh-keygen -l قبل التأكيد.", setupVerifyFingerprint: "قارنتُ هذه البصمة ببصمة مزوّدي أو بقناة موثوقة أخرى.", setupFetchFailed: "تعذّرت قراءة مفتاح مضيف الخادم. تحقق من العنوان والمنفذ أو الصق المفتاح يدوياً.",
   serversAuthAgent: "مفتاح وكيل SSH",
+  dialogUnsavedTitle: "الإغلاق دون حفظ؟", dialogUnsavedBody: "سيُفقد ما أدخلته في هذه النافذة.", dialogUnsavedKeep: "متابعة التحرير", dialogUnsavedDiscard: "إغلاق دون حفظ",
 } satisfies Record<MessageKey, string>;

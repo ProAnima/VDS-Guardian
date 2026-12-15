@@ -73,4 +73,5 @@ export const ja = {
   setupAuthKey: "SSH 鍵", setupAuthPassword: "ログインパスワード", setupPassword: "パスワード", setupPasswordHint: "OS の資格情報ストアにのみ保存され、サーバーの検証済みホスト鍵が一致した後にのみ送信されます。", setupPasswordShow: "パスワードを表示", setupPasswordHide: "パスワードを非表示", setupRootWarning: "root とパスワードでのログインは可能ですが、専用のバックアップユーザーの方が安全です。",
   setupFetchHostKey: "サーバーのホスト鍵を取得", setupFingerprint: "フィンガープリント", setupFingerprintHint: "確認する前に、プロバイダーのパネルまたは ssh-keygen -l の出力のフィンガープリントと照合してください。", setupVerifyFingerprint: "このフィンガープリントをプロバイダーまたは他の信頼できる経路のものと照合しました。", setupFetchFailed: "サーバーのホスト鍵を読み取れませんでした。アドレスとポートを確認するか、鍵を手動で貼り付けてください。",
   serversAuthAgent: "SSH エージェントの鍵",
+  dialogUnsavedTitle: "保存せずに閉じますか？", dialogUnsavedBody: "このウィンドウに入力した内容は失われます。", dialogUnsavedKeep: "編集を続ける", dialogUnsavedDiscard: "保存せずに閉じる",
 } satisfies Record<MessageKey, string>;

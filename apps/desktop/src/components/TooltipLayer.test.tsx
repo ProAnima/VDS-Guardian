@@ -55,36 +55,47 @@ describe("drawer focus", () => {
   beforeEach(() => { container = document.createElement("div"); document.body.append(container); root = createRoot(container); });
   afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
-  function Drawer({ onClose }: { onClose?: () => void }) {
-    const ref = useDrawerFocus<HTMLElement>(onClose);
-    return <aside ref={ref} tabIndex={-1}><form><input aria-label="first" /></form></aside>;
+  function Drawer() {
+    const ref = useDrawerFocus<HTMLDialogElement>();
+    return <dialog ref={ref} tabIndex={-1}><form><input aria-label="first" /></form></dialog>;
   }
 
-  function Host({ closable }: { closable: boolean }) {
+  function Host() {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <button type="button" onClick={() => setOpen(true)}>open</button>
-        {open && <Drawer onClose={closable ? () => setOpen(false) : undefined} />}
+        <button type="button" onClick={() => setOpen(!open)}>toggle</button>
+        {open && <Drawer />}
       </>
     );
   }
 
-  it("moves focus into the drawer, closes on Escape and returns focus to the opener", async () => {
-    await act(async () => root.render(<Host closable />));
+  it("opens the drawer as a modal dialog, moves focus into it and returns focus to the opener", async () => {
+    await act(async () => root.render(<Host />));
     const opener = container.querySelector("button");
     opener?.focus();
     await act(async () => opener?.click());
+    expect(container.querySelector("dialog")?.open).toBe(true);
     expect(document.activeElement?.getAttribute("aria-label")).toBe("first");
-    await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
-    expect(container.querySelector("aside")).toBeNull();
+    await act(async () => opener?.click());
+    expect(container.querySelector("dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
 
-  it("ignores Escape when the drawer cannot be dismissed", async () => {
-    await act(async () => root.render(<Host closable={false} />));
-    await act(async () => container.querySelector("button")?.click());
-    await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
-    expect(container.querySelector("aside")).not.toBeNull();
+  it("shows the tooltip as a popover when the browser has them, so it stays above a modal drawer", async () => {
+    vi.useFakeTimers();
+    const shown = vi.fn();
+    const original = HTMLElement.prototype.showPopover;
+    HTMLElement.prototype.showPopover = function showPopover() { shown(); };
+    const matches = Element.prototype.matches;
+    Element.prototype.matches = function patched(this: Element, selector: string) { return selector === ":popover-open" ? false : matches.call(this, selector); };
+    try {
+      await act(async () => root.render(<><TooltipLayer /><button type="button" data-tip="Close">x</button></>));
+      await act(async () => { container.querySelector("button")?.dispatchEvent(new Event("pointerover", { bubbles: true })); vi.advanceTimersByTime(500); });
+      expect(document.querySelector("[role='tooltip']")?.getAttribute("popover")).toBe("manual");
+      expect(shown).toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.showPopover = original; Element.prototype.matches = matches; vi.useRealTimers();
+    }
   });
 });

@@ -2,29 +2,26 @@ import { useState, type ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import { hasTauriRuntime, pickSshKeyPath, type SshProfileRequest } from "../../shared/commands";
 import { tip } from "../../shared/tip";
-import { useDrawerFocus } from "../../shared/useDrawerFocus";
 import { useHostKeyLookup, type HostKeyLookup } from "./useHostKeyLookup";
 import type { ServersModel } from "./useServers";
+import { ModalDrawer } from "../ModalDrawer";
 import { WorkCore } from "../WorkCore";
 import { Icon } from "../Icon";
 
 export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) {
-  const { enrollment, list } = model;
+  const { enrollment } = model;
   const { form, setForm } = enrollment;
   const lookup = useHostKeyLookup(form, setForm, enrollment.setAcknowledged, t);
-  // Closing the form must not leave a typed password or a pending decision behind.
+  // Closing the form must not leave a typed password or a pending decision behind. The other
+  // fields stay as a draft for the next open, so only a typed password makes closing ask first.
+  // The form is a modal window, so even the very first server can be closed: the empty list
+  // behind it keeps its + button.
   const close = () => {
-    lookup.reset(); enrollment.setAcknowledged(false);
+    lookup.reset(); enrollment.setAcknowledged(false); enrollment.setFailure(undefined);
     setForm((current) => ({ ...current, password: "" })); model.setFormOpen(false);
   };
-  // The very first server cannot be dismissed: there is nothing to go back to.
-  const drawer = useDrawerFocus<HTMLElement>(list.profiles.length > 0 ? close : undefined);
   return (
-    <aside className="drawer" ref={drawer} tabIndex={-1} role="dialog" aria-label={t("setupServerTitle")}>
-      <header className="drawer__header">
-        <Icon name="server" size={16} /><strong>{t("setupServerTitle")}</strong>
-        {list.profiles.length > 0 && <button className="icon-button" type="button" onClick={close} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>}
-      </header>
+    <ModalDrawer title={t("setupServerTitle")} icon="server" onClose={close} unsaved={() => form.password !== ""} t={t}>
       <form className="server-form" onSubmit={(event) => void enrollment.submit(event, lookup.fetched?.fingerprint)}>
         <Field label={t("setupLabel")}><input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} required maxLength={128} /></Field>
         <div className="server-form__pair">
@@ -40,8 +37,9 @@ export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) 
           {enrollment.working ? t("setupSaving") : t("serverAddCheck")}
         </button>
         {!hasTauriRuntime() && <p className="server-form__note">{t("setupDesktopOnly")}</p>}
+        {enrollment.failure && <p className="server-form__warning" role="alert"><Icon name="circle-exclamation-point" size={16} />{enrollment.failure}</p>}
       </form>
-    </aside>
+    </ModalDrawer>
   );
 }
 

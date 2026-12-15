@@ -10,7 +10,8 @@ interface Anchor { text: string; rect: DOMRect; side: string | null }
  * One floating tooltip for every element with `data-tip` (see shared/tip.ts). It is rendered at
  * the document level with fixed positioning, so it is never clipped by a scrolling container,
  * works for any element (including icons), appears on keyboard focus as well as on hover, and is
- * kept inside the window.
+ * kept inside the window. It is a manual popover, so it joins the top layer and shows above an
+ * open modal drawer too.
  */
 export function TooltipLayer() {
   const [anchor, setAnchor] = useState<Anchor>();
@@ -19,14 +20,20 @@ export function TooltipLayer() {
   const [position, setPosition] = useState<{ left: number; top: number }>();
   useLayoutEffect(() => {
     if (!anchor || !bubble.current) { setPosition(undefined); return; }
+    raise(bubble.current);
     setPosition(place(anchor, bubble.current.getBoundingClientRect()));
   }, [anchor]);
   if (!anchor) return null;
   return (
-    <div ref={bubble} className="tooltip" role="tooltip" style={position ? { left: position.left, top: position.top } : { visibility: "hidden" }}>
+    <div ref={bubble} className="tooltip" role="tooltip" popover="manual" style={position ? { left: position.left, top: position.top } : { visibility: "hidden" }}>
       {anchor.text}
     </div>
   );
+}
+
+/** Into the top layer before measuring: a popover that is not shown has no box. */
+function raise(element: HTMLElement) {
+  if (typeof element.showPopover === "function" && !element.matches(":popover-open")) element.showPopover();
 }
 
 function useTooltipTriggers(setAnchor: (anchor: Anchor | undefined) => void) {

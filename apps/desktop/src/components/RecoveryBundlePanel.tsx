@@ -4,6 +4,7 @@ import {
   type RepositorySummary,
 } from "../shared/commands";
 import { safeErrorText } from "../shared/safe-error";
+import { useUnsavedInput } from "../shared/unsaved-input";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { WorkCore } from "./WorkCore";
@@ -18,6 +19,7 @@ export function RecoveryBundlePanel({ resourcesRevision, t }: { resourcesRevisio
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState<string>();
   const [error, setError] = useState<string>();
+  useUnsavedInput(passphrase !== "" || passphraseConfirmation !== "" || confirmation !== "");
   useEffect(() => { void listRepositories().then((items) => { const ready = items.filter((item) => item.recoveryReady); setRepositories(ready); setRepositoryId(ready[0]?.repositoryId ?? ""); }).catch((reason: unknown) => setError(errorText(reason, t))); }, [resourcesRevision, t]);
   const expected = `EXPORT RECOVERY BUNDLE FOR ${repositoryId}`;
   const submit = async (event: FormEvent) => {

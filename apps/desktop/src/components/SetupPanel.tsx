@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n";
 import { tip } from "../shared/tip";
-import { useDrawerFocus } from "../shared/useDrawerFocus";
 import { BackupWorkspace } from "./backup/BackupWorkspace";
+import { ModalDrawer } from "./ModalDrawer";
 import { RecoveryBundlePanel } from "./RecoveryBundlePanel";
 import { RecoveryImportPanel } from "./RecoveryImportPanel";
 import { RepositoryPanel } from "./RepositoryPanel";
@@ -51,18 +51,13 @@ interface SettingsDrawerProps {
 function SettingsDrawer({ target, revision, onChanged, onClose, t }: SettingsDrawerProps) {
   const protectionRef = useRef<HTMLDivElement>(null);
   const storageRef = useRef<HTMLDivElement>(null);
-  const drawer = useDrawerFocus<HTMLElement>(onClose);
   // Scroll only when the requested section changes, not on every re-render of the drawer.
   useEffect(() => {
     const frame = requestAnimationFrame(() => (target === "storage" ? storageRef : protectionRef).current?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [target]);
   return (
-    <aside className="drawer" ref={drawer} tabIndex={-1} role="dialog" aria-label={t("backupSettingsTitle")}>
-      <header className="drawer__header">
-        <Icon name="settings-2" size={16} /><strong>{t("backupSettingsTitle")}</strong>
-        <button className="icon-button" type="button" onClick={onClose} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>
-      </header>
+    <ModalDrawer title={t("backupSettingsTitle")} icon="settings-2" onClose={onClose} t={t}>
       <div className="drawer__content">
         <div ref={protectionRef}><SigningIdentityPanel onIdentityChanged={onChanged} t={t} /></div>
         <div ref={storageRef}><RepositoryPanel onRepositoriesChanged={onChanged} t={t} /></div>
@@ -72,6 +67,6 @@ function SettingsDrawer({ target, revision, onChanged, onClose, t }: SettingsDra
           <RecoveryImportPanel onRepositoriesChanged={onChanged} t={t} />
         </details>
       </div>
-    </aside>
+    </ModalDrawer>
   );
 }

@@ -250,6 +250,30 @@ describe("password login enrollment", () => {
     expect(acknowledged()).toBe(false);
   });
 
+  it("keeps the form open and filled and shows a failed enrollment inside it", async () => {
+    commands.enrollSshProfile.mockRejectedValueOnce(new Error("host unreachable"));
+    await type(field("setupLabel"), "VDS"); await type(field("setupHost"), "vds.example"); await type(field("setupUser"), "backup");
+    await type(field("setupHostKey"), "ssh-ed25519 AAAA"); await type(field("setupKey"), "C:/keys/id_ed25519");
+    await act(async () => acknowledge().click());
+    await act(async () => container.querySelector<HTMLFormElement>(".server-form")?.requestSubmit());
+    await vi.waitFor(() => expect(container.querySelector('.server-form [role="alert"]')).not.toBeNull());
+    expect(container.querySelector("dialog.drawer")?.hasAttribute("open")).toBe(true);
+    expect(field("setupHost").value).toBe("vds.example");
+  });
+
+  it("opens the first server form as a modal drawer that Esc closes, asking only when a password was typed", async () => {
+    const dialog = () => container.querySelector("dialog.drawer");
+    expect(dialog()?.hasAttribute("open")).toBe(true);
+    await act(async () => mode("setupAuthPassword").click());
+    await type(field("setupPassword"), "typed-secret");
+    const escape = () => act(async () => { dialog()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    await escape();
+    expect(container.querySelector("dialog.unsaved-question")).not.toBeNull();
+    await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "dialogUnsavedDiscard")?.click());
+    expect(dialog()).toBeNull();
+    expect(container.textContent).toContain("serversEmpty");
+  });
+
   function acknowledged(): boolean { return acknowledge().checked; }
 });
 
