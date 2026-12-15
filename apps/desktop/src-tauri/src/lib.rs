@@ -11,6 +11,7 @@ mod replacement_commands;
 mod repository_commands;
 mod restore_commands;
 mod signing_commands;
+mod status_commands;
 
 use guardian_core::{FoundationStatus, JobRegistry};
 use guardian_signing::{SigningIdentityEnrollment, SigningIdentityFailure, SigningIdentityStatus};
@@ -140,6 +141,13 @@ async fn run_capture_selection(
 }
 
 #[tauri::command]
+async fn backup_status(
+    app: tauri::AppHandle,
+) -> Result<guardian_core::FleetBackupStatus, status_commands::StatusFailure> {
+    status_commands::backup_status(app).await
+}
+
+#[tauri::command]
 async fn list_backups(
     app: tauri::AppHandle,
     repository_id: String,
@@ -238,6 +246,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             import_recovery_bundle,
             preview_capture_selection,
             run_capture_selection,
+            backup_status,
             list_backups,
             inspect_restore_backup,
             preview_deploy,

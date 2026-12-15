@@ -133,7 +133,17 @@ export interface CaptureJobSummary { backupId: string; }
 export interface CaptureSelectionExecutionRequest { selection: BackupSelection; confirmation: string; runId: string; }
 export interface CaptureFailure { code: string; message: string; remediation: string; }
 
-export interface BackupSummary { backupId: string; sealedAt: string; verification: "verified"; }
+/** Signature-checked; payloads are re-verified when a backup is restored or deployed. */
+export interface BackupSummary { backupId: string; sealedAt: string; sourceProfileId: string; storedBytes: number; }
+export type RunState = "started" | "attempted" | "sealed" | "completed" | "rolled_back" | "cancelled" | "failed";
+export interface BackupOutcome { at: string; state: RunState; code?: string; backupId?: string; }
+export interface ServerBackupStatus {
+  profileId: string; backupCount: number; storedBytes: number;
+  lastBackup?: { backupId: string; repositoryId: string; sealedAt: string; storedBytes: number };
+  lastOutcome?: BackupOutcome; recent: BackupOutcome[];
+}
+export interface RepositoryCatalogState { repositoryId: string; available: boolean; backupCount: number; damaged?: string[]; }
+export interface FleetBackupStatus { checkedAt: string; servers: ServerBackupStatus[]; repositories: RepositoryCatalogState[]; }
 export interface BackupArchiveEntry { path: string; kind: "directory" | "regular_file"; size: number; }
 export interface BackupDockerMount { sourcePath: string; destination: string; readOnly: boolean; }
 export interface BackupDockerWorkload {
@@ -246,6 +256,7 @@ export async function importRecoveryBundle(request: ImportRecoveryBundleRequest)
 export async function previewCaptureSelection(request: BackupSelection): Promise<CaptureSelectionPreview> { requireTauriRuntime(); return invoke<CaptureSelectionPreview>("preview_capture_selection", { request }); }
 export async function runCaptureSelection(request: CaptureSelectionExecutionRequest): Promise<CaptureJobSummary> { requireTauriRuntime(); return invoke<CaptureJobSummary>("run_capture_selection", { request }); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
+export async function getBackupStatus(): Promise<FleetBackupStatus> { requireTauriRuntime(); return invoke<FleetBackupStatus>("backup_status"); }
 export async function listBackups(repositoryId: string): Promise<BackupSummary[]> { if (!hasTauriRuntime()) return []; return invoke<BackupSummary[]>("list_backups", { repositoryId }); }
 export async function inspectRestoreBackup(repositoryId: string, backupId: string, offset = 0): Promise<BackupRestoreDescription> {
   requireTauriRuntime();

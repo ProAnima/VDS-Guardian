@@ -1843,7 +1843,6 @@ dependencies = [
  "guardian-signing",
  "guardian-ssh",
  "guardian-vault",
- "rand_core",
  "rmcp",
  "serde",
  "serde_json",

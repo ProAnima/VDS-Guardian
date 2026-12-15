@@ -540,10 +540,27 @@ clears that acknowledgement.
   opens remote deploy staging.
 - Requires an exact confirmation phrase, computed from the backup ID, the
   target profile ID, and the target path together, before any push begins.
-- Every deploy attempt is recorded to the repository's audit log at
-  attempted/completed/failed states, keyed by a fresh identifier per
-  invocation so retries never collide with or silently overwrite a prior
-  attempt's record.
+- Every deploy attempt is recorded to the repository's run journal
+  (`audit/journal.jsonl`, ADR 0019) at attempted/completed/cancelled/failed
+  states, keyed by a fresh run identifier per invocation; the journal is
+  append-only, so a retry never overwrites a prior attempt's record.
+
+### Run journal, catalog and backup status (ADR 0019)
+
+- The run journal is appended with one write and `fsync` per state, created
+  owner-only, and read from at most its last 8 MiB; a line that does not parse
+  is skipped. It is unsigned operator history and never decides what may be
+  restored.
+- Folding old per-state audit files into the journal reads only files named
+  `capture-`/`deploy-`/`replacement-*.json` of at most 4 KiB that parse as the
+  old record; anything else is left untouched.
+- The backup catalog behind lists and the status checks canonical manifest
+  bytes, the signature and payload sizes, without the repository lock and
+  without re-hashing. It is never used to authorize a restore, deploy or
+  replacement: those verify every payload digest of the backup they use.
+- The desktop and MCP `backup_status` are read-only, contact no server, and
+  expose no path, host secret or credential reference: only IDs, times, sizes,
+  run states and typed failure codes.
 
 ### UI and local API
 

@@ -5,12 +5,16 @@ mod audit;
 mod cancellation;
 mod capture;
 mod capture_selection;
+mod catalog;
+mod clock;
 mod database;
 mod database_connection;
 mod deploy;
 mod docker;
 mod embedded_database;
 mod enroll_profile;
+mod fleet;
+mod history;
 mod host_trust;
 mod identifiers;
 mod job_registry;
@@ -42,6 +46,7 @@ pub use capture_selection::{
     BackupSelection, BackupSelectionItem, CaptureSelectionError, CaptureSelectionPreview,
     CaptureSelectionWarning, preview_capture_selection,
 };
+pub use catalog::{BackupCatalog, BackupCatalogEntry, MAX_DAMAGED_ENTRIES};
 pub use database::{
     DatabaseCapability, DatabaseCapabilityProbeError, DatabaseCapabilityProbePort, DatabaseEngine,
     DatabasePreflightError, DatabasePreflightUseCase, DatabaseVersion,
@@ -65,6 +70,11 @@ pub use enroll_profile::{
     EnrollProfileError, EnrollProfileUseCase, EnrollVerifiedProfileError,
     EnrollVerifiedProfileUseCase,
 };
+pub use fleet::{
+    BackupOutcome, FleetBackupStatus, LastBackup, RECENT_OUTCOMES, RepositoryCatalogState,
+    RepositoryHistory, ServerBackupStatus, summarize_server_backups,
+};
+pub use history::{RunFailureCode, RunKind, RunRecord, RunState};
 pub use host_trust::{
     HostKeyDiscoveryError, HostKeyDiscoveryPort, HostTrustError, TrustHostKeyUseCase,
 };
@@ -77,7 +87,7 @@ pub use manifest::{
     ConsistencyLevel, Manifest, ManifestError, PayloadEncryption, PayloadEntry, PlanReference,
     Producer, SignatureMetadata, SourceIdentity, VerificationState,
 };
-pub use plan::{CapturePlanError, FilesystemCapturePlan};
+pub use plan::{CapturePlanError, FilesystemCapturePlan, selection_plan_id};
 pub use preflight::{
     PreflightSshCaptureError, PreflightSshCaptureUseCase, SshCapabilityProbeError,
     SshCapabilityProbePort, SshCaptureCapabilities,

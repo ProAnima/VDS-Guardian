@@ -1,8 +1,7 @@
-use crate::ids::random_id;
 use guardian_configuration::{CapturePlanStore, RepositoryStore, StoredCapturePlan};
 use guardian_core::{
     BackupSelection, BackupSelectionItem, CaptureSelectionPreview, DiscoverDockerInventoryUseCase,
-    FilesystemCapturePlan, PlanId, ProfileStorePort, preview_capture_selection,
+    FilesystemCapturePlan, ProfileStorePort, preview_capture_selection, selection_plan_id,
 };
 use guardian_docker::SshDockerInventoryAdapter;
 use guardian_os_keyring::OsCredentialStore;
@@ -44,7 +43,8 @@ pub(crate) fn save_confirmed_selection_blocking(
     if preview.confirmation != confirmation {
         return Err(PlanFailure::confirmation());
     }
-    let plan_id = PlanId::parse(random_id("plan")).map_err(|_| PlanFailure::internal())?;
+    let plan_id = selection_plan_id(&preview.profile_id, &preview.repository_id)
+        .map_err(|_| PlanFailure::internal())?;
     let plan = FilesystemCapturePlan {
         plan_id: plan_id.clone(),
         version: 1,
@@ -61,7 +61,7 @@ pub(crate) fn save_confirmed_selection_blocking(
         .and_then(|stored| stored.with_source_layout(preview.source_layout))
         .map_err(|_| PlanFailure::invalid())?;
     CapturePlanStore::at(root.join("plans"))
-        .upsert(stored)
+        .save_selection(stored)
         .map_err(|_| PlanFailure::storage())?;
     Ok(plan_id.as_str().to_owned())
 }

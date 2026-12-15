@@ -7,21 +7,20 @@ use crate::{config::ServerConfig, secret_store::resolve_store};
 use guardian_configuration::{CapturePlanStore, RepositoryStore};
 use guardian_core::{
     BrowseRemoteDirectoryUseCase, DiscoverDockerInventoryUseCase, ProfileId, RemoteBrowsePage,
-    RemoteBrowseRequest, RemotePath, RepositoryId,
+    RemoteBrowseRequest, RemotePath,
 };
 use guardian_docker::SshDockerInventoryAdapter;
-use guardian_local_repository::LocalRepository;
-use guardian_os_keyring::OsCredentialStore;
 use guardian_profile_store::ProfileStore;
-use guardian_signing::{PortableVerificationKey, SigningIdentityManager};
 use guardian_ssh::{SshRemoteBrowserAdapter, SystemOpenSsh};
 use serde::Serialize;
 use std::time::Duration;
 
+mod backups;
 mod failure;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use backups::{backup_status, list_backups};
 pub use failure::DiscoveryFailure;
 
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]
@@ -217,50 +216,4 @@ pub(crate) fn browse_remote_directory(
     }
     .execute(&profile_id, &request)
     .map_err(|_| DiscoveryFailure::browse_failed())
-}
-
-#[derive(Debug, Serialize, Clone, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct BackupSummary {
-    pub backup_id: String,
-    pub sealed_at: String,
-}
-
-impl From<&guardian_local_repository::TrustedBackup> for BackupSummary {
-    fn from(value: &guardian_local_repository::TrustedBackup) -> Self {
-        Self {
-            backup_id: value.backup_id.as_str().to_owned(),
-            sealed_at: value.sealed_at.as_str().to_owned(),
-        }
-    }
-}
-
-pub(crate) fn list_backups(
-    config: &ServerConfig,
-    repository_id: &str,
-) -> Result<Vec<BackupSummary>, DiscoveryFailure> {
-    let repository_id =
-        RepositoryId::parse(repository_id).map_err(|_| DiscoveryFailure::not_found())?;
-    let registration = RepositoryStore::at(&config.repositories_dir)
-        .get(&repository_id)
-        .map_err(|_| DiscoveryFailure::storage())?
-        .ok_or_else(DiscoveryFailure::not_found)?;
-    let repository = LocalRepository::open(&registration.path, repository_id)
-        .map_err(|_| DiscoveryFailure::storage())?;
-    let portable = repository
-        .trusted_verification_key()
-        .map_err(|_| DiscoveryFailure::storage())?
-        .map(|key| PortableVerificationKey {
-            algorithm: key.algorithm,
-            key_id: key.key_id,
-            public_key_base64: key.public_key_base64,
-        });
-    let identity = SigningIdentityManager::open(&config.config_dir)
-        .map_err(|_| DiscoveryFailure::storage())?
-        .load_verifier(&OsCredentialStore, portable.as_ref())
-        .map_err(|_| DiscoveryFailure::signing())?;
-    repository
-        .list_sealed_backups(&identity)
-        .map(|inventory| inventory.iter().map(BackupSummary::from).collect())
-        .map_err(|_| DiscoveryFailure::rejected())
 }

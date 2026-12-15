@@ -157,7 +157,10 @@ real authentication design, not a retrofit onto this one.
 `list_docker_containers`, `browse_remote_directory`, `list_backups` — each a thin wrapper over
 `ProfileStore::list`/`RepositoryStore::list`/`CapturePlanStore::list`/
 `DiscoverDockerInventoryUseCase`/`LocalRepository::list_sealed_backups`,
-mirroring the exact desktop/CLI call shape.
+mirroring the exact desktop/CLI call shape. ADR 0019 later moved
+`list_backups` to the lock-free `LocalRepository::backup_catalog` and added the
+read-only `backup_status` (every server's backup status, the same DTO as the
+desktop's).
 
 **Plan/preview** (no mutation): `plan_capture` (new, but trivial — resolves
 a saved plan's profile and repository into a preview DTO, no new domain

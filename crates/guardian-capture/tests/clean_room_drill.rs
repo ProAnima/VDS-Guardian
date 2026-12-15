@@ -452,10 +452,8 @@ fn replacement_cutover_and_rollback_preservation_drill() -> TestResult {
         automatic_rollback_ok,
         "failed service restart did not restore the live tree"
     );
-    let rolled_back_audit = workdir
-        .path()
-        .join("repository/audit/replacement-replacement-auto-rollback-rolled_back.json")
-        .is_file();
+    let rolled_back_audit = support::run_states(&repository, "replacement-auto-rollback")?
+        .contains(&guardian_core::RunState::RolledBack);
     assert!(rolled_back_audit, "rolled-back cutover was not audited");
     support::write_report(
         "replacement",

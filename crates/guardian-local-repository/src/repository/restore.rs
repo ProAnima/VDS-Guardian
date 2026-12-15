@@ -9,6 +9,16 @@ impl LocalRepository {
         trusted_inventory(&self.backups_root(), verifier)
     }
 
+    /// The repository's backups for lists and status views: signatures and payload sizes are
+    /// checked, payload digests are not, and no lock is taken, so a running capture never
+    /// blocks it. Everything that uses a backup still goes through a full verification.
+    pub fn backup_catalog(
+        &self,
+        verifier: &dyn ManifestVerifier,
+    ) -> Result<guardian_core::BackupCatalog, RepositoryError> {
+        crate::inventory::catalog_inventory(&self.backups_root(), verifier)
+    }
+
     /// Re-verifies a sealed backup's signature and payload checksums fresh
     /// and returns its manifest. Used by deploy planning, which — unlike
     /// `plan_restore` — needs the full manifest (payload list, source

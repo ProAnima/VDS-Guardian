@@ -99,7 +99,16 @@ impl GuardianMcpServer {
         ))
     }
 
-    #[tool(description = "List a repository's sealed, verified backups.")]
+    #[tool(
+        description = "Every enrolled server's backup status: last backup, latest failure and recent outcomes, read from the registered repositories. Read-only; contacts no server."
+    )]
+    async fn backup_status(&self) -> Result<rmcp::model::CallToolResult, ErrorData> {
+        respond(discovery::backup_status(&self.config))
+    }
+
+    #[tool(
+        description = "List a repository's sealed backups (signature-checked; restore and deploy re-verify every payload)."
+    )]
     async fn list_backups(
         &self,
         Parameters(params): Parameters<RepositoryIdParams>,

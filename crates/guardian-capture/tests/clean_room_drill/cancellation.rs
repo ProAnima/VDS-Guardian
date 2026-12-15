@@ -1,4 +1,5 @@
 use super::{HOST_KEY_DEADLINE, READY_DEADLINE, support};
+use guardian_core::RunState;
 use guardian_core::{
     CancellationHandle, CredentialId, JobRegistry, ProfileId, RemoteTargetPath, RepositoryId,
     RunId, SecretStore, SecretValue,
@@ -137,26 +138,9 @@ fn deploy_cancellation_drill() -> Result<(), Box<dyn Error>> {
         ],
         Duration::from_secs(15),
     )?;
-    let audit = repository.root().join("audit");
-    assert!(
-        audit
-            .join("deploy-drill-deploy-cancel-attempted.json")
-            .is_file()
-    );
-    assert!(
-        audit
-            .join("deploy-drill-deploy-cancel-cancelled.json")
-            .is_file()
-    );
-    assert!(
-        !audit
-            .join("deploy-drill-deploy-cancel-completed.json")
-            .exists()
-    );
-    assert!(
-        !audit
-            .join("deploy-drill-deploy-cancel-failed.json")
-            .exists()
+    assert_eq!(
+        support::run_states(&repository, "drill-deploy-cancel")?,
+        [RunState::Attempted, RunState::Cancelled]
     );
     assert!(!jobs.cancel(&run_id));
     Ok(())

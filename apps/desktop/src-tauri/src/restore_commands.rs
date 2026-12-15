@@ -1,6 +1,7 @@
 use guardian_configuration::RepositoryStore;
+use guardian_core::BackupCatalogEntry;
 use guardian_core::RepositoryId;
-use guardian_local_repository::{LocalRepository, TrustedBackup};
+use guardian_local_repository::LocalRepository;
 use guardian_os_keyring::OsCredentialStore;
 use guardian_signing::{PortableVerificationKey, SigningIdentityManager, VerificationIdentity};
 use serde::Serialize;
@@ -19,20 +20,24 @@ pub struct RestoreFailure {
     pub remediation: &'static str,
 }
 
+/// A sealed backup as lists show it: its manifest signature was checked, its payloads were
+/// not re-hashed. Restore and deploy verify the backup in full before using it.
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupSummary {
     pub backup_id: String,
     pub sealed_at: String,
-    pub verification: &'static str,
+    pub source_profile_id: String,
+    pub stored_bytes: u64,
 }
 
-impl From<&TrustedBackup> for BackupSummary {
-    fn from(value: &TrustedBackup) -> Self {
+impl From<&BackupCatalogEntry> for BackupSummary {
+    fn from(entry: &BackupCatalogEntry) -> Self {
         Self {
-            backup_id: value.backup_id.as_str().to_owned(),
-            sealed_at: value.sealed_at.as_str().to_owned(),
-            verification: "verified",
+            backup_id: entry.backup_id.as_str().to_owned(),
+            sealed_at: entry.sealed_at.as_str().to_owned(),
+            source_profile_id: entry.source_profile_id.as_str().to_owned(),
+            stored_bytes: entry.stored_bytes,
         }
     }
 }
@@ -56,8 +61,8 @@ fn list_blocking(
 ) -> Result<Vec<BackupSummary>, RestoreFailure> {
     let (repository, identity) = resolve_repository(&root, &repository_id)?;
     repository
-        .list_sealed_backups(&identity)
-        .map(|inventory| inventory.iter().map(BackupSummary::from).collect())
+        .backup_catalog(&identity)
+        .map(|catalog| catalog.entries.iter().map(BackupSummary::from).collect())
         .map_err(|_| RestoreFailure::rejected())
 }
 

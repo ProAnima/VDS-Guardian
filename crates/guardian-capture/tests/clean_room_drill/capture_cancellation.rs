@@ -3,7 +3,8 @@ use guardian_archive::ArchiveLimits;
 use guardian_capture::{FilesystemCaptureComposition, SYSTEM_DISK_SPACE};
 use guardian_core::{
     CancellationHandle, CredentialId, FilesystemBackupRequest, FilesystemCaptureRequest,
-    JobRegistry, PayloadPath, ProfileId, RepositoryId, RunId, SecretStore, SecretValue, Timestamp,
+    JobRegistry, PayloadPath, ProfileId, RepositoryId, RunId, RunState, SecretStore, SecretValue,
+    Timestamp,
 };
 use guardian_local_repository::LocalRepository;
 use guardian_ssh::{PinnedHost, SshUser, SystemOpenSsh};
@@ -87,26 +88,9 @@ fn capture_cancellation_drill() -> Result<(), Box<dyn Error>> {
     let root = repository.root();
     assert!(!root.join("staging").join(run_id.as_str()).exists());
     assert!(!root.join("backups").join(backup_id).exists());
-    let audit = root.join("audit");
-    assert!(
-        audit
-            .join("capture-drill-capture-cancel-started.json")
-            .is_file()
-    );
-    assert!(
-        audit
-            .join("capture-drill-capture-cancel-cancelled.json")
-            .is_file()
-    );
-    assert!(
-        !audit
-            .join("capture-drill-capture-cancel-sealed.json")
-            .exists()
-    );
-    assert!(
-        !audit
-            .join("capture-drill-capture-cancel-failed.json")
-            .exists()
+    assert_eq!(
+        support::run_states(&repository, "drill-capture-cancel")?,
+        [RunState::Started, RunState::Cancelled]
     );
     assert!(!jobs.cancel(&run_id));
     Ok(())

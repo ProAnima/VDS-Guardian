@@ -1,6 +1,6 @@
 use guardian_archive::{ArchiveLimits, inspect_tar_zstd};
 use guardian_core::{
-    BackupId, DockerInventoryPort, ManifestVerifier, ProfileId, RunId, SecretStore,
+    BackupId, DockerInventoryPort, ManifestVerifier, ProfileId, RunId, RunState, SecretStore,
     SourceReplacementPlan, SourceReplacementPlanError, VdsProfile,
 };
 use guardian_local_repository::LocalRepository;
@@ -60,18 +60,18 @@ impl ReplacementComposition<'_> {
         safety_backup_id: &BackupId,
         confirmation: &str,
     ) -> Result<SourceReplacementPlan, ReplacementError> {
-        self.write_audit(run_id, "attempted", backup_id, safety_backup_id)?;
+        self.write_audit(run_id, RunState::Attempted, backup_id, safety_backup_id)?;
         let result = self.execute_inner(run_id, expected_profile_id, backup_id, confirmation);
         match &result {
-            Ok(_) => self.write_audit(run_id, "completed", backup_id, safety_backup_id)?,
+            Ok(_) => self.write_audit(run_id, RunState::Completed, backup_id, safety_backup_id)?,
             Err(ReplacementError::RolledBack) => {
-                let _ = self.write_audit(run_id, "rolled_back", backup_id, safety_backup_id);
+                let _ = self.write_audit(run_id, RunState::RolledBack, backup_id, safety_backup_id);
             }
             Err(_) if self.ssh.is_cancelled() => {
-                let _ = self.write_audit(run_id, "cancelled", backup_id, safety_backup_id);
+                let _ = self.write_audit(run_id, RunState::Cancelled, backup_id, safety_backup_id);
             }
             Err(_) => {
-                let _ = self.write_audit(run_id, "failed", backup_id, safety_backup_id);
+                let _ = self.write_audit(run_id, RunState::Failed, backup_id, safety_backup_id);
             }
         }
         result
@@ -149,7 +149,7 @@ impl ReplacementComposition<'_> {
     fn write_audit(
         &self,
         run_id: &RunId,
-        state: &'static str,
+        state: RunState,
         backup_id: &BackupId,
         safety_backup_id: &BackupId,
     ) -> Result<(), ReplacementError> {

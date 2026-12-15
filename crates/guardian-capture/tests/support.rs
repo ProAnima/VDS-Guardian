@@ -750,3 +750,16 @@ fn run(program: &str, args: &[&str]) -> Result<String, Box<dyn Error>> {
     }
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
+
+/// The journal states one run went through, in order.
+pub fn run_states(
+    repository: &guardian_local_repository::LocalRepository,
+    run_id: &str,
+) -> Result<Vec<guardian_core::RunState>, Box<dyn std::error::Error>> {
+    Ok(repository
+        .run_records()?
+        .into_iter()
+        .filter(|record| record.run_id.as_str() == run_id)
+        .map(|record| record.state)
+        .collect())
+}

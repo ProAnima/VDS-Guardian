@@ -51,8 +51,7 @@ repository/
   audit/
     retention-<plan-id>-approved.json
     retention-<plan-id>-completed.json
-    capture-<run-id>-<state>.json
-    deploy-<run-id>-<state>.json
+    journal.jsonl
 ```
 
 The directory name under `backups/` is the backup ID alone, with no
@@ -69,9 +68,13 @@ Payload paths and hashes remain recovery truth. `reports/` only ever contains
 `verification.json`; there is no
 `capture.json`. `quarantine/` also receives run-ID-keyed entries for
 abandoned or failed captures, alongside plan-ID-keyed retention entries;
-`audit/` also receives per-run capture and deploy attempt records
-(`write_capture_audit`/`write_deploy_audit`), alongside the retention
-records shown above.
+`audit/journal.jsonl` is the repository's run journal (ADR 0019): one JSON
+line per capture, deploy or replacement state, with its time, server, backup
+IDs and typed failure code. Earlier versions wrote one
+`capture-`/`deploy-`/`replacement-<run-id>-<state>.json` file per state; the
+first journal append folds those into the journal, marked `legacy`, and
+removes them. The journal is operator history, not backup truth, and is not
+signed. Retention keeps its own records shown above.
 
 Every backup directory is self-describing and independent. No payload depends on
 blocks stored only in another backup. Deduplication may be added only as an

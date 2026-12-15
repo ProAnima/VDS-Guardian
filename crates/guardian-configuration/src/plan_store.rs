@@ -1,5 +1,5 @@
 use crate::{ConfigurationStoreError, storage};
-use guardian_core::{FilesystemCapturePlan, PlanId, SourceLayout};
+use guardian_core::{FilesystemCapturePlan, PlanId, ProfileId, SourceLayout};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -78,6 +78,38 @@ impl CapturePlanStore {
             .plans
             .insert(plan.plan.plan_id.as_str().to_owned(), plan);
         storage::write_json(&self.path, &document)
+    }
+    /// Stores the confirmed selection for its server and repository, replacing any other plan
+    /// saved for the same pair: a pair has one current selection, not one plan per run.
+    pub fn save_selection(&self, plan: StoredCapturePlan) -> Result<(), ConfigurationStoreError> {
+        plan.validate()?;
+        let _lock = storage::lock(&self.path)?;
+        let mut document = self.read()?;
+        let (profile_id, repository_id) = (&plan.plan.profile_id, &plan.plan.repository_id);
+        document.plans.retain(|_, stored| {
+            stored.plan.profile_id != *profile_id || stored.plan.repository_id != *repository_id
+        });
+        document
+            .plans
+            .insert(plan.plan.plan_id.as_str().to_owned(), plan);
+        storage::write_json(&self.path, &document)
+    }
+    /// Removes every plan of a server; returns how many were removed.
+    pub fn remove_for_profile(
+        &self,
+        profile_id: &ProfileId,
+    ) -> Result<usize, ConfigurationStoreError> {
+        let _lock = storage::lock(&self.path)?;
+        let mut document = self.read()?;
+        let before = document.plans.len();
+        document
+            .plans
+            .retain(|_, stored| stored.plan.profile_id != *profile_id);
+        let removed = before - document.plans.len();
+        if removed > 0 {
+            storage::write_json(&self.path, &document)?;
+        }
+        Ok(removed)
     }
     fn read(&self) -> Result<Document, ConfigurationStoreError> {
         let document = storage::read_json(&self.path)?.unwrap_or_else(Document::empty);

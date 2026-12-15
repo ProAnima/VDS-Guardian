@@ -232,9 +232,9 @@ a real (in-memory transport) MCP protocol round trip independently.
   enter that readiness view only after a successful pinned capability preflight;
   a failed probe or profile commit removes its staged credential and publishes
   no selectable profile. Saved profiles are now presented as server cards and
-  can be removed with an explicit confirmation; deletion is blocked while a
-  capture plan references the server and cleans up its OS-stored key as one
-  compensated operation. Server management is now its own concise desktop view;
+  can be removed with an explicit confirmation; deletion removes the server's
+  saved selections (one per server and repository, ADR 0019) and cleans up its
+  OS-stored key as one compensated operation. Server management is now its own concise desktop view;
   backup preparation remains on the separate Backups view. Export requires two
   matching passphrase entries at both the UI and native-command boundary.
 - Backups must replace raw path entry as the primary interaction with a bounded
@@ -257,9 +257,16 @@ a real (in-memory transport) MCP protocol round trip independently.
   the current Docker inventory and reject a changed or unconfirmed selection
   before any capture is started. Open: validate this shell in the
   release-candidate desktop usability drill.
-- Restore picker exposes only sealed, freshly signature-verified backups and
-  labels that verification state; failed and cancelled runs are never offered
-  as restore candidates.
+- Restore picker exposes only sealed, freshly signature-verified backups;
+  failed and cancelled runs are never offered as restore candidates. Since ADR
+  0019 the list comes from the lock-free catalog (signature and payload sizes,
+  no re-hash); inspection, restore and deploy verify every digest first.
+- Server backup status (fleet view, pulled into 0.1 for the redesigned desktop):
+  every server's last backup, latest failure and recent outcomes, derived on
+  demand from repository catalogs and the run journal and served identically by
+  the desktop and the read-only MCP tool `backup_status`. Engine side closed
+  (ADR 0019); open: the fleet view itself and the on-demand server report poll,
+  which needs its own ADR before any remote command is added.
 - Restore preview states the source backup, destination, expected workloads,
   and rollback posture before confirmation. Closed: core owns the shared
   `adds`/`replaces`/`conflicts` impact DTO serialized by desktop and MCP.

@@ -1,4 +1,5 @@
 use super::{HOST_KEY_DEADLINE, READY_DEADLINE, support};
+use guardian_core::RunState;
 use guardian_core::{
     CredentialId, ProfileId, RemoteTargetPath, RepositoryId, RunId, SecretStore, SecretValue,
 };
@@ -112,26 +113,9 @@ fn failed_database_push_removes_remote_deploy_staging() -> Result<(), Box<dyn Er
         ],
         Duration::from_secs(15),
     )?;
-    let audit = repository.root().join("audit");
-    assert!(
-        audit
-            .join("deploy-drill-deploy-second-failure-attempted.json")
-            .is_file()
-    );
-    assert!(
-        audit
-            .join("deploy-drill-deploy-second-failure-failed.json")
-            .is_file()
-    );
-    assert!(
-        !audit
-            .join("deploy-drill-deploy-second-failure-completed.json")
-            .exists()
-    );
-    assert!(
-        !audit
-            .join("deploy-drill-deploy-second-failure-cancelled.json")
-            .exists()
+    assert_eq!(
+        support::run_states(&repository, "drill-deploy-second-failure")?,
+        [RunState::Attempted, RunState::Failed]
     );
     Ok(())
 }

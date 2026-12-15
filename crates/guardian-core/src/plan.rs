@@ -36,6 +36,19 @@ impl FilesystemCapturePlan {
     }
 }
 
+/// The one plan id a server and a repository share. Saving a selection for that pair replaces
+/// the plan instead of adding a new one, so plans do not pile up with every backup run.
+pub fn selection_plan_id(
+    profile_id: &ProfileId,
+    repository_id: &RepositoryId,
+) -> Result<PlanId, crate::IdentifierError> {
+    let mut digest = Sha256::new();
+    digest.update(profile_id.as_str().as_bytes());
+    digest.update([0]);
+    digest.update(repository_id.as_str().as_bytes());
+    PlanId::parse(format!("plan-{}", &hex(&digest.finalize())[..32]))
+}
+
 fn hex(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 16] = b"0123456789abcdef";
     let mut output = String::with_capacity(bytes.len() * 2);
@@ -63,4 +76,35 @@ pub enum CapturePlanError {
     Invalid,
     #[error("capture plan could not be serialized")]
     Serialization,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_plan_id_per_server_and_repository() -> Result<(), Box<dyn std::error::Error>> {
+        let (web, db) = (
+            ProfileId::parse("profile-web")?,
+            ProfileId::parse("profile-db")?,
+        );
+        let (usb, nas) = (
+            RepositoryId::parse("repo-usb")?,
+            RepositoryId::parse("repo-nas")?,
+        );
+        let id = selection_plan_id(&web, &usb)?;
+        assert_eq!(id, selection_plan_id(&web, &usb)?);
+        assert!(id.as_str().starts_with("plan-") && id.as_str().len() == 37);
+        assert_ne!(id, selection_plan_id(&db, &usb)?);
+        assert_ne!(id, selection_plan_id(&web, &nas)?);
+        Ok(())
+    }
+
+    #[test]
+    fn the_separator_keeps_adjacent_ids_apart() -> Result<(), Box<dyn std::error::Error>> {
+        let left = selection_plan_id(&ProfileId::parse("ab")?, &RepositoryId::parse("c")?)?;
+        let right = selection_plan_id(&ProfileId::parse("a")?, &RepositoryId::parse("bc")?)?;
+        assert_ne!(left, right);
+        Ok(())
+    }
 }

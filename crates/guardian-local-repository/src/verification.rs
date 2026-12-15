@@ -25,7 +25,25 @@ pub(crate) fn verify_sealed_payloads(
     verify_payload_tree(payload_root, manifest)
 }
 
+/// The sealed payload tree holds exactly the manifest's files at their recorded sizes. Digests
+/// are not recomputed: this is the cheap check behind the catalog, not a restore verification.
+pub(crate) fn check_sealed_payload_sizes(
+    payload_root: &Path,
+    manifest: &Manifest,
+) -> Result<(), RepositoryError> {
+    manifest.validate_sealed()?;
+    check_payload_tree(payload_root, manifest, false)
+}
+
 fn verify_payload_tree(payload_root: &Path, manifest: &Manifest) -> Result<(), RepositoryError> {
+    check_payload_tree(payload_root, manifest, true)
+}
+
+fn check_payload_tree(
+    payload_root: &Path,
+    manifest: &Manifest,
+    digests: bool,
+) -> Result<(), RepositoryError> {
     ensure_directory(payload_root)?;
     let actual = collect_payload_files(payload_root)?;
     let expected = manifest
@@ -46,7 +64,7 @@ fn verify_payload_tree(payload_root: &Path, manifest: &Manifest) -> Result<(), R
         {
             return Err(RepositoryError::IntegrityFailure);
         }
-        if hash_file(&path)? != entry.sha256.to_ascii_lowercase() {
+        if digests && hash_file(&path)? != entry.sha256.to_ascii_lowercase() {
             return Err(RepositoryError::IntegrityFailure);
         }
     }
