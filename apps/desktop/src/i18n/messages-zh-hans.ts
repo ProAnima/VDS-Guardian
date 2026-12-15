@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const zhHans = {
-  appTagline: "备份和恢复", navOverview: "概述", navServers: "服务器",
+  appTagline: "备份和恢复", navServers: "服务器",
   navBackups: "备份", navRestore: "恢复", 
   addServer: "添加服务器",
-  lockedTitle: "实时操作被锁定", lockedBody: "安全基础已准备就绪。在存储库隔离和恢复测试通过之前，服务器访问将保持禁用状态。", statusReady: "准备好",
-  statusInProgress: "进行中",
-  securityBody: "仅在检查其内容和完整性后，备份才可用于恢复。", signingTitle: "保护备份", signingBody: "为您的备份创建本地验证密钥。它的秘密位于操作系统凭证存储中。",
+  signingTitle: "保护备份", signingBody: "为您的备份创建本地验证密钥。它的秘密位于操作系统凭证存储中。",
   signingLoading: "检查本地身份...", signingNotEnrolled: "未注册", signingEnrollmentPending: "报名待定",
   signingRecoveryPending: "恢复待定", signingReady: "准备好", signingCredential: "凭证参考",
   signingKeyId: "公钥ID", signingStart: "准备防护", signingFinish: "完成设置",
@@ -25,7 +23,7 @@ export const zhHans = {
   setupStorage: "存储", browserEmpty: "该文件夹是空的。",
   browserRefresh: "刷新", browserMore: "显示更多", browserSelect: "选择", browserFailure: "无法安全读取服务器目录。", browserSelected: "选择进行备份", browserRemove: "删除",
   browserCoveredReason: "已经包含在", browserRetry: "再试一次",
-  browserContents: "文件夹内容", browserSymlinkReason: "显示符号链接但无法选择",
+  browserSymlinkReason: "显示符号链接但无法选择",
   browserSpecialReason: "无法选择套接字、设备和其他特殊文件",
   setupLocal: "本地", setupPathPlaceholder: "选择一个文件夹", setupKeyPlaceholder: "选择密钥文件",
   setupRepositoryReady: "恢复准备就绪", setupRepositoryNotReady: "未配置恢复", setupPrepareRecovery: "准备恢复",
@@ -43,7 +41,7 @@ export const zhHans = {
   dockerRefresh: "刷新Docker库存", dockerErrorTitle: "Docker 库存不足", dockerContainersCount: "容器", dockerPathsCount: "路径",
   dockerActive: "活跃", dockerStopped: "已停止",
   selectionClear: "清除", selectionEmptyHint: "从文件和 Docker 中选择的内容将出现在此处。",
-  readinessTitle: "设置状态", readinessRefresh: "刷新",
+  readinessRefresh: "刷新",
   readinessLoading: "正在检查本地设置...", readinessFailurePrefix: "无法检查", readinessIdentity: "签名身份",
   readinessReady: "准备好", readinessAddServer: "添加并验证 SSH 服务器。",
   readinessCheckFailed: "无法检查。刷新状态。", readinessErrorFallback: "重试检查；如果仍然失败，请打开诊断程序。", readinessRepositoriesResource: "存储",
@@ -61,7 +59,7 @@ export const zhHans = {
   captureReviewPaths: "解析路径", captureReviewSqlite: "SQLite快照", captureWarningCovered: "已经被覆盖",
   captureWarningLiveDocker: "容器处于活动状态；持久数据在捕获期间可能会发生变化", captureWarningSqliteCovered: "也在文件系统选择中",
   restoreImpactAdds: "将会添加", restoreImpactReplaces: "将被替换",
-  restoreImpactWorkloads: "备份内容", dashboardStartTitle: "从这里开始", backupSettingsTitle: "备份设置和恢复", backupProtection: "备份保护", backupProtectionAction: "在第一次备份之前准备好保护。",
+  restoreImpactWorkloads: "备份内容", backupSettingsTitle: "备份设置和恢复", backupProtection: "备份保护", backupProtectionAction: "在第一次备份之前准备好保护。",
   backupStorage: "备份存储", backupServer: "服务器", backupChooseDataTitle: "选择要备份的内容", backupReadyTitle: "准备创建备份", backupReview: "查看备份", backupCreate: "创建备份",
   backupCreating: "创建并验证...", setupHostKeyHint: "粘贴通过您的提供商或其他可信渠道验证的服务器公共主机密钥。", setupKeyHint: "选择私有 SSH 密钥，或已加载到 SSH 代理中的密钥的 .pub 文件（ed25519 或 ECDSA）。",
   serverAddCheck: "添加并验证服务器", backupChecklistTitle: "准备好备份了吗？", backupStorageAction: "选择一个备份文件夹并准备其恢复密钥。", backupStorageReady: "恢复准备就绪：",
@@ -72,4 +70,5 @@ export const zhHans = {
   setupAuthKey: "SSH 密钥", setupAuthPassword: "登录密码", setupPassword: "密码", setupPasswordHint: "仅保存在操作系统的凭据存储中，并且只有在服务器已验证的主机密钥匹配后才会发送。", setupPasswordShow: "显示密码", setupPasswordHide: "隐藏密码", setupRootWarning: "使用 root 和密码登录可行，但使用专用备份用户更安全。",
   setupFetchHostKey: "获取服务器主机密钥", setupFingerprint: "指纹", setupFingerprintHint: "确认前，请将其与服务商面板中的指纹或 ssh-keygen -l 的输出进行比对。", setupVerifyFingerprint: "我已将此指纹与服务商或其他可信渠道提供的指纹进行比对。", setupFetchFailed: "无法读取服务器的主机密钥。请检查地址和端口，或手动粘贴密钥。",
   serversAuthAgent: "SSH 代理中的密钥",
+  serverBackupNever: "暂无备份", serverBackupDone: "备份已创建", serverBackupFailed: "上次运行失败", serverBackupCancelled: "上次运行已取消", serverBackupRecent: "最近运行", serverBackupCount: "备份", serverBackupNow: "立即备份", serverFailureTransport: "无法连接服务器", serverFailureDiskSpace: "存储空间不足", storageUnavailable: "存储不可用",
 } satisfies Record<MessageKey, string>;

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import { ExplorerTree } from "../explorer/ExplorerTree";
@@ -19,10 +19,13 @@ interface BackupWorkspaceProps {
   /** Rendered at the end of the toolbar (the setup toggle); also shown while prerequisites are missing. */
   toolbarEnd?: ReactNode;
   notReady: ReactNode;
+  /** A server chosen elsewhere; selected whenever `profileRequest` changes, unless a backup is running. */
+  profileId?: string;
+  profileRequest?: number;
   t: Translate;
 }
 
-export function BackupWorkspace({ onPlansChanged, resourcesRevision, toolbarEnd, notReady, t }: BackupWorkspaceProps) {
+export function BackupWorkspace({ onPlansChanged, resourcesRevision, toolbarEnd, notReady, profileId, profileRequest, t }: BackupWorkspaceProps) {
   const resources = useCaptureResources(resourcesRevision, t);
   const selection = useBackupItems();
   const [sqlitePath, setSqlitePath] = useState("");
@@ -30,6 +33,7 @@ export function BackupWorkspace({ onPlansChanged, resourcesRevision, toolbarEnd,
     profileId: resources.profileId, repositoryId: resources.repositoryId, items: selection.items, sqlitePath: sqlitePath.trim() || undefined,
   }, onPlansChanged, t);
   const changeProfile = (id: string) => { resources.setProfileId(id); selection.clear(); };
+  usePickedProfile(resources, profileId, profileRequest, run.running, selection.clear);
   if (resources.loading) return <div className="workspace-state"><WorkCore size={20} /><span>{t("readinessLoading")}</span></div>;
   if (resources.failure) {
     return (
@@ -53,6 +57,18 @@ export function BackupWorkspace({ onPlansChanged, resourcesRevision, toolbarEnd,
       <Feedback run={run} t={t} />
     </section>
   );
+}
+
+/** Selects a server chosen on the Servers view once per request; the toolbar choice wins afterwards. */
+function usePickedProfile(resources: ReturnType<typeof useCaptureResources>, profileId: string | undefined, request: number | undefined, running: boolean, clear: () => void) {
+  const applied = useRef<number>(undefined);
+  const { setProfileId, profiles, profileId: current } = resources;
+  const known = profiles.some((profile) => profile.profileId === profileId);
+  useEffect(() => {
+    if (!profileId || !known || running || applied.current === request) return;
+    applied.current = request;
+    if (current !== profileId) { setProfileId(profileId); clear(); }
+  }, [profileId, request, known, running, current, setProfileId, clear]);
 }
 
 function Feedback({ run, t }: { run: ReturnType<typeof useCaptureRun>; t: Translate }) {

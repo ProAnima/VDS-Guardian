@@ -14,6 +14,8 @@ interface SetupPanelProps {
   onManageServers: () => void;
   /** Opens the settings drawer on this section right away (from an Overview readiness tile). */
   initialTarget?: "protection" | "storage";
+  /** The server to back up, chosen on the Servers view; it is selected on every visit that names it. */
+  profileId?: string;
   /** Changes on every visit to the view; used to refresh quietly and honour a new target. */
   refreshKey?: number;
   t: Translate;
@@ -21,7 +23,7 @@ interface SetupPanelProps {
 
 type SettingsTarget = "protection" | "storage";
 
-export function SetupPanel({ onManageServers, initialTarget, refreshKey = 0, t }: SetupPanelProps) {
+export function SetupPanel({ onManageServers, initialTarget, profileId, refreshKey = 0, t }: SetupPanelProps) {
   const [resourcesRevision, setResourcesRevision] = useState(0);
   const [settings, setSettings] = useState<{ open: boolean; target?: SettingsTarget }>({ open: Boolean(initialTarget), target: initialTarget });
   const resourcesChanged = () => setResourcesRevision((current) => current + 1);
@@ -31,7 +33,7 @@ export function SetupPanel({ onManageServers, initialTarget, refreshKey = 0, t }
   return (
     <main className="view view--backup">
       <BackupWorkspace
-        onPlansChanged={resourcesChanged} resourcesRevision={resourcesRevision + refreshKey} t={t}
+        onPlansChanged={resourcesChanged} resourcesRevision={resourcesRevision + refreshKey} profileId={profileId} profileRequest={refreshKey} t={t}
         toolbarEnd={<button className="icon-button icon-button--large" type="button" data-active={settings.open || undefined} onClick={() => (settings.open ? closeSettings() : openSettings())} {...tip(t("backupSettingsTitle"))}><Icon name="settings-2" size={20} /></button>}
         notReady={<SetupStatusPanel onManageServers={onManageServers} onOpenSettings={openSettings} resourcesRevision={resourcesRevision + refreshKey} t={t} />}
       />

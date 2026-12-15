@@ -1,8 +1,13 @@
-import { useState } from "react";
 import type { Translate } from "../i18n";
 import { SshProfilePanel } from "./SshProfilePanel";
 
-export function ServersPanel({ refreshKey = 0, t }: { refreshKey?: number; t: Translate }) {
-  const [, setRevision] = useState(0);
-  return <main className="view"><SshProfilePanel onProfilesChanged={() => setRevision((current) => current + 1)} refreshKey={refreshKey} t={t} /></main>;
+interface ServersPanelProps {
+  onBackup: (profileId: string) => void;
+  onOpenSetup: (target: "protection" | "storage") => void;
+  refreshKey?: number;
+  t: Translate;
+}
+
+export function ServersPanel({ onBackup, onOpenSetup, refreshKey = 0, t }: ServersPanelProps) {
+  return <main className="view"><SshProfilePanel onProfilesChanged={() => undefined} onBackup={onBackup} onOpenSetup={onOpenSetup} refreshKey={refreshKey} t={t} /></main>;
 }

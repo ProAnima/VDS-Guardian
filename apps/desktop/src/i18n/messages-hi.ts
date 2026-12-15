@@ -1,13 +1,9 @@
 import type { MessageKey } from "./messages-primary";
 
 export const hi = {
-  appTagline: "बैकअप और रिकवरी", navOverview: "अवलोकन", navServers: "सर्वर",
+  appTagline: "बैकअप और रिकवरी", navServers: "सर्वर",
   navBackups: "बैकअप", navRestore: "रीस्टोर", 
   addServer: "सर्वर जोड़ें",
-  lockedTitle: "लाइव ऑपरेशन लॉक हैं",
-  lockedBody: "सुरक्षा की नींव तैयार है। रिपॉज़िटरी आइसोलेशन और रीस्टोर टेस्ट पास होने तक सर्वर एक्सेस बंद रहेगा।",
-  statusReady: "तैयार", statusInProgress: "प्रगति में",
-  securityBody: "बैकअप की सामग्री और अखंडता की जाँच होने के बाद ही वह रीस्टोर के लिए उपलब्ध होता है।",
   signingTitle: "बैकअप सुरक्षित करें",
   signingBody: "अपने बैकअप के लिए एक लोकल सत्यापन कुंजी बनाएँ। इसका सीक्रेट ऑपरेटिंग सिस्टम के क्रेडेंशियल स्टोर में ही रहता है।",
   signingLoading: "लोकल पहचान की जाँच हो रही है…", signingNotEnrolled: "नामांकित नहीं", signingEnrollmentPending: "नामांकन लंबित",
@@ -34,7 +30,6 @@ export const hi = {
   browserEmpty: "यह फ़ोल्डर खाली है।", browserRefresh: "रीफ़्रेश करें", browserMore: "और दिखाएँ", browserSelect: "चुनें",
   browserFailure: "सर्वर डायरेक्टरी को सुरक्षित रूप से पढ़ा नहीं जा सका।", browserSelected: "बैकअप के लिए चुना गया",
   browserRemove: "हटाएँ", browserCoveredReason: "पहले से शामिल है इसके ज़रिए", browserRetry: "फिर से कोशिश करें",
-  browserContents: "फ़ोल्डर की सामग्री",
   browserSymlinkReason: "सिम्बॉलिक लिंक दिखाए जाते हैं, पर उन्हें चुना नहीं जा सकता",
   browserSpecialReason: "सॉकेट, डिवाइस और अन्य विशेष फ़ाइलें चुनी नहीं जा सकतीं",
   setupLocal: "लोकल", setupPathPlaceholder: "एक फ़ोल्डर चुनें", setupKeyPlaceholder: "एक कुंजी फ़ाइल चुनें",
@@ -64,7 +59,7 @@ export const hi = {
   dockerRefresh: "Docker इन्वेंटरी रीफ़्रेश करें", dockerErrorTitle: "Docker इन्वेंटरी उपलब्ध नहीं",
   dockerContainersCount: "कंटेनर", dockerPathsCount: "पाथ", dockerActive: "सक्रिय", dockerStopped: "रुका हुआ",
   selectionClear: "साफ़ करें", selectionEmptyHint: "फ़ाइलों और Docker से चुनी गई चीज़ें यहाँ दिखेंगी।",
-  readinessTitle: "सेटअप की स्थिति", readinessRefresh: "रीफ़्रेश करें", readinessLoading: "लोकल सेटअप की जाँच हो रही है…",
+  readinessRefresh: "रीफ़्रेश करें", readinessLoading: "लोकल सेटअप की जाँच हो रही है…",
   readinessFailurePrefix: "जाँच नहीं हो सकी", readinessIdentity: "साइनिंग पहचान", readinessReady: "तैयार",
   readinessAddServer: "एक SSH सर्वर जोड़ें और सत्यापित करें।",
   readinessCheckFailed: "जाँच नहीं हो सकी। स्थिति रीफ़्रेश करें।",
@@ -100,7 +95,7 @@ export const hi = {
   captureWarningLiveDocker: "कंटेनर सक्रिय है; कैप्चर के दौरान स्थायी डेटा बदल सकता है",
   captureWarningSqliteCovered: "फ़ाइल सिस्टम चयन में भी शामिल है, इसके अंतर्गत",
   restoreImpactAdds: "जोड़ा जाएगा", restoreImpactReplaces: "बदला जाएगा", restoreImpactWorkloads: "बैकअप की सामग्री",
-  dashboardStartTitle: "यहाँ से शुरू करें", backupSettingsTitle: "बैकअप सेटअप और रिकवरी",
+  backupSettingsTitle: "बैकअप सेटअप और रिकवरी",
   backupProtection: "बैकअप सुरक्षा", backupProtectionAction: "पहले बैकअप से पहले सुरक्षा तैयार करें।",
   backupStorage: "बैकअप स्टोरेज", backupServer: "सर्वर", backupChooseDataTitle: "चुनें कि किसका बैकअप लेना है",
   backupReadyTitle: "बैकअप बनाने के लिए तैयार", backupReview: "बैकअप की समीक्षा करें", backupCreate: "बैकअप बनाएँ",
@@ -126,4 +121,5 @@ export const hi = {
   setupVerifyFingerprint: "मैंने इस फ़िंगरप्रिंट की तुलना अपने प्रोवाइडर या किसी अन्य भरोसेमंद माध्यम के फ़िंगरप्रिंट से की है।",
   setupFetchFailed: "सर्वर की होस्ट कुंजी पढ़ी नहीं जा सकी। पता और पोर्ट जाँचें, या कुंजी मैन्युअल रूप से पेस्ट करें।",
   serversAuthAgent: "SSH एजेंट कुंजी",
+  serverBackupNever: "अभी कोई बैकअप नहीं", serverBackupDone: "बैकअप बन गया", serverBackupFailed: "पिछला रन विफल रहा", serverBackupCancelled: "पिछला रन रद्द हुआ", serverBackupRecent: "हाल के रन", serverBackupCount: "बैकअप", serverBackupNow: "बैकअप लें", serverFailureTransport: "सर्वर से संपर्क नहीं हो सका", serverFailureDiskSpace: "स्टोरेज में जगह नहीं है", storageUnavailable: "स्टोरेज उपलब्ध नहीं",
 } satisfies Record<MessageKey, string>;

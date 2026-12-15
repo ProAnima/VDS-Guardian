@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const ja = {
-  appTagline: "バックアップとリカバリ", navOverview: "概要", navServers: "サーバー",
+  appTagline: "バックアップとリカバリ", navServers: "サーバー",
   navBackups: "バックアップ", navRestore: "復元", 
   addServer: "サーバーの追加",
-  lockedTitle: "ライブ操作はロックされています", lockedBody: "安全の基盤が整いました。リポジトリの分離と復元のテストに合格するまで、サーバー アクセスは無効のままになります。", statusReady: "準備完了",
-  statusInProgress: "進行中",
-  securityBody: "バックアップは、その内容と整合性がチェックされた後にのみ復元可能になります。", signingTitle: "バックアップを保護する", signingBody: "バックアップ用のローカル検証キーを作成します。その秘密はオペレーティング システムの資格情報ストアに保存されます。",
+  signingTitle: "バックアップを保護する", signingBody: "バックアップ用のローカル検証キーを作成します。その秘密はオペレーティング システムの資格情報ストアに保存されます。",
   signingLoading: "ローカル ID を確認しています…", signingNotEnrolled: "未登録", signingEnrollmentPending: "登録保留中",
   signingRecoveryPending: "回復保留中", signingReady: "準備完了", signingCredential: "資格情報の参照",
   signingKeyId: "公開鍵ID", signingStart: "保護を準備する", signingFinish: "セットアップを完了する",
@@ -25,7 +23,7 @@ export const ja = {
   setupStorage: "ストレージ", browserEmpty: "このフォルダーは空です。",
   browserRefresh: "リフレッシュ", browserMore: "もっと見る", browserSelect: "選択", browserFailure: "サーバー ディレクトリを安全に読み取ることができませんでした。", browserSelected: "バックアップ用に選択されました", browserRemove: "削除",
   browserCoveredReason: "すでに含まれています", browserRetry: "もう一度試してください",
-  browserContents: "フォルダーの内容", browserSymlinkReason: "シンボリックリンクは表示されるが選択できない",
+  browserSymlinkReason: "シンボリックリンクは表示されるが選択できない",
   browserSpecialReason: "ソケット、デバイス、その他の特殊ファイルは選択できません",
   setupLocal: "ローカル", setupPathPlaceholder: "フォルダーを選択してください", setupKeyPlaceholder: "キーファイルを選択してください",
   setupRepositoryReady: "回復準備完了", setupRepositoryNotReady: "リカバリが構成されていません", setupPrepareRecovery: "回復の準備",
@@ -43,7 +41,7 @@ export const ja = {
   dockerRefresh: "Docker インベントリを更新", dockerErrorTitle: "Docker 在庫がありません", dockerContainersCount: "コンテナ", dockerPathsCount: "パス",
   dockerActive: "アクティブ", dockerStopped: "停止しました",
   selectionClear: "クリア", selectionEmptyHint: "ファイルと Docker からの選択がここに表示されます。",
-  readinessTitle: "セットアップステータス", readinessRefresh: "リフレッシュ",
+  readinessRefresh: "リフレッシュ",
   readinessLoading: "ローカル設定を確認しています…", readinessFailurePrefix: "確認できませんでした", readinessIdentity: "署名ID",
   readinessReady: "準備完了", readinessAddServer: "SSH サーバーを追加して確認します。",
   readinessCheckFailed: "確認できませんでした。ステータスを更新します。", readinessErrorFallback: "チェックを再試行してください。それでも失敗する場合は、診断を開きます。", readinessRepositoriesResource: "ストレージ",
@@ -61,7 +59,7 @@ export const ja = {
   captureReviewPaths: "解決されたパス", captureReviewSqlite: "SQLite スナップショット", captureWarningCovered: "すでにカバーされています",
   captureWarningLiveDocker: "コンテナはアクティブです。永続データはキャプチャ中に変更される可能性があります", captureWarningSqliteCovered: "はファイルシステムの選択範囲内にもあります",
   restoreImpactAdds: "追加されます", restoreImpactReplaces: "交換されます",
-  restoreImpactWorkloads: "バックアップ内容", dashboardStartTitle: "ここから始めましょう", backupSettingsTitle: "バックアップのセットアップとリカバリ", backupProtection: "バックアップ保護", backupProtectionAction: "最初のバックアップの前に保護を準備します。",
+  restoreImpactWorkloads: "バックアップ内容", backupSettingsTitle: "バックアップのセットアップとリカバリ", backupProtection: "バックアップ保護", backupProtectionAction: "最初のバックアップの前に保護を準備します。",
   backupStorage: "バックアップストレージ", backupServer: "サーバー", backupChooseDataTitle: "何をバックアップするかを選択してください", backupReadyTitle: "バックアップを作成する準備ができました", backupReview: "バックアップを確認する", backupCreate: "バックアップの作成",
   backupCreating: "作成と検証中…", setupHostKeyHint: "プロバイダーまたは別の信頼できるチャネルを通じて検証されたサーバーの公開ホスト キーを貼り付けます。", setupKeyHint: "秘密鍵、または SSH エージェントに読み込まれた鍵の .pub ファイル（ed25519 または ECDSA）を選択します。",
   serverAddCheck: "サーバーを追加して確認する", backupChecklistTitle: "バックアップの準備はできましたか?", backupStorageAction: "バックアップフォルダーを選択し、その回復キーを準備します。", backupStorageReady: "回復準備完了:",
@@ -72,4 +70,5 @@ export const ja = {
   setupAuthKey: "SSH 鍵", setupAuthPassword: "ログインパスワード", setupPassword: "パスワード", setupPasswordHint: "OS の資格情報ストアにのみ保存され、サーバーの検証済みホスト鍵が一致した後にのみ送信されます。", setupPasswordShow: "パスワードを表示", setupPasswordHide: "パスワードを非表示", setupRootWarning: "root とパスワードでのログインは可能ですが、専用のバックアップユーザーの方が安全です。",
   setupFetchHostKey: "サーバーのホスト鍵を取得", setupFingerprint: "フィンガープリント", setupFingerprintHint: "確認する前に、プロバイダーのパネルまたは ssh-keygen -l の出力のフィンガープリントと照合してください。", setupVerifyFingerprint: "このフィンガープリントをプロバイダーまたは他の信頼できる経路のものと照合しました。", setupFetchFailed: "サーバーのホスト鍵を読み取れませんでした。アドレスとポートを確認するか、鍵を手動で貼り付けてください。",
   serversAuthAgent: "SSH エージェントの鍵",
+  serverBackupNever: "バックアップはまだありません", serverBackupDone: "バックアップを作成しました", serverBackupFailed: "前回の実行は失敗しました", serverBackupCancelled: "前回の実行はキャンセルされました", serverBackupRecent: "最近の実行", serverBackupCount: "バックアップ", serverBackupNow: "バックアップする", serverFailureTransport: "サーバーに接続できませんでした", serverFailureDiskSpace: "ストレージの空き容量が不足しています", storageUnavailable: "ストレージを利用できません",
 } satisfies Record<MessageKey, string>;

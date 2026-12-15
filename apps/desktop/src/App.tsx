@@ -1,17 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AppHeader } from "./components/AppHeader";
 import { AppSidebar } from "./components/AppSidebar";
-import { Dashboard } from "./components/Dashboard";
 import { RestorePanel } from "./components/RestorePanel";
 import { SetupPanel } from "./components/SetupPanel";
 import { ServersPanel } from "./components/ServersPanel";
 import { TooltipLayer } from "./components/TooltipLayer";
-import { getFoundationStatus, previewStatus, type FoundationStatus } from "./shared/commands";
 import { usePreferences } from "./shared/usePreferences";
 
-export type ViewId = "overview" | "servers" | "backup" | "restore";
+export type ViewId = "servers" | "backup" | "restore";
 
-const viewIds: ViewId[] = ["overview", "servers", "backup", "restore"];
+const viewIds: ViewId[] = ["servers", "backup", "restore"];
 
 /**
  * Views are mounted on their first visit and then kept (hidden) so a running backup or restore,
@@ -19,8 +17,8 @@ const viewIds: ViewId[] = ["overview", "servers", "backup", "restore"];
  * refresh key so its data is re-read quietly when the operator comes back.
  */
 function useViews() {
-  const [view, setView] = useState<ViewId>("overview");
-  const [visits, setVisits] = useState<Record<ViewId, number>>({ overview: 1, servers: 0, backup: 0, restore: 0 });
+  const [view, setView] = useState<ViewId>("servers");
+  const [visits, setVisits] = useState<Record<ViewId, number>>({ servers: 1, backup: 0, restore: 0 });
   const show = (next: ViewId) => { setView(next); setVisits((current) => ({ ...current, [next]: current[next] + 1 })); };
   return { view, visits, show };
 }
@@ -28,27 +26,20 @@ function useViews() {
 export function App() {
   const preferences = usePreferences();
   const { t } = preferences;
-  const [status, setStatus] = useState<FoundationStatus>(previewStatus);
   const { view, visits, show } = useViews();
   const [setupTarget, setSetupTarget] = useState<"protection" | "storage">();
-  const navigate = (next: ViewId) => { setSetupTarget(undefined); show(next); };
-
-  useEffect(() => {
-    void getFoundationStatus().then(setStatus);
-  }, []);
+  const [backupProfileId, setBackupProfileId] = useState<string>();
+  const navigate = (next: ViewId) => { setSetupTarget(undefined); setBackupProfileId(undefined); show(next); };
 
   const content: Record<ViewId, () => ReactNode> = {
-    overview: () => (
-      <Dashboard
-        status={status} t={t} refreshKey={visits.overview}
-        onAddServer={() => navigate("servers")}
-        onRunBackup={() => navigate("backup")}
-        onRestore={() => navigate("restore")}
+    servers: () => (
+      <ServersPanel
+        refreshKey={visits.servers} t={t}
+        onBackup={(profileId) => { navigate("backup"); setBackupProfileId(profileId); }}
         onOpenSetup={(target) => { setSetupTarget(target); show("backup"); }}
       />
     ),
-    servers: () => <ServersPanel refreshKey={visits.servers} t={t} />,
-    backup: () => <SetupPanel onManageServers={() => navigate("servers")} initialTarget={setupTarget} refreshKey={visits.backup} t={t} />,
+    backup: () => <SetupPanel onManageServers={() => navigate("servers")} initialTarget={setupTarget} profileId={backupProfileId} refreshKey={visits.backup} t={t} />,
     restore: () => <RestorePanel onManageBackups={() => navigate("backup")} onManageServers={() => navigate("servers")} refreshKey={visits.restore} t={t} />,
   };
 

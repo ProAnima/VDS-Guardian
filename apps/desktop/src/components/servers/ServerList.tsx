@@ -1,21 +1,38 @@
 import { useEffect, useRef } from "react";
 import type { Translate } from "../../i18n";
-import type { AuthKind, SshProfileSummary } from "../../shared/commands";
+import type { AuthKind, ServerBackupStatus, SshProfileSummary } from "../../shared/commands";
 import { tip } from "../../shared/tip";
+import { serverHealth } from "./backup-status";
+import { ServerBackupCell } from "./ServerBackupCell";
 import type { ServersModel } from "./useServers";
 import { WorkCore } from "../WorkCore";
 import { Icon, type IconName } from "../Icon";
 
-export function ServerList({ model, t }: { model: ServersModel; t: Translate }) {
+interface ServerListProps {
+  model: ServersModel;
+  status: Map<string, ServerBackupStatus>;
+  onBackup: (profileId: string) => void;
+  t: Translate;
+}
+
+export function ServerList({ model, status, onBackup, t }: ServerListProps) {
   const { list } = model;
   return (
     <ul className="server-rows" aria-label={t("serverManagerTitle")}>
-      {list.profiles.map((profile) => <ServerRow key={profile.profileId} profile={profile} model={model} t={t} />)}
+      {list.profiles.map((profile) => <ServerRow key={profile.profileId} profile={profile} status={status.get(profile.profileId)} model={model} onBackup={onBackup} t={t} />)}
     </ul>
   );
 }
 
-function ServerRow({ profile, model, t }: { profile: SshProfileSummary; model: ServersModel; t: Translate }) {
+interface ServerRowProps {
+  profile: SshProfileSummary;
+  status: ServerBackupStatus | undefined;
+  model: ServersModel;
+  onBackup: (profileId: string) => void;
+  t: Translate;
+}
+
+function ServerRow({ profile, status, model, onBackup, t }: ServerRowProps) {
   const { list } = model;
   const confirming = list.confirmingId === profile.profileId;
   const deleting = list.deletingId === profile.profileId;
@@ -28,10 +45,12 @@ function ServerRow({ profile, model, t }: { profile: SshProfileSummary; model: S
   }, [confirming]);
   return (
     <li className="server-row" data-confirming={confirming || undefined}>
-      <span className="server-row__icon"><Icon name="server" size={20} /></span>
+      <span className="server-row__icon" data-health={serverHealth(status)}><Icon name="server" size={20} /></span>
       <strong>{profile.label}</strong>
       <code>{profile.user}@{profile.host}:{profile.port}</code>
+      <ServerBackupCell status={status} t={t} />
       <AuthBadge kind={profile.authKind} t={t} />
+      <button className="icon-button server-row__run" type="button" onClick={() => onBackup(profile.profileId)} {...tip(`${t("serverBackupNow")} ${profile.label}`)}><Icon name="archive" size={16} /></button>
       {confirming ? (
         <span className="server-row__confirm" role="group" aria-label={t("serversDeleteQuestion")} aria-description={t("serversDeleteScope")}>
           <span data-tip={t("serversDeleteScope")}>{t("serversDeleteQuestion")}</span>

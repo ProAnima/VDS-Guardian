@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const es = {
-  appTagline: "Copias de seguridad y recuperación", navOverview: "Descripción general", navServers: "Servidores",
+  appTagline: "Copias de seguridad y recuperación", navServers: "Servidores",
   navBackups: "Copias de seguridad", navRestore: "Restaurar", 
   addServer: "Agregar servidor",
-  lockedTitle: "Las operaciones en vivo están bloqueadas", lockedBody: "La base de seguridad está lista. El acceso al servidor permanece deshabilitado hasta que pasen las pruebas de aislamiento y restauración del repositorio.", statusReady: "Listo",
-  statusInProgress: "En progreso",
-  securityBody: "Una copia de seguridad está disponible para restaurar solo después de que se hayan verificado su contenido e integridad.", signingTitle: "Proteger copias de seguridad", signingBody: "Cree una clave de verificación local para sus copias de seguridad. Su secreto permanece en el almacén de credenciales del sistema operativo.",
+  signingTitle: "Proteger copias de seguridad", signingBody: "Cree una clave de verificación local para sus copias de seguridad. Su secreto permanece en el almacén de credenciales del sistema operativo.",
   signingLoading: "Comprobando la identidad local...", signingNotEnrolled: "No inscrito", signingEnrollmentPending: "Inscripción pendiente",
   signingRecoveryPending: "Recuperación pendiente", signingReady: "Listo", signingCredential: "Referencia de credencial",
   signingKeyId: "ID de clave pública", signingStart: "Preparar protección", signingFinish: "Finalizar la configuración",
@@ -25,7 +23,7 @@ export const es = {
   setupStorage: "Almacenamiento", browserEmpty: "Esta carpeta está vacía.",
   browserRefresh: "Actualizar", browserMore: "Mostrar más", browserSelect: "Seleccionar", browserFailure: "El directorio del servidor no se pudo leer de forma segura.", browserSelected: "Seleccionado para copia de seguridad", browserRemove: "Quitar",
   browserCoveredReason: "Ya incluido a través", browserRetry: "Inténtalo de nuevo",
-  browserContents: "Contenido de la carpeta", browserSymlinkReason: "Los enlaces simbólicos se muestran pero no se pueden seleccionar.",
+  browserSymlinkReason: "Los enlaces simbólicos se muestran pero no se pueden seleccionar.",
   browserSpecialReason: "No se pueden seleccionar enchufes, dispositivos y otros archivos especiales",
   setupLocal: "locales", setupPathPlaceholder: "Elige una carpeta", setupKeyPlaceholder: "Elija un archivo clave",
   setupRepositoryReady: "recuperación lista", setupRepositoryNotReady: "recuperación no configurada", setupPrepareRecovery: "Preparar la recuperación",
@@ -43,7 +41,7 @@ export const es = {
   dockerRefresh: "Actualizar inventario Docker", dockerErrorTitle: "Inventario Docker no disponible", dockerContainersCount: "contenedores", dockerPathsCount: "caminos",
   dockerActive: "Activo", dockerStopped: "Detenido",
   selectionClear: "Borrar", selectionEmptyHint: "Aquí aparecerán selecciones de archivos y Docker.",
-  readinessTitle: "Estado de configuración", readinessRefresh: "Actualizar",
+  readinessRefresh: "Actualizar",
   readinessLoading: "Comprobando la configuración local...", readinessFailurePrefix: "No se pudo comprobar", readinessIdentity: "Firma de identidad",
   readinessReady: "Listo", readinessAddServer: "Agregue y verifique un servidor SSH.",
   readinessCheckFailed: "No se pudo comprobar. Actualizar el estado.", readinessErrorFallback: "Vuelva a intentar la verificación; Si aún falla, abra el diagnóstico.", readinessRepositoriesResource: "almacenamiento",
@@ -61,7 +59,7 @@ export const es = {
   captureReviewPaths: "Caminos resueltos", captureReviewSqlite: "Instantánea de SQLite", captureWarningCovered: "ya está cubierto por",
   captureWarningLiveDocker: "el contenedor está activo; Los datos persistentes pueden cambiar durante la captura.", captureWarningSqliteCovered: "también está dentro de la selección del sistema de archivos en",
   restoreImpactAdds: "se agregará", restoreImpactReplaces: "será reemplazado",
-  restoreImpactWorkloads: "Contenido de la copia de seguridad", dashboardStartTitle: "Empieza aquí", backupSettingsTitle: "Configuración y recuperación de copias de seguridad", backupProtection: "Protección de copia de seguridad", backupProtectionAction: "Prepare la protección antes de la primera copia de seguridad.",
+  restoreImpactWorkloads: "Contenido de la copia de seguridad", backupSettingsTitle: "Configuración y recuperación de copias de seguridad", backupProtection: "Protección de copia de seguridad", backupProtectionAction: "Prepare la protección antes de la primera copia de seguridad.",
   backupStorage: "Almacenamiento de respaldo", backupServer: "Servidor", backupChooseDataTitle: "Elija qué respaldar", backupReadyTitle: "Listo para crear una copia de seguridad", backupReview: "Revisar copia de seguridad", backupCreate: "Crear copia de seguridad",
   backupCreating: "Creando y verificando...", setupHostKeyHint: "Pegue la clave de host público del servidor verificada a través de su proveedor u otro canal confiable.", setupKeyHint: "Elija una clave SSH privada o el archivo .pub de una clave cargada en su agente SSH (ed25519 o ECDSA).",
   serverAddCheck: "Agregar y verificar servidor", backupChecklistTitle: "¿Listo para hacer una copia de seguridad?", backupStorageAction: "Elija una carpeta de respaldo y prepare su clave de recuperación.", backupStorageReady: "Recuperación lista:",
@@ -72,4 +70,5 @@ export const es = {
   setupAuthKey: "Clave SSH", setupAuthPassword: "Contraseña de acceso", setupPassword: "Contraseña", setupPasswordHint: "Se guarda solo en el almacén de credenciales del sistema y se envía únicamente cuando coincide la clave de host verificada del servidor.", setupPasswordShow: "Mostrar contraseña", setupPasswordHide: "Ocultar contraseña", setupRootWarning: "Entrar como root con contraseña funciona, pero un usuario de copias dedicado es más seguro.",
   setupFetchHostKey: "Obtener la clave de host del servidor", setupFingerprint: "Huella digital", setupFingerprintHint: "Compárela con la huella del panel de su proveedor o con la salida de ssh-keygen -l antes de confirmar.", setupVerifyFingerprint: "He comparado esta huella con la de mi proveedor o con otro canal de confianza.", setupFetchFailed: "No se pudo leer la clave de host del servidor. Compruebe la dirección y el puerto, o pegue la clave manualmente.",
   serversAuthAgent: "Clave del agente SSH",
+  serverBackupNever: "Aún no hay copias", serverBackupDone: "Copia creada", serverBackupFailed: "La última ejecución falló", serverBackupCancelled: "Última ejecución cancelada", serverBackupRecent: "Ejecuciones recientes", serverBackupCount: "Copias", serverBackupNow: "Hacer copia", serverFailureTransport: "No se pudo contactar con el servidor", serverFailureDiskSpace: "El almacenamiento está lleno", storageUnavailable: "Almacenamiento no disponible",
 } satisfies Record<MessageKey, string>;

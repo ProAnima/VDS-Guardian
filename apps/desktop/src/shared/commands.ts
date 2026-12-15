@@ -256,7 +256,7 @@ export async function importRecoveryBundle(request: ImportRecoveryBundleRequest)
 export async function previewCaptureSelection(request: BackupSelection): Promise<CaptureSelectionPreview> { requireTauriRuntime(); return invoke<CaptureSelectionPreview>("preview_capture_selection", { request }); }
 export async function runCaptureSelection(request: CaptureSelectionExecutionRequest): Promise<CaptureJobSummary> { requireTauriRuntime(); return invoke<CaptureJobSummary>("run_capture_selection", { request }); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
-export async function getBackupStatus(): Promise<FleetBackupStatus> { requireTauriRuntime(); return invoke<FleetBackupStatus>("backup_status"); }
+export async function getBackupStatus(): Promise<FleetBackupStatus> { if (!hasTauriRuntime()) return { checkedAt: "", servers: [], repositories: [] }; return invoke<FleetBackupStatus>("backup_status"); }
 export async function listBackups(repositoryId: string): Promise<BackupSummary[]> { if (!hasTauriRuntime()) return []; return invoke<BackupSummary[]>("list_backups", { repositoryId }); }
 export async function inspectRestoreBackup(repositoryId: string, backupId: string, offset = 0): Promise<BackupRestoreDescription> {
   requireTauriRuntime();

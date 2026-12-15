@@ -12,7 +12,6 @@ interface NavItem {
 }
 
 const primaryNav: NavItem[] = [
-  { key: "navOverview", icon: "layout-dashboard", view: "overview" },
   { key: "navServers", icon: "server", view: "servers" },
   { key: "navBackups", icon: "archive", view: "backup" },
   { key: "navRestore", icon: "rotate-ccw", view: "restore" },

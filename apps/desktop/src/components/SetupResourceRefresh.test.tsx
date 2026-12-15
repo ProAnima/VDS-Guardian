@@ -64,6 +64,30 @@ describe("setup resource refresh", () => {
     vi.clearAllMocks();
   });
 
+  it("selects the server chosen on the Servers view once, then leaves the toolbar choice alone", async () => {
+    commands.listSshProfiles.mockResolvedValue([
+      { profileId: "server-1", label: "VDS", host: "vds.example", port: 22, user: "backup", authKind: "ssh_key" },
+      { profileId: "server-2", label: "Mail", host: "mail.example", port: 22, user: "backup", authKind: "ssh_key" },
+    ]);
+    const render = (request: number) => act(async () => root.render(
+      <BackupWorkspace onPlansChanged={vi.fn()} resourcesRevision={0} notReady={null} profileId="server-2" profileRequest={request} t={(key) => key} />,
+    ));
+    const server = () => container.querySelector<HTMLSelectElement>('select[aria-label="setupServer"]');
+    await render(1);
+    await vi.waitFor(() => expect(server()?.value).toBe("server-2"));
+
+    await act(async () => {
+      const select = server();
+      if (!select) throw new Error("server picker missing");
+      select.value = "server-1";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await render(1);
+    expect(server()?.value).toBe("server-1");
+    await render(2);
+    await vi.waitFor(() => expect(server()?.value).toBe("server-2"));
+  });
+
   it("refreshes setup readiness after signing enrollment", async () => {
     const changed = vi.fn();
     await act(async () => root.render(<SigningIdentityPanel onIdentityChanged={changed} t={(key) => key} />));

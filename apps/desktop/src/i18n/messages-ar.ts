@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const ar = {
-  appTagline: "النسخ الاحتياطية والاسترداد", navOverview: "نظرة عامة", navServers: "الخوادم",
+  appTagline: "النسخ الاحتياطية والاسترداد", navServers: "الخوادم",
   navBackups: "النسخ الاحتياطية", navRestore: "استعادة", 
   addServer: "أضف الخادم",
-  lockedTitle: "العمليات المباشرة مقفلة", lockedBody: "أساس السلامة جاهز. يظل الوصول إلى الخادم معطلاً حتى يتم عزل المستودع واختبارات الاستعادة.", statusReady: "جاهز",
-  statusInProgress: "قيد التقدم",
-  securityBody: "تصبح النسخة الاحتياطية متاحة للاستعادة فقط بعد التحقق من محتوياتها وسلامتها.", signingTitle: "حماية النسخ الاحتياطية", signingBody: "قم بإنشاء مفتاح تحقق محلي للنسخ الاحتياطية الخاصة بك. يبقى سرها في مخزن بيانات اعتماد نظام التشغيل.",
+  signingTitle: "حماية النسخ الاحتياطية", signingBody: "قم بإنشاء مفتاح تحقق محلي للنسخ الاحتياطية الخاصة بك. يبقى سرها في مخزن بيانات اعتماد نظام التشغيل.",
   signingLoading: "جارٍ التحقق من الهوية المحلية…", signingNotEnrolled: "غير مسجل", signingEnrollmentPending: "التسجيل معلق",
   signingRecoveryPending: "الاسترداد معلق", signingReady: "جاهز", signingCredential: "مرجع الاعتماد",
   signingKeyId: "معرف المفتاح العام", signingStart: "تحضير الحماية", signingFinish: "إنهاء الإعداد",
@@ -25,7 +23,7 @@ export const ar = {
   setupStorage: "التخزين", browserEmpty: "هذا المجلد فارغ.",
   browserRefresh: "تحديث", browserMore: "عرض المزيد", browserSelect: "اختر", browserFailure: "لا يمكن قراءة دليل الخادم بأمان.", browserSelected: "تم اختياره للنسخ الاحتياطي", browserRemove: "إزالة",
   browserCoveredReason: "أدرجت بالفعل من خلال", browserRetry: "حاول مرة أخرى",
-  browserContents: "محتويات المجلد", browserSymlinkReason: "يتم عرض الروابط الرمزية ولكن لا يمكن تحديدها",
+  browserSymlinkReason: "يتم عرض الروابط الرمزية ولكن لا يمكن تحديدها",
   browserSpecialReason: "لا يمكن تحديد المقابس والأجهزة والملفات الخاصة الأخرى",
   setupLocal: "محلي", setupPathPlaceholder: "اختر مجلدًا", setupKeyPlaceholder: "اختر ملف المفتاح",
   setupRepositoryReady: "التعافي جاهز", setupRepositoryNotReady: "لم يتم تكوين الاسترداد", setupPrepareRecovery: "تحضير الانتعاش",
@@ -43,7 +41,7 @@ export const ar = {
   dockerRefresh: "قم بتحديث مخزون Docker", dockerErrorTitle: "مخزون Docker غير متوفر", dockerContainersCount: "حاويات", dockerPathsCount: "المسارات",
   dockerActive: "نشط", dockerStopped: "توقف",
   selectionClear: "واضح", selectionEmptyHint: "ستظهر هنا التحديدات من الملفات وDocker.",
-  readinessTitle: "حالة الإعداد", readinessRefresh: "تحديث",
+  readinessRefresh: "تحديث",
   readinessLoading: "جارٍ التحقق من الإعداد المحلي…", readinessFailurePrefix: "لا يمكن التحقق", readinessIdentity: "هوية التوقيع",
   readinessReady: "جاهز", readinessAddServer: "إضافة خادم SSH والتحقق منه.",
   readinessCheckFailed: "لا يمكن التحقق. تحديث الحالة.", readinessErrorFallback: "أعد محاولة الفحص؛ إذا استمر الفشل، فافتح التشخيص.", readinessRepositoriesResource: "تخزين",
@@ -61,7 +59,7 @@ export const ar = {
   captureReviewPaths: "المسارات التي تم حلها", captureReviewSqlite: "لقطة SQLite", captureWarningCovered: "تمت تغطيته بالفعل بواسطة",
   captureWarningLiveDocker: "الحاوية نشطة. قد تتغير البيانات المستمرة أثناء الالتقاط", captureWarningSqliteCovered: "موجود أيضًا داخل اختيار نظام الملفات ضمن",
   restoreImpactAdds: "سيتم إضافتها", restoreImpactReplaces: "سيتم استبداله",
-  restoreImpactWorkloads: "محتويات النسخ الاحتياطي", dashboardStartTitle: "ابدأ هنا", backupSettingsTitle: "إعداد النسخ الاحتياطي والاسترداد", backupProtection: "حماية النسخ الاحتياطي", backupProtectionAction: "قم بإعداد الحماية قبل النسخ الاحتياطي الأول.",
+  restoreImpactWorkloads: "محتويات النسخ الاحتياطي", backupSettingsTitle: "إعداد النسخ الاحتياطي والاسترداد", backupProtection: "حماية النسخ الاحتياطي", backupProtectionAction: "قم بإعداد الحماية قبل النسخ الاحتياطي الأول.",
   backupStorage: "تخزين النسخ الاحتياطية", backupServer: "الخادم", backupChooseDataTitle: "اختر ما تريد نسخه احتياطيًا", backupReadyTitle: "جاهز لإنشاء نسخة احتياطية", backupReview: "مراجعة النسخة الاحتياطية", backupCreate: "إنشاء نسخة احتياطية",
   backupCreating: "الإنشاء والتحقق…", setupHostKeyHint: "الصق مفتاح المضيف العام للخادم الذي تم التحقق منه من خلال المزود الخاص بك أو قناة أخرى موثوقة.", setupKeyHint: "اختر مفتاح SSH خاصاً، أو ملف .pub لمفتاح محمّل في وكيل SSH لديك (ed25519 أو ECDSA).",
   serverAddCheck: "إضافة والتحقق من الخادم", backupChecklistTitle: "هل أنت مستعد لعمل نسخة احتياطية؟", backupStorageAction: "اختر مجلد النسخ الاحتياطي وقم بإعداد مفتاح الاسترداد الخاص به.", backupStorageReady: "الاسترداد جاهز:",
@@ -72,4 +70,5 @@ export const ar = {
   setupAuthKey: "مفتاح SSH", setupAuthPassword: "كلمة مرور الدخول", setupPassword: "كلمة المرور", setupPasswordHint: "تُحفظ في مخزن بيانات اعتماد نظام التشغيل فقط وتُرسل فقط بعد تطابق مفتاح المضيف الموثّق للخادم.", setupPasswordShow: "إظهار كلمة المرور", setupPasswordHide: "إخفاء كلمة المرور", setupRootWarning: "تسجيل الدخول بحساب root وكلمة مرور ممكن، لكن مستخدم نسخ احتياطي مخصص أكثر أماناً.",
   setupFetchHostKey: "جلب مفتاح مضيف الخادم", setupFingerprint: "البصمة", setupFingerprintHint: "قارنها ببصمة لوحة مزوّدك أو بمخرجات ssh-keygen -l قبل التأكيد.", setupVerifyFingerprint: "قارنتُ هذه البصمة ببصمة مزوّدي أو بقناة موثوقة أخرى.", setupFetchFailed: "تعذّرت قراءة مفتاح مضيف الخادم. تحقق من العنوان والمنفذ أو الصق المفتاح يدوياً.",
   serversAuthAgent: "مفتاح وكيل SSH",
+  serverBackupNever: "لا توجد نسخ احتياطية بعد", serverBackupDone: "تم إنشاء النسخة الاحتياطية", serverBackupFailed: "فشل التشغيل الأخير", serverBackupCancelled: "أُلغي التشغيل الأخير", serverBackupRecent: "عمليات التشغيل الأخيرة", serverBackupCount: "النسخ الاحتياطية", serverBackupNow: "نسخ احتياطي", serverFailureTransport: "تعذّر الوصول إلى الخادم", serverFailureDiskSpace: "مساحة التخزين ممتلئة", storageUnavailable: "التخزين غير متاح",
 } satisfies Record<MessageKey, string>;

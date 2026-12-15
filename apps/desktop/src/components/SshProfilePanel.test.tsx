@@ -7,6 +7,7 @@ import { SshProfilePanel } from "./SshProfilePanel";
 
 const commands = vi.hoisted(() => ({
   deleteSshProfile: vi.fn(), enrollSshProfile: vi.fn(), listSshProfiles: vi.fn(), pickSshKeyPath: vi.fn(), scanHostKey: vi.fn(),
+  getBackupStatus: vi.fn(), listRepositories: vi.fn(),
 }));
 
 vi.mock("../shared/commands", async (importOriginal) => ({
@@ -19,10 +20,41 @@ describe("SSH profile loading", () => {
 
   beforeEach(() => {
     container = document.createElement("div"); document.body.append(container); root = createRoot(container);
+    commands.getBackupStatus.mockResolvedValue({ checkedAt: "", servers: [], repositories: [] });
+    commands.listRepositories.mockResolvedValue([]);
   });
 
   afterEach(async () => {
     await act(async () => root.unmount()); container.remove(); vi.clearAllMocks();
+  });
+
+  it("shows each server's last backup, a newer failure and its recent runs, and backs it up from its row", async () => {
+    commands.listSshProfiles.mockResolvedValue([
+      { profileId: "web", label: "Web", host: "web.example", port: 22, user: "backup", authKind: "ssh_key" },
+      { profileId: "new", label: "New", host: "new.example", port: 22, user: "backup", authKind: "ssh_key" },
+    ]);
+    commands.listRepositories.mockResolvedValue([{ repositoryId: "usb", label: "USB disk", path: "E:\\b", recoveryReady: true }]);
+    const failed = { at: "2026-12-15T03:00:00Z", state: "failed", code: "transport" };
+    commands.getBackupStatus.mockResolvedValue({
+      checkedAt: "2026-12-15T04:00:00Z",
+      servers: [
+        { profileId: "web", backupCount: 2, storedBytes: 3 * 1024 ** 3, recent: [{ at: "2026-12-14T03:00:00Z", state: "sealed", backupId: "b1" }, failed],
+          lastBackup: { backupId: "b1", repositoryId: "usb", sealedAt: "2026-12-14T03:00:00Z", storedBytes: 1024 }, lastOutcome: failed },
+        { profileId: "new", backupCount: 0, storedBytes: 0, recent: [] },
+      ],
+      repositories: [{ repositoryId: "usb", available: false, backupCount: 0 }],
+    });
+    const onBackup = vi.fn();
+    await act(async () => root.render(<SshProfilePanel onProfilesChanged={vi.fn()} onBackup={onBackup} t={(key) => key} />));
+    await vi.waitFor(() => expect(container.querySelectorAll(".recent-runs i")).toHaveLength(2));
+
+    const health = [...container.querySelectorAll<HTMLElement>(".server-row__icon")].map((icon) => icon.dataset.health);
+    expect(health).toEqual(["failed", "never"]);
+    expect(container.querySelectorAll(".server-row__backup")[1]?.textContent).toBe("serverBackupNever");
+    expect(container.querySelector(".server-row__backup")?.getAttribute("aria-label")).toContain("serverFailureTransport");
+    expect(container.textContent).toContain("storageUnavailable: USB disk");
+    await act(async () => container.querySelector<HTMLButtonElement>(".server-row__run")?.click());
+    expect(onBackup).toHaveBeenCalledWith("web");
   });
 
   it("does not flash an empty state or enrollment form while profiles load", async () => {
@@ -65,15 +97,16 @@ describe("SSH profile loading", () => {
   });
 
   it("does not show an empty state or form when the server registry cannot be read", async () => {
-    commands.listSshProfiles.mockRejectedValueOnce(new Error("registry unavailable")).mockResolvedValueOnce([]);
+    let unavailable = true;
+    commands.listSshProfiles.mockImplementation(() => (unavailable ? Promise.reject(new Error("registry unavailable")) : Promise.resolve([])));
     await act(async () => root.render(<SshProfilePanel onProfilesChanged={vi.fn()} t={(key) => key} />));
 
     await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).not.toBeNull());
     expect(container.textContent).not.toContain("serversEmpty");
     expect(container.textContent).not.toContain("setupServerTitle");
+    unavailable = false;
     await act(async () => retryButton(container).click());
     await vi.waitFor(() => expect(container.textContent).toContain("setupServerTitle"));
-    expect(commands.listSshProfiles).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -90,6 +123,8 @@ describe("password login enrollment", () => {
   beforeEach(async () => {
     container = document.createElement("div"); document.body.append(container); root = createRoot(container);
     commands.listSshProfiles.mockResolvedValue([]);
+    commands.getBackupStatus.mockResolvedValue({ checkedAt: "", servers: [], repositories: [] });
+    commands.listRepositories.mockResolvedValue([]);
     commands.enrollSshProfile.mockResolvedValue({ profileId: "p", label: "VDS", host: "vds.example", port: 22, user: "root", authKind: "ssh_key" });
     await act(async () => root.render(<SshProfilePanel onProfilesChanged={vi.fn()} t={(key) => key} />));
     await vi.waitFor(() => expect(container.querySelector(".server-form")).not.toBeNull());

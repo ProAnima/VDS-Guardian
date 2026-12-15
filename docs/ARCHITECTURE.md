@@ -147,9 +147,12 @@ the explicit deletion adapter: it blocks profiles referenced by capture plans,
 atomically removes an unused profile, deletes its OS-stored credential, and
 compensates by restoring the profile if credential cleanup fails.
 `guardian-mcp` remains excluded.
-The desktop navigation is a sidebar rail with four views: Overview (readiness
-tiles and shortcuts only), Servers (the saved server list with each server's
-login method, enrollment drawer and deletion), Backup, and Restore. The Backup
+The desktop navigation is a sidebar rail with three views. Servers is the home
+view: every saved server with its login method, its backup status from
+`backup_status` (a health dot, last backup and size, the last 14 outcomes; ADR
+0019), a per-row Back up action that opens Backup on that server, enrollment
+and deletion; only the setup steps still open appear above the list. Backup and
+Restore follow. The Backup
 view owns capture; its settings drawer holds signing ("protection"),
 repository storage, and the recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without

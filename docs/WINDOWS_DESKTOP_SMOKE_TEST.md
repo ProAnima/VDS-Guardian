@@ -30,8 +30,8 @@ with the same-commit CI and clean-room drill evidence.
 1. Run `scripts/verify-release-artifact.ps1` against the downloaded installer,
    `SHA256SUMS`, and expected publisher, then install it. Launch the installed
    application normally; do not run it elevated.
-2. On **Overview**, confirm the readiness tiles report every missing
-   prerequisite explicitly. Open the **Backups** view and its settings drawer
+2. On **Servers**, confirm the readiness tiles above the list report every
+   missing prerequisite explicitly. Open the **Backups** view and its settings drawer
    (**Backup setup and recovery**). Under protection, **Prepare protection**
    with its acknowledgement; under storage, **Create storage** for the empty
    repository directory and confirm it shows `recovery ready` (use **Prepare

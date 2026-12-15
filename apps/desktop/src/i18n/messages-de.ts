@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const de = {
-  appTagline: "Backups und Wiederherstellung", navOverview: "Übersicht", navServers: "Server",
+  appTagline: "Backups und Wiederherstellung", navServers: "Server",
   navBackups: "Backups", navRestore: "Wiederherstellen", 
   addServer: "Server hinzufügen",
-  lockedTitle: "Der Live-Betrieb ist gesperrt", lockedBody: "Das Sicherheitsfundament ist fertig. Der Serverzugriff bleibt deaktiviert, bis die Repository-Isolations- und Wiederherstellungstests bestanden sind.", statusReady: "Bereit",
-  statusInProgress: "In Bearbeitung",
-  securityBody: "Eine Sicherung steht erst dann für die Wiederherstellung zur Verfügung, wenn ihr Inhalt und ihre Integrität überprüft wurden.", signingTitle: "Backups schützen", signingBody: "Erstellen Sie einen lokalen Verifizierungsschlüssel für Ihre Backups. Sein Geheimnis bleibt im Anmeldeinformationsspeicher des Betriebssystems.",
+  signingTitle: "Backups schützen", signingBody: "Erstellen Sie einen lokalen Verifizierungsschlüssel für Ihre Backups. Sein Geheimnis bleibt im Anmeldeinformationsspeicher des Betriebssystems.",
   signingLoading: "Überprüfung der lokalen Identität…", signingNotEnrolled: "Nicht eingeschrieben", signingEnrollmentPending: "Anmeldung noch ausstehend",
   signingRecoveryPending: "Wiederherstellung steht aus", signingReady: "Bereit", signingCredential: "Referenz zur Referenz",
   signingKeyId: "ID des öffentlichen Schlüssels", signingStart: "Schutz vorbereiten", signingFinish: "Beenden Sie die Einrichtung",
@@ -25,7 +23,7 @@ export const de = {
   setupStorage: "Lagerung", browserEmpty: "Dieser Ordner ist leer.",
   browserRefresh: "Aktualisieren", browserMore: "Mehr anzeigen", browserSelect: "Auswählen", browserFailure: "Das Serververzeichnis konnte nicht sicher gelesen werden.", browserSelected: "Zur Sicherung ausgewählt", browserRemove: "Entfernen",
   browserCoveredReason: "Bereits enthalten durch", browserRetry: "Versuchen Sie es erneut",
-  browserContents: "Ordnerinhalt", browserSymlinkReason: "Symbolische Links werden angezeigt, können aber nicht ausgewählt werden",
+  browserSymlinkReason: "Symbolische Links werden angezeigt, können aber nicht ausgewählt werden",
   browserSpecialReason: "Sockets, Geräte und andere spezielle Dateien können nicht ausgewählt werden",
   setupLocal: "Lokal", setupPathPlaceholder: "Wählen Sie einen Ordner", setupKeyPlaceholder: "Wählen Sie eine Schlüsseldatei",
   setupRepositoryReady: "Wiederherstellung bereit", setupRepositoryNotReady: "Wiederherstellung nicht konfiguriert", setupPrepareRecovery: "Bereiten Sie die Genesung vor",
@@ -43,7 +41,7 @@ export const de = {
   dockerRefresh: "Aktualisieren Sie den Docker-Bestand", dockerErrorTitle: "Docker-Inventar nicht verfügbar", dockerContainersCount: "Behälter", dockerPathsCount: "Wege",
   dockerActive: "Aktiv", dockerStopped: "Angehalten",
   selectionClear: "Klar", selectionEmptyHint: "Hier werden Auswahlen aus Dateien und Docker angezeigt.",
-  readinessTitle: "Setup-Status", readinessRefresh: "Aktualisieren",
+  readinessRefresh: "Aktualisieren",
   readinessLoading: "Lokales Setup wird überprüft…", readinessFailurePrefix: "Konnte nicht überprüft werden", readinessIdentity: "Identität signieren",
   readinessReady: "Bereit", readinessAddServer: "Fügen Sie einen SSH-Server hinzu und überprüfen Sie ihn.",
   readinessCheckFailed: "Konnte nicht überprüft werden. Aktualisieren Sie den Status.", readinessErrorFallback: "Versuchen Sie die Prüfung erneut; Wenn es immer noch fehlschlägt, öffnen Sie die Diagnose.", readinessRepositoriesResource: "Lagerung",
@@ -61,7 +59,7 @@ export const de = {
   captureReviewPaths: "Aufgelöste Pfade", captureReviewSqlite: "SQLite-Schnappschuss", captureWarningCovered: "ist bereits abgedeckt durch",
   captureWarningLiveDocker: "der Container ist aktiv; Persistente Daten können sich während der Erfassung ändern", captureWarningSqliteCovered: "befindet sich auch in der Dateisystemauswahl unten",
   restoreImpactAdds: "Wird hinzugefügt", restoreImpactReplaces: "Wird ersetzt",
-  restoreImpactWorkloads: "Inhalte sichern", dashboardStartTitle: "Beginnen Sie hier", backupSettingsTitle: "Backup-Einrichtung und Wiederherstellung", backupProtection: "Backup-Schutz", backupProtectionAction: "Bereiten Sie den Schutz vor dem ersten Backup vor.",
+  restoreImpactWorkloads: "Inhalte sichern", backupSettingsTitle: "Backup-Einrichtung und Wiederherstellung", backupProtection: "Backup-Schutz", backupProtectionAction: "Bereiten Sie den Schutz vor dem ersten Backup vor.",
   backupStorage: "Backup-Speicher", backupServer: "Server", backupChooseDataTitle: "Wählen Sie aus, was gesichert werden soll", backupReadyTitle: "Bereit, ein Backup zu erstellen", backupReview: "Überprüfen Sie die Sicherung", backupCreate: "Backup erstellen",
   backupCreating: "Erstellen und Verifizieren…", setupHostKeyHint: "Fügen Sie den öffentlichen Hostschlüssel des Servers ein, der von Ihrem Anbieter oder einem anderen vertrauenswürdigen Kanal überprüft wurde.", setupKeyHint: "Wählen Sie einen privaten SSH-Schlüssel oder die .pub-Datei eines Schlüssels aus Ihrem SSH-Agenten (ed25519 oder ECDSA).",
   serverAddCheck: "Server hinzufügen und überprüfen", backupChecklistTitle: "Bereit zum Sichern?", backupStorageAction: "Wählen Sie einen Sicherungsordner und bereiten Sie seinen Wiederherstellungsschlüssel vor.", backupStorageReady: "Wiederherstellung bereit:",
@@ -72,4 +70,5 @@ export const de = {
   setupAuthKey: "SSH-Schlüssel", setupAuthPassword: "Login-Passwort", setupPassword: "Passwort", setupPasswordHint: "Wird nur im Anmeldeinformationsspeicher des Betriebssystems abgelegt und erst gesendet, wenn der geprüfte Hostschlüssel des Servers übereinstimmt.", setupPasswordShow: "Passwort anzeigen", setupPasswordHide: "Passwort verbergen", setupRootWarning: "Die Anmeldung als root mit Passwort funktioniert, aber ein eigener Backup-Benutzer ist sicherer.",
   setupFetchHostKey: "Hostschlüssel des Servers abrufen", setupFingerprint: "Fingerabdruck", setupFingerprintHint: "Vergleichen Sie ihn vor der Bestätigung mit dem Fingerabdruck im Anbieter-Panel oder der Ausgabe von ssh-keygen -l.", setupVerifyFingerprint: "Ich habe diesen Fingerabdruck mit dem meines Anbieters oder einem anderen vertrauenswürdigen Kanal verglichen.", setupFetchFailed: "Der Hostschlüssel des Servers konnte nicht gelesen werden. Prüfen Sie Adresse und Port oder fügen Sie den Schlüssel manuell ein.",
   serversAuthAgent: "Schlüssel aus dem SSH-Agenten",
+  serverBackupNever: "Noch keine Backups", serverBackupDone: "Backup erstellt", serverBackupFailed: "Letzter Lauf fehlgeschlagen", serverBackupCancelled: "Letzter Lauf abgebrochen", serverBackupRecent: "Letzte Läufe", serverBackupCount: "Backups", serverBackupNow: "Sichern", serverFailureTransport: "Server war nicht erreichbar", serverFailureDiskSpace: "Speicher ist voll", storageUnavailable: "Speicher nicht verfügbar",
 } satisfies Record<MessageKey, string>;

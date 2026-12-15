@@ -26,7 +26,7 @@ describe("view switching", () => {
     await act(async () => root.render(<App />));
     expect(hosts()).toHaveLength(1);
     await act(async () => nav(1).click());
-    await act(async () => nav(3).click());
+    await act(async () => nav(2).click());
     expect(hosts()).toHaveLength(3);
     expect(hosts().filter((host) => !host.hidden)).toHaveLength(1);
     await act(async () => nav(1).click());

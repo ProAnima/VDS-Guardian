@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const ko = {
-  appTagline: "백업 및 복구", navOverview: "개요", navServers: "서버",
+  appTagline: "백업 및 복구", navServers: "서버",
   navBackups: "백업", navRestore: "복원", 
   addServer: "서버 추가",
-  lockedTitle: "실시간 작업이 잠겨 있습니다.", lockedBody: "안전 기반이 준비되었습니다. 저장소 격리 및 복원 테스트가 통과될 때까지 서버 액세스는 비활성화된 상태로 유지됩니다.", statusReady: "준비",
-  statusInProgress: "진행 중",
-  securityBody: "백업 내용과 무결성을 확인한 후에만 백업을 복원할 수 있습니다.", signingTitle: "백업 보호", signingBody: "백업을 위한 로컬 확인 키를 생성하세요. 그 비밀은 운영 체제 자격 증명 저장소에 있습니다.",
+  signingTitle: "백업 보호", signingBody: "백업을 위한 로컬 확인 키를 생성하세요. 그 비밀은 운영 체제 자격 증명 저장소에 있습니다.",
   signingLoading: "지역 신원 확인 중…", signingNotEnrolled: "등록되지 않음", signingEnrollmentPending: "등록 보류 중",
   signingRecoveryPending: "복구 보류 중", signingReady: "준비", signingCredential: "자격 증명 참조",
   signingKeyId: "공개키 ID", signingStart: "보호 준비", signingFinish: "설정 완료",
@@ -25,7 +23,7 @@ export const ko = {
   setupStorage: "저장", browserEmpty: "이 폴더는 비어 있습니다.",
   browserRefresh: "새로고침", browserMore: "더 보기", browserSelect: "선택", browserFailure: "서버 디렉토리를 안전하게 읽을 수 없습니다.", browserSelected: "백업용으로 선택됨", browserRemove: "제거",
   browserCoveredReason: "이미 다음을 통해 포함됨", browserRetry: "다시 시도하세요",
-  browserContents: "폴더 내용", browserSymlinkReason: "기호 링크가 표시되지만 선택할 수는 없습니다.",
+  browserSymlinkReason: "기호 링크가 표시되지만 선택할 수는 없습니다.",
   browserSpecialReason: "소켓, 장치, 기타 특수 파일은 선택할 수 없습니다.",
   setupLocal: "지역", setupPathPlaceholder: "폴더를 선택하세요", setupKeyPlaceholder: "키 파일 선택",
   setupRepositoryReady: "복구 준비 완료", setupRepositoryNotReady: "복구가 구성되지 않았습니다.", setupPrepareRecovery: "복구 준비",
@@ -43,7 +41,7 @@ export const ko = {
   dockerRefresh: "Docker 인벤토리 새로 고침", dockerErrorTitle: "Docker 재고를 사용할 수 없습니다", dockerContainersCount: "컨테이너", dockerPathsCount: "경로",
   dockerActive: "활성", dockerStopped: "중지됨",
   selectionClear: "지우기", selectionEmptyHint: "파일 및 Docker에서 선택한 항목이 여기에 표시됩니다.",
-  readinessTitle: "설정 상태", readinessRefresh: "새로고침",
+  readinessRefresh: "새로고침",
   readinessLoading: "로컬 설정 확인 중…", readinessFailurePrefix: "확인할 수 없음", readinessIdentity: "서명 신원",
   readinessReady: "준비", readinessAddServer: "SSH 서버를 추가하고 확인합니다.",
   readinessCheckFailed: "확인할 수 없습니다. 상태를 새로 고칩니다.", readinessErrorFallback: "검사를 다시 시도하십시오. 그래도 실패하면 진단을 엽니다.", readinessRepositoriesResource: "저장",
@@ -61,7 +59,7 @@ export const ko = {
   captureReviewPaths: "해결된 경로", captureReviewSqlite: "SQLite 스냅샷", captureWarningCovered: "이미 다음 항목에 포함되어 있습니다.",
   captureWarningLiveDocker: "컨테이너가 활성 상태입니다. 영구 데이터는 캡처 중에 변경될 수 있습니다.", captureWarningSqliteCovered: "아래의 파일 시스템 선택에도 있습니다.",
   restoreImpactAdds: "추가 예정", restoreImpactReplaces: "교체 예정",
-  restoreImpactWorkloads: "백업 내용", dashboardStartTitle: "여기서 시작하세요", backupSettingsTitle: "백업 설정 및 복구", backupProtection: "백업 보호", backupProtectionAction: "첫 번째 백업 전에 보호를 준비하십시오.",
+  restoreImpactWorkloads: "백업 내용", backupSettingsTitle: "백업 설정 및 복구", backupProtection: "백업 보호", backupProtectionAction: "첫 번째 백업 전에 보호를 준비하십시오.",
   backupStorage: "백업 스토리지", backupServer: "서버", backupChooseDataTitle: "백업할 항목 선택", backupReadyTitle: "백업을 만들 준비가 되었습니다.", backupReview: "백업 검토", backupCreate: "백업 만들기",
   backupCreating: "생성 및 확인 중…", setupHostKeyHint: "공급자 또는 다른 신뢰할 수 있는 채널을 통해 확인된 서버 공개 호스트 키를 붙여넣습니다.", setupKeyHint: "개인 SSH 키 또는 SSH 에이전트에 로드된 키의 .pub 파일(ed25519 또는 ECDSA)을 선택하세요.",
   serverAddCheck: "서버 추가 및 확인", backupChecklistTitle: "백업할 준비가 되셨나요?", backupStorageAction: "백업 폴더를 선택하고 복구 키를 준비하세요.", backupStorageReady: "복구 준비됨:",
@@ -72,4 +70,5 @@ export const ko = {
   setupAuthKey: "SSH 키", setupAuthPassword: "로그인 비밀번호", setupPassword: "비밀번호", setupPasswordHint: "운영 체제 자격 증명 저장소에만 저장되며 서버의 검증된 호스트 키가 일치한 후에만 전송됩니다.", setupPasswordShow: "비밀번호 표시", setupPasswordHide: "비밀번호 숨기기", setupRootWarning: "root와 비밀번호로 로그인할 수 있지만 전용 백업 사용자가 더 안전합니다.",
   setupFetchHostKey: "서버 호스트 키 가져오기", setupFingerprint: "지문", setupFingerprintHint: "확인하기 전에 제공업체 패널의 지문 또는 ssh-keygen -l 출력과 비교하세요.", setupVerifyFingerprint: "이 지문을 제공업체 또는 다른 신뢰할 수 있는 경로의 지문과 비교했습니다.", setupFetchFailed: "서버의 호스트 키를 읽을 수 없습니다. 주소와 포트를 확인하거나 키를 직접 붙여넣으세요.",
   serversAuthAgent: "SSH 에이전트 키",
+  serverBackupNever: "아직 백업이 없습니다", serverBackupDone: "백업이 생성되었습니다", serverBackupFailed: "마지막 실행이 실패했습니다", serverBackupCancelled: "마지막 실행이 취소되었습니다", serverBackupRecent: "최근 실행", serverBackupCount: "백업", serverBackupNow: "백업하기", serverFailureTransport: "서버에 연결할 수 없습니다", serverFailureDiskSpace: "저장소 공간이 부족합니다", storageUnavailable: "저장소를 사용할 수 없습니다",
 } satisfies Record<MessageKey, string>;

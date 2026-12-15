@@ -1,12 +1,10 @@
 import type { MessageKey } from "./messages-primary";
 
 export const ptBr = {
-  appTagline: "Backups e recuperação", navOverview: "Visão geral", navServers: "Servidores",
+  appTagline: "Backups e recuperação", navServers: "Servidores",
   navBackups: "Cópias de segurança", navRestore: "Restaurar", 
   addServer: "Adicionar servidor",
-  lockedTitle: "As operações ao vivo estão bloqueadas", lockedBody: "A base de segurança está pronta. O acesso ao servidor permanece desativado até que os testes de isolamento e restauração do repositório sejam aprovados.", statusReady: "Pronto",
-  statusInProgress: "Em andamento",
-  securityBody: "Um backup fica disponível para restauração somente após seu conteúdo e integridade terem sido verificados.", signingTitle: "Proteja backups", signingBody: "Crie uma chave de verificação local para seus backups. Seu segredo permanece no armazenamento de credenciais do sistema operacional.",
+  signingTitle: "Proteja backups", signingBody: "Crie uma chave de verificação local para seus backups. Seu segredo permanece no armazenamento de credenciais do sistema operacional.",
   signingLoading: "Verificando a identidade local…", signingNotEnrolled: "Não inscrito", signingEnrollmentPending: "Inscrição pendente",
   signingRecoveryPending: "Recuperação pendente", signingReady: "Pronto", signingCredential: "Referência de credencial",
   signingKeyId: "ID da chave pública", signingStart: "Preparar proteção", signingFinish: "Concluir configuração",
@@ -25,7 +23,7 @@ export const ptBr = {
   setupStorage: "Armazenamento", browserEmpty: "Esta pasta está vazia.",
   browserRefresh: "Atualizar", browserMore: "Mostrar mais", browserSelect: "Selecione", browserFailure: "O diretório do servidor não pôde ser lido com segurança.", browserSelected: "Selecionado para backup", browserRemove: "Remover",
   browserCoveredReason: "Já incluído através", browserRetry: "Tente novamente",
-  browserContents: "Conteúdo da pasta", browserSymlinkReason: "Links simbólicos são mostrados, mas não podem ser selecionados",
+  browserSymlinkReason: "Links simbólicos são mostrados, mas não podem ser selecionados",
   browserSpecialReason: "Soquetes, dispositivos e outros arquivos especiais não podem ser selecionados",
   setupLocal: "Locais", setupPathPlaceholder: "Escolha uma pasta", setupKeyPlaceholder: "Escolha um arquivo chave",
   setupRepositoryReady: "recuperação pronta", setupRepositoryNotReady: "recuperação não configurada", setupPrepareRecovery: "Preparar a recuperação",
@@ -43,7 +41,7 @@ export const ptBr = {
   dockerRefresh: "Atualizar inventário Docker", dockerErrorTitle: "Inventário Docker indisponível", dockerContainersCount: "recipientes", dockerPathsCount: "caminhos",
   dockerActive: "Ativo", dockerStopped: "Parado",
   selectionClear: "Limpar", selectionEmptyHint: "As seleções de arquivos e Docker aparecerão aqui.",
-  readinessTitle: "Status de configuração", readinessRefresh: "Atualizar",
+  readinessRefresh: "Atualizar",
   readinessLoading: "Verificando a configuração local…", readinessFailurePrefix: "Não foi possível verificar", readinessIdentity: "Assinando identidade",
   readinessReady: "Pronto", readinessAddServer: "Adicione e verifique um servidor SSH.",
   readinessCheckFailed: "Não foi possível verificar. Atualize o status.", readinessErrorFallback: "Tente novamente a verificação; se ainda falhar, abra o diagnóstico.", readinessRepositoriesResource: "armazenamento",
@@ -61,7 +59,7 @@ export const ptBr = {
   captureReviewPaths: "Caminhos resolvidos", captureReviewSqlite: "Instantâneo SQLite", captureWarningCovered: "já está coberto por",
   captureWarningLiveDocker: "o contêiner está ativo; dados persistentes podem mudar durante a captura", captureWarningSqliteCovered: "também está dentro da seleção do sistema de arquivos em",
   restoreImpactAdds: "Será adicionado", restoreImpactReplaces: "Será substituído",
-  restoreImpactWorkloads: "Conteúdo de backup", dashboardStartTitle: "Comece aqui", backupSettingsTitle: "Configuração e recuperação de backup", backupProtection: "Proteção de backup", backupProtectionAction: "Prepare a proteção antes do primeiro backup.",
+  restoreImpactWorkloads: "Conteúdo de backup", backupSettingsTitle: "Configuração e recuperação de backup", backupProtection: "Proteção de backup", backupProtectionAction: "Prepare a proteção antes do primeiro backup.",
   backupStorage: "Armazenamento de backup", backupServer: "Servidor", backupChooseDataTitle: "Escolha o que fazer backup", backupReadyTitle: "Pronto para criar um backup", backupReview: "Revise o backup", backupCreate: "Criar backup",
   backupCreating: "Criando e verificando…", setupHostKeyHint: "Cole a chave pública do host do servidor verificada pelo seu provedor ou outro canal confiável.", setupKeyHint: "Escolha uma chave SSH privada ou o arquivo .pub de uma chave carregada no seu agente SSH (ed25519 ou ECDSA).",
   serverAddCheck: "Adicionar e verificar servidor", backupChecklistTitle: "Pronto para fazer backup?", backupStorageAction: "Escolha uma pasta de backup e prepare sua chave de recuperação.", backupStorageReady: "Pronto para recuperação:",
@@ -72,4 +70,5 @@ export const ptBr = {
   setupAuthKey: "Chave SSH", setupAuthPassword: "Senha de login", setupPassword: "Senha", setupPasswordHint: "Armazenada apenas no cofre de credenciais do sistema e enviada somente depois que a chave de host verificada do servidor coincidir.", setupPasswordShow: "Mostrar senha", setupPasswordHide: "Ocultar senha", setupRootWarning: "Entrar como root com senha funciona, mas um usuário de backup dedicado é mais seguro.",
   setupFetchHostKey: "Obter a chave de host do servidor", setupFingerprint: "Impressão digital", setupFingerprintHint: "Compare-a com a impressão digital do painel do seu provedor ou com a saída de ssh-keygen -l antes de confirmar.", setupVerifyFingerprint: "Comparei esta impressão digital com a do meu provedor ou de outro canal confiável.", setupFetchFailed: "Não foi possível ler a chave de host do servidor. Verifique o endereço e a porta ou cole a chave manualmente.",
   serversAuthAgent: "Chave do agente SSH",
+  serverBackupNever: "Nenhum backup ainda", serverBackupDone: "Backup criado", serverBackupFailed: "A última execução falhou", serverBackupCancelled: "Última execução cancelada", serverBackupRecent: "Execuções recentes", serverBackupCount: "Backups", serverBackupNow: "Fazer backup", serverFailureTransport: "Não foi possível acessar o servidor", serverFailureDiskSpace: "O armazenamento está sem espaço", storageUnavailable: "Armazenamento indisponível",
 } satisfies Record<MessageKey, string>;

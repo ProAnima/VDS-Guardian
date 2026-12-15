@@ -265,7 +265,9 @@ a real (in-memory transport) MCP protocol round trip independently.
   every server's last backup, latest failure and recent outcomes, derived on
   demand from repository catalogs and the run journal and served identically by
   the desktop and the read-only MCP tool `backup_status`. Engine side closed
-  (ADR 0019); open: the fleet view itself and the on-demand server report poll,
+  (ADR 0019). The Servers view now shows it per server (health dot, last
+  backup and size, recent outcomes, a Back up action); open: the on-demand
+  server report poll,
   which needs its own ADR before any remote command is added.
 - Restore preview states the source backup, destination, expected workloads,
   and rollback posture before confirmation. Closed: core owns the shared
@@ -308,8 +310,8 @@ a real (in-memory transport) MCP protocol round trip independently.
   captions no longer sit beside controls; Backups is one workspace whose tree
   has Docker (Compose projects, containers, mounts) and Files as roots with
   type-coloured icons, plus a selection basket and in-place review; Restore,
-  Servers, Overview and the setup panels follow the same pattern. Overview
-  reports real readiness instead of a constant, light/dark tokens meet WCAG AA
+  Servers and the setup panels follow the same pattern. Servers is the home
+  view and shows only the setup steps still open; light/dark tokens meet WCAG AA
   contrast, and touch targets enlarge on coarse pointers. This changes
   presentation only; the operator contracts above are unchanged. Open: confirm
   it in the release-candidate desktop usability drill on a real window.
