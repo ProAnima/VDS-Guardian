@@ -235,7 +235,7 @@ a real (in-memory transport) MCP protocol round trip independently.
   can be removed with an explicit confirmation; deletion removes the server's
   saved selections (one per server and repository, ADR 0019) and cleans up its
   OS-stored key as one compensated operation. Server management is now its own concise desktop view;
-  backup preparation remains on the separate Backups view. Export requires two
+  backup preparation lives on the server's page (ADR 0021). Export requires two
   matching passphrase entries at both the UI and native-command boundary.
 - Backups must replace raw path entry as the primary interaction with a bounded
   filesystem/Docker explorer, shared selection preview, and one Create backup

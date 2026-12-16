@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Translate } from "../i18n";
 import type { SshProfileSummary } from "../shared/commands";
 import { tip } from "../shared/tip";
+import { useLatest } from "../shared/useLatest";
 import { EmptyNotice } from "./EmptyNotice";
 import { ReadinessStrip } from "./ReadinessStrip";
 import { ResourceLoadFailure } from "./ResourceLoadFailure";
 import { statusByServer } from "./servers/backup-status";
 import { ServerForm } from "./servers/ServerForm";
 import { ServerList } from "./servers/ServerList";
-import { ServerReportDrawer } from "./servers/ServerReportDrawer";
 import { useBackupStatus } from "./servers/useBackupStatus";
 import { useServers, type ServersModel } from "./servers/useServers";
 import { WorkCore } from "./WorkCore";
@@ -16,19 +16,23 @@ import { Icon } from "./Icon";
 
 interface SshProfilePanelProps {
   onProfilesChanged: () => void;
-  onBackup?: (profileId: string) => void;
+  onBackup?: (profile: SshProfileSummary) => void;
+  onOpen?: (profile: SshProfileSummary) => void;
+  /** Every time the saved servers are (re)read: pages of removed servers can be closed. */
+  onProfiles?: (profiles: SshProfileSummary[]) => void;
   onOpenSetup?: (target: "protection" | "storage") => void;
   refreshKey?: number;
   t: Translate;
 }
 
 /** The home view: every server with its backup status, and adding or removing a server. */
-export function SshProfilePanel({ onProfilesChanged, onBackup = () => undefined, onOpenSetup, refreshKey = 0, t }: SshProfilePanelProps) {
+export function SshProfilePanel({ onProfilesChanged, onBackup = () => undefined, onOpen = () => undefined, onProfiles, onOpenSetup, refreshKey = 0, t }: SshProfilePanelProps) {
   const [revision, setRevision] = useState(0);
-  const [opened, setOpened] = useState<SshProfileSummary>();
   const backups = useBackupStatus(refreshKey + revision);
   const model = useServers(() => { onProfilesChanged(); backups.reload(); }, t, refreshKey);
   const { list } = model;
+  const notifyProfiles = useLatest(onProfiles);
+  useEffect(() => { notifyProfiles.current?.(list.profiles); }, [list.profiles, notifyProfiles]);
   const openSetup = (target: "protection" | "storage" | "servers") => (target === "servers" ? model.setFormOpen(true) : onOpenSetup?.(target));
   return (
     <div className="servers-view">
@@ -41,23 +45,22 @@ export function SshProfilePanel({ onProfilesChanged, onBackup = () => undefined,
         <button className="icon-button icon-button--large" type="button" disabled={list.loading || Boolean(list.loadFailure) || model.formOpen} onClick={() => model.setFormOpen(true)} {...tip(t("serversAdd"))}><Icon name="plus" size={20} /></button>
       </div>
       <div className="servers-view__body">
-        <Body model={model} status={statusByServer(backups.status)} onBackup={onBackup} onOpen={setOpened} t={t} />
+        <Body model={model} status={statusByServer(backups.status)} onBackup={onBackup} onOpen={onOpen} t={t} />
         <UnavailableStorage names={backups.unavailable} t={t} />
       </div>
       <Notices model={model} t={t} />
       {model.formOpen && !list.loading && !list.loadFailure && <ServerForm model={model} t={t} />}
-      {opened && <ServerReportDrawer profile={opened} onClose={() => setOpened(undefined)} t={t} />}
     </div>
   );
 }
 
-interface BodyProps { model: ServersModel; status: ReturnType<typeof statusByServer>; onBackup: (profileId: string) => void; onOpen: (profile: SshProfileSummary) => void; t: Translate }
+interface BodyProps { model: ServersModel; status: ReturnType<typeof statusByServer>; onBackup: (profile: SshProfileSummary) => void; onOpen: (profile: SshProfileSummary) => void; t: Translate }
 
 function Body({ model, status, onBackup, onOpen, t }: BodyProps) {
   const { list } = model;
   if (list.loadFailure) return <ResourceLoadFailure message={list.loadFailure} onRetry={() => void list.refresh()} retryLabel={t("readinessRefresh")} retrying={list.loading} />;
   if (list.loading) return <p className="empty-notice">{t("readinessLoading")}</p>;
-  if (list.profiles.length === 0) return <EmptyNotice icon={"server"} message={t("serversEmpty")} />;
+  if (list.profiles.length === 0) return <EmptyNotice icon={"server"} message={t("serversEmpty")} action={t("serversAdd")} onAction={() => model.setFormOpen(true)} />;
   return <ServerList model={model} status={status} onBackup={onBackup} onOpen={onOpen} t={t} />;
 }
 

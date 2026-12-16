@@ -11,7 +11,7 @@ import { Icon, type IconName } from "../Icon";
 interface ServerListProps {
   model: ServersModel;
   status: Map<string, ServerBackupStatus>;
-  onBackup: (profileId: string) => void;
+  onBackup: (profile: SshProfileSummary) => void;
   onOpen: (profile: SshProfileSummary) => void;
   t: Translate;
 }
@@ -29,7 +29,7 @@ interface ServerRowProps {
   profile: SshProfileSummary;
   status: ServerBackupStatus | undefined;
   model: ServersModel;
-  onBackup: (profileId: string) => void;
+  onBackup: (profile: SshProfileSummary) => void;
   onOpen: (profile: SshProfileSummary) => void;
   t: Translate;
 }
@@ -48,11 +48,11 @@ function ServerRow({ profile, status, model, onBackup, onOpen, t }: ServerRowPro
   return (
     <li className="server-row" data-confirming={confirming || undefined}>
       <span className="server-row__icon" data-health={serverHealth(status)}><Icon name="server" size={20} /></span>
-      <button className="server-row__name" type="button" onClick={() => onOpen(profile)} {...tip(`${t("reportOpen")} ${profile.label}`)}>{profile.label}</button>
+      <button className="server-row__name" type="button" onClick={() => onOpen(profile)}>{profile.label}</button>
       <code>{profile.user}@{profile.host}:{profile.port}</code>
       <ServerBackupCell status={status} t={t} />
       <AuthBadge kind={profile.authKind} t={t} />
-      <button className="icon-button server-row__run" type="button" onClick={() => onBackup(profile.profileId)} {...tip(`${t("serverBackupNow")} ${profile.label}`)}><Icon name="archive" size={16} /></button>
+      <button className="icon-button server-row__run" type="button" onClick={() => onBackup(profile)} {...tip(`${t("serverBackupNow")} ${profile.label}`)}><Icon name="archive" size={16} /></button>
       {confirming ? (
         <span className="server-row__confirm" role="group" aria-label={t("serversDeleteQuestion")} aria-description={t("serversDeleteScope")}>
           <span data-tip={t("serversDeleteScope")}>{t("serversDeleteQuestion")}</span>

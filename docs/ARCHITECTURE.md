@@ -120,7 +120,7 @@ command (enrollment, capture, restore, deploy, Docker inventory) runs on a
 call — there is no progress-event stream to the frontend yet, so a
 long-running job's UI stays in a single loading state until it resolves.
 Signing status and explicit enrollment were the first infrastructure
-commands: the protection section of the Backup view's settings drawer reads
+commands: the protection section of the Settings drawer reads
 status, and only calls enrollment after an explicit acknowledgement and final
 confirmation. Their Tauri functions
 only resolve the app config path and dispatch the shared signing service to a
@@ -147,20 +147,20 @@ the explicit deletion adapter: it blocks profiles referenced by capture plans,
 atomically removes an unused profile, deletes its OS-stored credential, and
 compensates by restoring the profile if credential cleanup fails.
 `guardian-mcp` remains excluded.
-The desktop navigation is a sidebar rail with three views. Servers is the home
-view: every saved server with its login method, its backup status from
-`backup_status` (a health dot, last backup and size, the last 14 outcomes; ADR
-0019), a per-row Back up action that opens Backup on that server, enrollment
-and deletion; only the setup steps still open appear above the list. The
-server's name opens its card: the on-demand `server_report` (system, uptime,
-load, memory, disks, Docker containers, failed services; ADR 0020), read when
-the card opens and on request. Backup and Restore follow. The Backup
-view owns capture; its settings drawer holds signing ("protection"),
-repository storage, and the recovery bundle export/import. This keeps
+The desktop navigation is a sidebar rail with two views and Settings (ADR
+0021). Servers is the home view: every saved server with its login method, its
+backup status from `backup_status` (a health dot, last backup and size, the
+last 14 outcomes; ADR 0019), a per-row Back up action, enrollment and
+deletion; only the setup steps still open appear above the list. A server's
+name opens its page with the tabs Overview (the on-demand `server_report`,
+ADR 0020), Files, Docker and Backups (the restore workspace filtered to this
+server); Back up opens Files. Restore is the second view, for every backup.
+The Settings drawer holds signing ("protection"), repository storage, and the
+recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without
 duplicating their application services. A profile saved before `auth_kind`
 existed is shown as "login method not recorded", never as a particular kind.
-The Backup view composes `RemoteBrowserPort` with Docker inventory. The shared
+The server page's Files and Docker tabs compose `RemoteBrowserPort` and Docker inventory. The shared
 `preview_capture_selection` policy owns the serialized logical-item contract,
 re-resolves Docker mounts/groups against current inventory, removes duplicate
 or nested roots, and returns warnings plus a deterministic preview identity.
@@ -168,11 +168,11 @@ The preview is an execution precondition on both surfaces: desktop
 `run_capture_selection` and MCP `execute_capture_selection` re-preview the
 current selection, reject a confirmation that no longer matches, and only then
 persist the internal capture plan and run it.
-The desktop explorer is one keyboard-navigable tree with two bounded roots:
-Docker (Compose applications, containers and their persistent mounts) and
-Files (a lazily expanded, paginated remote directory tree with metadata,
-non-selectable reasons, and retry/loading/empty states). Selections collect
-in a basket beside the tree, and "Review backup" shows the shared preview
+The desktop explorer is one keyboard-navigable tree shown one section per
+tab: Docker (Compose applications, containers and their persistent mounts) and
+Files (a lazily expanded, paginated remote directory tree with a path bar,
+column titles, metadata, non-selectable reasons, and retry/loading/empty
+states). Selections from both tabs collect in one basket beside the tree, and "Review backup" shows the shared preview
 before "Create backup". The basket preserves the logical item identity rather
 than flattening Docker choices into UI-only path strings. This is presentation
 state only; core preview remains authoritative.

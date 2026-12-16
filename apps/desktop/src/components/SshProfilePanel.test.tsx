@@ -54,7 +54,7 @@ describe("SSH profile loading", () => {
     expect(container.querySelector(".server-row__backup")?.getAttribute("aria-label")).toContain("serverFailureTransport");
     expect(container.textContent).toContain("storageUnavailable: USB disk");
     await act(async () => container.querySelector<HTMLButtonElement>(".server-row__run")?.click());
-    expect(onBackup).toHaveBeenCalledWith("web");
+    expect(onBackup).toHaveBeenCalledWith(expect.objectContaining({ profileId: "web" }));
   });
 
   it("does not flash an empty state or enrollment form while profiles load", async () => {

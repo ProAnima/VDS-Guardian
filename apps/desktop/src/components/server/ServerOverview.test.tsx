@@ -2,15 +2,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ServerReport } from "../../shared/commands";
-import { ServerReportDrawer } from "./ServerReportDrawer";
-import { uptime, usageLevel } from "./report-format";
+import { uptime, usageLevel } from "../servers/report-format";
+import { ServerOverview } from "./ServerOverview";
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const commands = vi.hoisted(() => ({ getServerReport: vi.fn() }));
 vi.mock("../../shared/commands", async (importOriginal) => ({ ...await importOriginal<typeof import("../../shared/commands")>(), ...commands }));
-
-const profile = { profileId: "web", label: "web-01", host: "web.example", port: 22, user: "backup", authKind: "ssh_key" as const };
 
 const report: ServerReport = {
   profileId: "web", checkedAt: "2026-12-15T10:00:00Z", os: "Debian GNU/Linux 12 (bookworm)", kernel: "Linux 6.1.0",
@@ -24,14 +22,14 @@ const report: ServerReport = {
   failedUnits: ["nginx.service"],
 };
 
-describe("server report card", () => {
+describe("server overview", () => {
   let container: HTMLDivElement;
   let root: Root;
 
   beforeEach(() => { container = document.createElement("div"); document.body.append(container); root = createRoot(container); });
   afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.clearAllMocks(); });
 
-  const render = () => act(async () => root.render(<ServerReportDrawer profile={profile} onClose={vi.fn()} t={(key) => key} />));
+  const render = () => act(async () => root.render(<ServerOverview profileId="web" t={(key) => key} />));
 
   it("shows the system, resources, containers and failed services the server reported", async () => {
     commands.getServerReport.mockResolvedValue(report);

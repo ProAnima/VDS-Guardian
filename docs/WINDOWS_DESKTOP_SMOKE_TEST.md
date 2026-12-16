@@ -31,8 +31,8 @@ with the same-commit CI and clean-room drill evidence.
    `SHA256SUMS`, and expected publisher, then install it. Launch the installed
    application normally; do not run it elevated.
 2. On **Servers**, confirm the readiness tiles above the list report every
-   missing prerequisite explicitly. Open the **Backups** view and its settings drawer
-   (**Backup setup and recovery**). Under protection, **Prepare protection**
+   missing prerequisite explicitly. Open **Settings** at the foot of the
+   sidebar (**Backup setup and recovery**). Under protection, **Prepare protection**
    with its acknowledgement; under storage, **Create storage** for the empty
    repository directory and confirm it shows `recovery ready` (use **Prepare
    recovery** if it does not). Under **Recovery bundle**, export with two
@@ -47,13 +47,14 @@ with the same-commit CI and clean-room drill evidence.
    SSH-key login method. If password login is in release scope, repeat with
    **Login password** mode for a second disposable account and confirm its row
    shows the password login method.
-4. In **Backups**, pick that server and storage in the toolbar, expand
-   **Files** in the explorer tree, and select only the harmless absolute
-   source path. Check the selection basket, then **Review backup** and confirm
+4. On **Servers**, use that server's **Back up** action (its page opens on
+   **Files**), and select only the harmless absolute source path. Check the
+   selection basket and its storage, then **Review backup** and confirm
    the resolved paths before **Create backup**. Wait for "Backup created and
    verified" and record the backup ID it reports; failed or cancelled work must
    not appear as a restore candidate.
-5. Open **Restore**, select the repository and that verified backup, and check
+5. Open the server page's **Backups** tab (or the **Restore** view), select
+   the repository and that verified backup, and check
    its contents. Choose **Separate path**, the disposable VDS as target server,
    and a new absolute remote destination path, then **Preview restore**. Check
    the visible server and destination facts before typing the exact

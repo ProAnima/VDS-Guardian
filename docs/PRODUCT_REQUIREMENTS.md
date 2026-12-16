@@ -56,9 +56,9 @@ constraints ADR 0015 set and is covered by the tests listed there and in
 
 ### Backups
 
-The Backups view starts with a server picker and a visual, read-only explorer.
-It combines two discoverable sources, shown as two roots (Docker and Files) of
-one tree, without pretending they are the same:
+A server's page (ADR 0021) offers a visual, read-only explorer. It combines
+two discoverable sources, shown as two tabs (Files and Docker) of the same
+explorer with one shared selection, without pretending they are the same:
 
 - a remote filesystem tree with folders, regular files, sizes, and bounded
   metadata;

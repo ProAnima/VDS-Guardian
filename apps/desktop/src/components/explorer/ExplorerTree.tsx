@@ -1,12 +1,13 @@
-import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type RefObject } from "react";
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
 import { ContainerRow, MountRow, ProjectRow } from "./DockerRows";
+import { ExplorerBar, ExplorerColumns } from "./ExplorerBar";
 import { EntryRow, MoreRow, NoteRow } from "./FileRows";
 import { RowFrame } from "./RowFrame";
 import { remotePaths } from "./selection";
-import { buildRows, type SectionId, type SectionState, type TreeRow } from "./tree-rows";
+import { buildRows, DOCKER_NOTE, sectionRows, type SectionId, type SectionState, type TreeRow } from "./tree-rows";
 import { useDockerTree } from "./useDockerTree";
 import { useFileTree } from "./useFileTree";
 import { WorkCore } from "../WorkCore";
@@ -17,24 +18,28 @@ interface ExplorerTreeProps {
   items: BackupSelectionItem[];
   onTogglePath: (path: string) => void;
   onSetDocker: (items: BackupSelectionItem[], selected: boolean) => void;
+  /** Only this section, without its section row (a tab of the server page). */
+  section?: SectionId;
   t: Translate;
 }
 
-export function ExplorerTree({ profileId, items, onTogglePath, onSetDocker, t }: ExplorerTreeProps) {
-  const files = useFileTree(profileId, t);
-  const docker = useDockerTree(profileId);
+export function ExplorerTree({ profileId, items, onTogglePath, onSetDocker, section, t }: ExplorerTreeProps) {
+  // A single-section tree reads only its own side of the server.
+  const files = useFileTree(section === "docker" ? "" : profileId, t);
+  const docker = useDockerTree(section === "files" ? "" : profileId, section === "docker");
   const [sections, setSections] = useState<SectionState>({ docker: true, files: true });
   const treeRef = useRef<HTMLDivElement>(null);
   const trackFocus = useRovingTabStop(treeRef);
-  const rows = buildRows(files, docker, sections);
-  const fileContext = { t, paths: remotePaths(items), onTogglePath, onToggleDirectory: files.toggle, onMore: files.more, onReload: files.reload };
+  const rows = section ? sectionRows(section, files, docker, t("dockerErrorTitle")) : buildRows(files, docker, sections);
+  const fileContext = { t, paths: remotePaths(items), onTogglePath, onToggleDirectory: files.toggle, onMore: files.more, onReload: (path: string) => (path === DOCKER_NOTE ? void docker.reload() : files.reload(path)) };
   const dockerContext = { t, items, onSetDocker, onToggleNode: docker.toggle };
   const sectionActions = {
     docker: { reload: () => void docker.reload(), failure: t("dockerErrorTitle"), refresh: t("dockerRefresh") },
     files: { reload: () => files.reload("/"), failure: t("browserFailure"), refresh: t("browserRefresh") },
   };
-  return (
-    <div className="explorer-tree" ref={treeRef} role="tree" aria-multiselectable="true" aria-label={t("backupChooseDataTitle")} onFocus={trackFocus} onKeyDown={(event) => moveFocus(event, treeRef.current)}>
+  useScrollToFolder(treeRef, section === "files" ? files.current : undefined);
+  const tree = (
+    <div className="explorer-tree" ref={treeRef} role="tree" aria-multiselectable="true" aria-label={t("backupChooseDataTitle")} data-selecting={items.length > 0 || undefined} onFocus={trackFocus} onKeyDown={(event) => moveFocus(event, treeRef.current)}>
       {rows.map((row) => {
         if (row.type === "section") return <SectionRow key={row.key} row={row} t={t} actions={sectionActions[row.section]} onToggle={() => setSections((current) => ({ ...current, [row.section]: !current[row.section] }))} />;
         if (row.type === "entry") return <EntryRow key={row.key} row={row} context={fileContext} />;
@@ -46,6 +51,25 @@ export function ExplorerTree({ profileId, items, onTogglePath, onSetDocker, t }:
       })}
     </div>
   );
+  if (!section) return tree;
+  const reload = section === "files" ? () => files.reload(files.current) : () => void docker.reload();
+  const loading = section === "files" ? Boolean(files.directories[files.current]?.loading) : docker.status === "loading";
+  return (
+    <div className="explorer" data-section={section}>
+      <ExplorerBar path={section === "files" ? files.current : undefined} onReveal={files.reveal} loading={loading} onReload={reload} t={t} />
+      {section === "files" && <ExplorerColumns t={t} />}
+      {tree}
+    </div>
+  );
+}
+
+/** Keeps the row of the current folder in view when the path bar moves to it. */
+function useScrollToFolder(tree: RefObject<HTMLDivElement | null>, folder: string | undefined) {
+  useEffect(() => {
+    if (!folder || folder === "/") return;
+    const row = [...(tree.current?.querySelectorAll<HTMLElement>("[data-path]") ?? [])].find((item) => item.dataset.path === folder);
+    row?.scrollIntoView?.({ block: "nearest" });
+  });
 }
 
 interface SectionActions { reload: () => void; failure: string; refresh: string }

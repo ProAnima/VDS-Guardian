@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
@@ -14,6 +15,10 @@ interface SelectionBasketProps {
   onRemove: (item: BackupSelectionItem) => void;
   onClear: () => void;
   onReview: () => void;
+  /** Placed above the review button: the storage to write to. */
+  children?: ReactNode;
+  /** No storage to write to yet. */
+  blocked?: boolean;
   t: Translate;
 }
 
@@ -36,7 +41,8 @@ export function SelectionBasket(props: SelectionBasketProps) {
         <Icon name="database" size={16} />
         <input value={props.sqlitePath} onChange={(event) => props.onSqliteChange(event.target.value)} placeholder="/srv/app/app.sqlite" aria-label={t("captureDatabasePath")} spellCheck={false} />
       </label>
-      <button className="button button--primary basket__go" type="button" disabled={items.length === 0 || props.reviewing} onClick={props.onReview}>
+      {props.children}
+      <button className="button button--primary basket__go" type="button" disabled={items.length === 0 || props.reviewing || props.blocked} onClick={props.onReview}>
         {props.reviewing ? <WorkCore size={16} /> : <Icon name="check" size={16} />}
         {props.reviewing ? t("captureReviewing") : t("backupReview")}
       </button>

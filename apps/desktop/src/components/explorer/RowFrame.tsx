@@ -29,6 +29,8 @@ export interface RowFrameProps {
   detail?: string;
   selected?: boolean;
   dimmed?: boolean;
+  /** A remote path, so the path bar can scroll to the row of the current folder. */
+  path?: string;
   children?: ReactNode;
 }
 
@@ -39,7 +41,7 @@ export function RowFrame(props: RowFrameProps) {
       className="tree-row" role="treeitem" tabIndex={-1} data-row="" data-tone={tone}
       aria-level={depth + 1} aria-expanded={open} aria-selected={selected ?? false}
       aria-description={hint} data-tip={hint} data-tip-side="start"
-      data-selected={selected || undefined} data-dimmed={dimmed || undefined}
+      data-selected={selected || undefined} data-dimmed={dimmed || undefined} data-path={props.path}
       style={{ "--depth": depth } as CSSProperties}
       onKeyDown={(event) => rowKeys(event, props)}
     >
