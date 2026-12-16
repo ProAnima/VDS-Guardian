@@ -129,6 +129,53 @@ fn repository_store_updates_only_an_existing_registration_path()
     Ok(())
 }
 
+#[test]
+fn saving_a_selection_replaces_older_plans_of_the_same_server_and_repository()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = tempfile::tempdir()?;
+    let store = CapturePlanStore::at(root.path());
+    store.upsert(StoredCapturePlan::new(plan()?)?)?;
+    let mut other_repository = plan()?;
+    other_repository.plan_id = PlanId::parse("plan-other-repository")?;
+    other_repository.repository_id = RepositoryId::parse("repository-002")?;
+    store.upsert(StoredCapturePlan::new(other_repository)?)?;
+    let mut current = plan()?;
+    current.plan_id = PlanId::parse("plan-current")?;
+    current.roots = vec!["/srv/app".to_owned(), "/etc/app".to_owned()];
+    store.save_selection(StoredCapturePlan::new(current)?)?;
+    let mut ids: Vec<_> = store
+        .list()?
+        .into_iter()
+        .map(|stored| stored.plan.plan_id.as_str().to_owned())
+        .collect();
+    ids.sort();
+    assert_eq!(ids, ["plan-current", "plan-other-repository"]);
+    Ok(())
+}
+
+#[test]
+fn removing_a_server_removes_only_its_plans() -> Result<(), Box<dyn std::error::Error>> {
+    let root = tempfile::tempdir()?;
+    let store = CapturePlanStore::at(root.path());
+    store.upsert(StoredCapturePlan::new(plan()?)?)?;
+    let mut other_server = plan()?;
+    other_server.plan_id = PlanId::parse("plan-other-server")?;
+    other_server.profile_id = ProfileId::parse("profile-002")?;
+    store.upsert(StoredCapturePlan::new(other_server)?)?;
+    assert_eq!(
+        store.remove_for_profile(&ProfileId::parse("profile-001")?)?,
+        1
+    );
+    assert_eq!(
+        store.remove_for_profile(&ProfileId::parse("profile-001")?)?,
+        0
+    );
+    let remaining = store.list()?;
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].plan.profile_id.as_str(), "profile-002");
+    Ok(())
+}
+
 fn plan() -> Result<FilesystemCapturePlan, Box<dyn std::error::Error>> {
     Ok(FilesystemCapturePlan {
         plan_id: PlanId::parse("plan-001")?,

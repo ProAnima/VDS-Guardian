@@ -38,7 +38,7 @@ repository:
    copy) — losing it makes the bundle undecryptable, by design.
 
 The desktop export form requires the passphrase twice and refuses to create a
-bundle when the entries differ (Backup view → settings drawer → Recovery
+bundle when the entries differ (Settings → Recovery
 bundle). A repository shown as `recovery not configured` must be prepared
 before it is offered for capture or bundle export.
 

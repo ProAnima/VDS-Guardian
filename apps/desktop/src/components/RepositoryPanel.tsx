@@ -5,6 +5,7 @@ import {
   type RepositoryRequest, type RepositorySummary,
 } from "../shared/commands";
 import { safeErrorText } from "../shared/safe-error";
+import { useUnsavedInput } from "../shared/unsaved-input";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { ResourceLoadFailure } from "./ResourceLoadFailure";
@@ -15,6 +16,8 @@ const emptyForm: RepositoryRequest = { label: "", path: "" };
 
 export function RepositoryPanel({ onRepositoriesChanged, t }: { onRepositoriesChanged: () => void; t: Translate }) {
   const model = useRepository(onRepositoriesChanged, t);
+  const editedPath = model.editing !== undefined && model.repositories.find((item) => item.repositoryId === model.editing?.repositoryId)?.path !== model.editing.path;
+  useUnsavedInput((model.formOpen && (model.form.label !== "" || model.form.path !== "")) || editedPath);
   return <section className="repository-panel" aria-labelledby="repository-title">
     <PanelHeader id="repository-title" icon={"hard-drive"} title={t("setupRepositoryTitle")} hint={t("setupRepositoryBody")}><span className="signing-state"><Icon name="folder-archive" size={16} />{t("setupLocal")}</span></PanelHeader>
     {model.loadFailure

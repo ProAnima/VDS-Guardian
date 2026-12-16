@@ -26,11 +26,10 @@ describe("view switching", () => {
     await act(async () => root.render(<App />));
     expect(hosts()).toHaveLength(1);
     await act(async () => nav(1).click());
-    await act(async () => nav(3).click());
-    expect(hosts()).toHaveLength(3);
+    expect(hosts()).toHaveLength(2);
     expect(hosts().filter((host) => !host.hidden)).toHaveLength(1);
-    await act(async () => nav(1).click());
-    expect(hosts()).toHaveLength(3);
-    expect(nav(1).getAttribute("aria-current")).toBe("page");
+    await act(async () => nav(0).click());
+    expect(hosts()).toHaveLength(2);
+    expect(nav(0).getAttribute("aria-current")).toBe("page");
   });
 });

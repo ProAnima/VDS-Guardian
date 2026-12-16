@@ -3,6 +3,7 @@ import type { Translate } from "../../i18n";
 import { browseRemoteDirectory, hasTauriRuntime, type RemoteBrowseEntry, type RemoteBrowsePage } from "../../shared/commands";
 import { safeErrorText } from "../../shared/safe-error";
 import { useLatest } from "../../shared/useLatest";
+import { ancestors } from "./format";
 
 export interface DirectoryState {
   entries: RemoteBrowseEntry[]; nextCursor?: string; truncated: boolean; loading: boolean; failure?: string;
@@ -24,9 +25,9 @@ function readDirectory(profileId: string, path: string): Promise<RemoteBrowsePag
 
 const emptyDirectory: DirectoryState = { entries: [], truncated: false, loading: false };
 
-export function useFileTree(profileId: string, t: Translate) {
+/** Read directories of one server; answers from before a server change are dropped. */
+function useDirectories(profileId: string, t: Translate) {
   const [directories, setDirectories] = useState<Record<string, DirectoryState>>({});
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(["/"]));
   const epoch = useRef(0);
   const translate = useLatest(t);
   const patch = useCallback((path: string, change: (current: DirectoryState) => DirectoryState) => {
@@ -47,20 +48,35 @@ export function useFileTree(profileId: string, t: Translate) {
       if (current === epoch.current) patch(path, (state) => ({ ...state, loading: false, failure: safeErrorText(error, translate.current("browserFailure")) }));
     }
   }, [patch, profileId, translate]);
+  const reset = useCallback(() => { epoch.current += 1; setDirectories({}); }, []);
+  return { directories, load, reset };
+}
+
+export function useFileTree(profileId: string, t: Translate) {
+  const { directories, load, reset } = useDirectories(profileId, t);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(["/"]));
+  // The folder the operator is in: the last one opened or revealed (shown as the path bar).
+  const [folder, setFolder] = useState("/");
   useEffect(() => {
-    epoch.current += 1;
-    setDirectories({}); setExpanded(new Set(["/"]));
+    reset(); setExpanded(new Set(["/"])); setFolder("/");
     if (profileId && hasTauriRuntime()) void load("/");
-  }, [load, profileId]);
+  }, [load, reset, profileId]);
   const toggle = (path: string) => {
     const next = new Set(expanded);
-    if (next.delete(path)) { setExpanded(next); return; }
-    next.add(path); setExpanded(next);
+    if (next.delete(path)) { setExpanded(next); setFolder(ancestors(path).at(-2) ?? "/"); return; }
+    next.add(path); setExpanded(next); setFolder(path);
     if (!directories[path]) void load(path);
+  };
+  /** Opens every folder down to `path` (reading the ones not read yet) and makes it the current one. */
+  const reveal = (path: string) => {
+    const chain = ancestors(path);
+    setExpanded((all) => new Set([...all, ...chain]));
+    for (const step of chain) if (!directories[step]) void load(step);
+    setFolder(path);
   };
   const more = (path: string) => { const cursor = directories[path]?.nextCursor; if (cursor && !directories[path]?.loading) void load(path, cursor); };
   const reload = (path: string) => void load(path);
-  return { directories, expanded, toggle, more, reload };
+  return { directories, expanded, current: folder, toggle, reveal, more, reload };
 }
 
 export type FileTree = ReturnType<typeof useFileTree>;

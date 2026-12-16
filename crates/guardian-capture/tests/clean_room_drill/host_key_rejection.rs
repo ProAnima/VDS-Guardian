@@ -3,7 +3,7 @@ use guardian_archive::ArchiveLimits;
 use guardian_capture::{FilesystemCaptureComposition, SYSTEM_DISK_SPACE};
 use guardian_core::{
     CredentialId, FilesystemBackupRequest, FilesystemCaptureRequest, PayloadPath, ProfileId,
-    RepositoryId, RunId, SecretStore, SecretValue, Timestamp,
+    RepositoryId, RunId, RunState, SecretStore, SecretValue, Timestamp,
 };
 use guardian_local_repository::LocalRepository;
 use guardian_ssh::{PinnedHost, SshUser, SystemOpenSsh};
@@ -74,26 +74,9 @@ fn changed_host_key_rejects_capture_before_staging() -> Result<(), Box<dyn Error
     let root = repository.root();
     assert!(!root.join("staging").join(run_id.as_str()).exists());
     assert!(!root.join("backups").join(backup_id).exists());
-    let audit = root.join("audit");
-    assert!(
-        audit
-            .join("capture-drill-changed-host-key-started.json")
-            .is_file()
-    );
-    assert!(
-        audit
-            .join("capture-drill-changed-host-key-failed.json")
-            .is_file()
-    );
-    assert!(
-        !audit
-            .join("capture-drill-changed-host-key-sealed.json")
-            .exists()
-    );
-    assert!(
-        !audit
-            .join("capture-drill-changed-host-key-cancelled.json")
-            .exists()
+    assert_eq!(
+        support::run_states(&repository, "drill-changed-host-key")?,
+        [RunState::Started, RunState::Failed]
     );
     Ok(())
 }

@@ -31,7 +31,7 @@ export function EntryRow({ row, context }: { row: Of<"entry">; context: FileRowC
   const isDirectory = entry.kind === "directory";
   return (
     <RowFrame
-      depth={depth} icon={visual.icon} tone={visual.tone} name={entry.name} dimmed={disabled && !covered} selected={selected}
+      depth={depth} icon={visual.icon} tone={visual.tone} name={entry.name} path={entry.absolutePath} dimmed={disabled && !covered} selected={selected}
       open={isDirectory ? open : undefined} loading={loading} openLabel={t(open ? "explorerCollapse" : "explorerExpand")}
       onToggleOpen={isDirectory ? () => context.onToggleDirectory(entry.absolutePath) : undefined}
       hint={covered ? `${t("browserCoveredReason")} ${covered}` : unavailableReason(entry, t)}

@@ -1,6 +1,7 @@
 use crate::{
-    ArchiveInspectionPort, AuditPort, BackupStoragePort, CaptureAuditCode, Manifest, ManifestError,
-    ManifestSigner, PayloadEntry, PayloadPath, ProfileId, RunId, SealedBackup, Timestamp,
+    ArchiveInspectionPort, AuditPort, BackupStoragePort, CaptureAuditCode, CaptureWarnings,
+    Manifest, ManifestError, ManifestSigner, PayloadEntry, PayloadPath, ProfileId, RunId,
+    SealedBackup, Timestamp,
 };
 use std::path::Path;
 use thiserror::Error;
@@ -32,11 +33,20 @@ impl FilesystemCaptureRequest {
 }
 
 pub trait FilesystemCapturePort: Send + Sync {
+    /// Streams the archive into `destination` and returns what the remote side could not read
+    /// cleanly (ADR 0023).
     fn capture_to(
         &self,
         request: &FilesystemCaptureRequest,
         destination: &Path,
-    ) -> Result<(), CapturePortError>;
+    ) -> Result<CaptureWarnings, CapturePortError>;
+}
+
+/// The filesystem payload of a capture and its warnings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapturedPayload {
+    pub entry: PayloadEntry,
+    pub warnings: CaptureWarnings,
 }
 
 pub struct FilesystemCaptureUseCase<'a> {
@@ -50,7 +60,7 @@ impl FilesystemCaptureUseCase<'_> {
     pub fn execute(
         &self,
         request: &FilesystemCaptureRequest,
-    ) -> Result<PayloadEntry, CaptureUseCaseError> {
+    ) -> Result<CapturedPayload, CaptureUseCaseError> {
         request.validate().map_err(CaptureUseCaseError::Request)?;
         self.storage
             .begin(&request.run_id)
@@ -65,11 +75,21 @@ impl FilesystemCaptureUseCase<'_> {
                 );
             }
         };
-        if let Err(error) = self.capture.capture_to(request, &destination) {
+        let warnings = match self.capture.capture_to(request, &destination) {
+            Ok(warnings) => warnings,
+            Err(error) => {
+                return self.fail(
+                    request,
+                    CaptureAuditCode::Transport,
+                    CaptureUseCaseError::Capture(error),
+                );
+            }
+        };
+        if warnings.covers_every_root(&request.roots) {
             return self.fail(
                 request,
                 CaptureAuditCode::Transport,
-                CaptureUseCaseError::Capture(error),
+                CaptureUseCaseError::NothingReadable,
             );
         }
         if self.inspector.inspect(&destination).is_err() {
@@ -84,7 +104,7 @@ impl FilesystemCaptureUseCase<'_> {
             request.payload_path.clone(),
             "application/zstd",
         ) {
-            Ok(payload) => Ok(payload),
+            Ok(entry) => Ok(CapturedPayload { entry, warnings }),
             Err(error) => self.fail(
                 request,
                 CaptureAuditCode::Storage,
@@ -127,6 +147,10 @@ impl FilesystemBackupUseCase<'_> {
             audit: self.audit,
         }
         .execute(&request.capture)?;
+        let CapturedPayload {
+            entry: payload,
+            warnings,
+        } = payload;
         let mut manifest = request.manifest;
         if manifest.run_id != request.capture.run_id {
             return self.fail(
@@ -137,8 +161,12 @@ impl FilesystemBackupUseCase<'_> {
         if let Err(error) = manifest.add_payload(payload) {
             return self.fail(&request.capture, CaptureUseCaseError::Manifest(error));
         }
+        if let Err(error) = self.storage.write_capture_report(&warnings) {
+            return self.fail(&request.capture, CaptureUseCaseError::Storage(error));
+        }
         self.storage
             .seal(manifest, request.sealed_at, self.signer)
+            .map(|sealed| SealedBackup { warnings, ..sealed })
             .map_err(|error| {
                 self.audit
                     .capture_failed(&request.capture.run_id, CaptureAuditCode::Storage);
@@ -202,6 +230,8 @@ pub enum CaptureUseCaseError {
     },
     #[error("captured archive violates inspection policy")]
     Archive,
+    #[error("none of the selected paths could be read on the server")]
+    NothingReadable,
     #[error("backup manifest could not be finalized")]
     Manifest(#[source] ManifestError),
     #[error("repository has no configured recovery key; run `recovery init` first")]

@@ -113,7 +113,23 @@ impl BackupStoragePort for LocalRepositoryStorageAdapter<'_> {
             .map_err(map_error)?;
         Ok(CoreSealedBackup {
             backup_id: sealed.backup_id,
+            warnings: guardian_core::CaptureWarnings::default(),
         })
+    }
+
+    fn write_capture_report(
+        &self,
+        warnings: &guardian_core::CaptureWarnings,
+    ) -> Result<(), StoragePortError> {
+        let staging = self
+            .staging
+            .lock()
+            .map_err(|_| StoragePortError::Unavailable)?;
+        staging
+            .as_ref()
+            .ok_or(StoragePortError::Rejected)?
+            .write_capture_report(warnings)
+            .map_err(map_error)
     }
 
     fn discard(&self, _: &RunId) -> Result<(), StoragePortError> {

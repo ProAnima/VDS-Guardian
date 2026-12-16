@@ -14,15 +14,14 @@ use guardian_capture::{
 use guardian_configuration::{CapturePlanStore, RepositoryStore};
 use guardian_core::{
     BackupSelection, BackupSelectionItem, CancellationHandle, CaptureSelectionPreview,
-    DiscoverDockerInventoryUseCase, FilesystemCapturePlan, JobRegistry, PlanId, ProfileStorePort,
-    RunId, preview_capture_selection,
+    DiscoverDockerInventoryUseCase, FilesystemCapturePlan, JobRegistry, ProfileStorePort, RunId,
+    preview_capture_selection,
 };
 use guardian_docker::SshDockerInventoryAdapter;
 use guardian_local_repository::LocalRepository;
 use guardian_profile_store::ProfileStore;
 use guardian_signing::SigningIdentityManager;
 use guardian_ssh::SystemOpenSsh;
-use rand_core::{OsRng, RngCore};
 use serde::Serialize;
 use std::sync::Arc;
 
@@ -201,7 +200,8 @@ fn save_selection_plan(
     config: &ServerConfig,
     preview: &CaptureSelectionPreview,
 ) -> Result<String, CaptureFailure> {
-    let plan_id = PlanId::parse(random_id("plan")).map_err(|_| CaptureFailure::internal())?;
+    let plan_id = guardian_core::selection_plan_id(&preview.profile_id, &preview.repository_id)
+        .map_err(|_| CaptureFailure::internal())?;
     let plan = FilesystemCapturePlan {
         plan_id: plan_id.clone(),
         version: 1,
@@ -221,21 +221,9 @@ fn save_selection_plan(
         .and_then(|stored| stored.with_source_layout(preview.source_layout.clone()))
         .map_err(|_| CaptureFailure::selection())?;
     CapturePlanStore::at(&config.plans_dir)
-        .upsert(stored)
+        .save_selection(stored)
         .map_err(|_| CaptureFailure::plan())?;
     Ok(plan_id.as_str().to_owned())
-}
-
-fn random_id(prefix: &str) -> String {
-    let mut bytes = [0_u8; 16];
-    OsRng.fill_bytes(&mut bytes);
-    format!(
-        "{prefix}-{}",
-        bytes
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect::<String>()
-    )
 }
 
 struct NoopAudit;

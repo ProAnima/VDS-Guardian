@@ -1,17 +1,16 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AppHeader } from "./components/AppHeader";
 import { AppSidebar } from "./components/AppSidebar";
-import { Dashboard } from "./components/Dashboard";
+import { CloseGuard } from "./components/CloseGuard";
 import { RestorePanel } from "./components/RestorePanel";
-import { SetupPanel } from "./components/SetupPanel";
 import { ServersPanel } from "./components/ServersPanel";
+import { SettingsDrawer, type SettingsTarget } from "./components/SettingsDrawer";
 import { TooltipLayer } from "./components/TooltipLayer";
-import { getFoundationStatus, previewStatus, type FoundationStatus } from "./shared/commands";
 import { usePreferences } from "./shared/usePreferences";
 
-export type ViewId = "overview" | "servers" | "backup" | "restore";
+export type ViewId = "servers" | "restore";
 
-const viewIds: ViewId[] = ["overview", "servers", "backup", "restore"];
+const viewIds: ViewId[] = ["servers", "restore"];
 
 /**
  * Views are mounted on their first visit and then kept (hidden) so a running backup or restore,
@@ -19,8 +18,8 @@ const viewIds: ViewId[] = ["overview", "servers", "backup", "restore"];
  * refresh key so its data is re-read quietly when the operator comes back.
  */
 function useViews() {
-  const [view, setView] = useState<ViewId>("overview");
-  const [visits, setVisits] = useState<Record<ViewId, number>>({ overview: 1, servers: 0, backup: 0, restore: 0 });
+  const [view, setView] = useState<ViewId>("servers");
+  const [visits, setVisits] = useState<Record<ViewId, number>>({ servers: 1, restore: 0 });
   const show = (next: ViewId) => { setView(next); setVisits((current) => ({ ...current, [next]: current[next] + 1 })); };
   return { view, visits, show };
 }
@@ -28,39 +27,28 @@ function useViews() {
 export function App() {
   const preferences = usePreferences();
   const { t } = preferences;
-  const [status, setStatus] = useState<FoundationStatus>(previewStatus);
   const { view, visits, show } = useViews();
-  const [setupTarget, setSetupTarget] = useState<"protection" | "storage">();
-  const navigate = (next: ViewId) => { setSetupTarget(undefined); show(next); };
-
-  useEffect(() => {
-    void getFoundationStatus().then(setStatus);
-  }, []);
+  const [settings, setSettings] = useState<{ target?: SettingsTarget }>();
+  // Bumped whenever protection, storages or backups change, so every view re-reads them.
+  const [revision, setRevision] = useState(0);
+  const changed = () => setRevision((current) => current + 1);
 
   const content: Record<ViewId, () => ReactNode> = {
-    overview: () => (
-      <Dashboard
-        status={status} t={t} refreshKey={visits.overview}
-        onAddServer={() => navigate("servers")}
-        onRunBackup={() => navigate("backup")}
-        onRestore={() => navigate("restore")}
-        onOpenSetup={(target) => { setSetupTarget(target); show("backup"); }}
-      />
-    ),
-    servers: () => <ServersPanel refreshKey={visits.servers} t={t} />,
-    backup: () => <SetupPanel onManageServers={() => navigate("servers")} initialTarget={setupTarget} refreshKey={visits.backup} t={t} />,
-    restore: () => <RestorePanel onManageBackups={() => navigate("backup")} onManageServers={() => navigate("servers")} refreshKey={visits.restore} t={t} />,
+    servers: () => <ServersPanel refreshKey={visits.servers} revision={revision} onSealed={changed} onOpenSetup={(target) => setSettings({ target })} t={t} />,
+    restore: () => <RestorePanel onManageBackups={() => setSettings({ target: "storage" })} onManageServers={() => show("servers")} refreshKey={visits.restore + revision} t={t} />,
   };
 
   return (
     <div className="app-frame">
-      <AppSidebar t={t} activeView={view} onNavigate={navigate} />
+      <AppSidebar t={t} activeView={view} onNavigate={show} settingsOpen={Boolean(settings)} onSettings={() => setSettings({})} />
       <div className="app-workspace">
         <AppHeader preferences={preferences} />
         {viewIds.filter((id) => visits[id] > 0).map((id) => (
           <div className="view-host" hidden={view !== id} key={id}>{content[id]()}</div>
         ))}
       </div>
+      {settings && <SettingsDrawer target={settings.target} revision={revision} onChanged={changed} onClose={() => setSettings(undefined)} t={t} />}
+      <CloseGuard t={t} />
       <TooltipLayer />
     </div>
   );

@@ -19,6 +19,8 @@
 mod cancellation;
 #[path = "clean_room_drill/capture_cancellation.rs"]
 mod capture_cancellation;
+#[path = "clean_room_drill/capture_warnings.rs"]
+mod capture_warnings;
 #[path = "clean_room_drill/deploy_second_payload_failure.rs"]
 mod deploy_second_payload_failure;
 #[path = "clean_room_drill/disk_exhaustion.rs"]
@@ -452,10 +454,8 @@ fn replacement_cutover_and_rollback_preservation_drill() -> TestResult {
         automatic_rollback_ok,
         "failed service restart did not restore the live tree"
     );
-    let rolled_back_audit = workdir
-        .path()
-        .join("repository/audit/replacement-replacement-auto-rollback-rolled_back.json")
-        .is_file();
+    let rolled_back_audit = support::run_states(&repository, "replacement-auto-rollback")?
+        .contains(&guardian_core::RunState::RolledBack);
     assert!(rolled_back_audit, "rolled-back cutover was not audited");
     support::write_report(
         "replacement",

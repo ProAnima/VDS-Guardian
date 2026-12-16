@@ -6,6 +6,8 @@
   font-size: .7rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; text-align: start;
   white-space: pre-line; pointer-events: none; animation: tip-in var(--pa-dur-fast) var(--pa-ease-enter);
 }
+/* The bubble is a manual popover (so it shows above a modal drawer); undo the browser's popover box. */
+.tooltip[popover] { inset: auto; margin: 0; overflow: visible; }
 @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tooltip { animation: none; } }
 /* Text kept for screen readers where the visual explanation lives in a tooltip. */

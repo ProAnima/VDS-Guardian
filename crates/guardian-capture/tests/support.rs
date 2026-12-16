@@ -141,6 +141,14 @@ impl Container {
         Ok(())
     }
 
+    /// Runs a command as root inside the fixture (to prepare server-side state for a scenario).
+    pub fn exec_root(&self, command: &[&str]) -> Result<(), Box<dyn Error>> {
+        let mut arguments = vec!["exec", self.id.as_str()];
+        arguments.extend_from_slice(command);
+        run("docker", &arguments)?;
+        Ok(())
+    }
+
     /// Polls for the host key this container generates at boot, since
     /// (unlike the existing SSH fixture) it is never baked into the image.
     pub fn host_key_base64(&self, deadline: Duration) -> Result<String, Box<dyn Error>> {
@@ -749,4 +757,17 @@ fn run(program: &str, args: &[&str]) -> Result<String, Box<dyn Error>> {
         .into());
     }
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+/// The journal states one run went through, in order.
+pub fn run_states(
+    repository: &guardian_local_repository::LocalRepository,
+    run_id: &str,
+) -> Result<Vec<guardian_core::RunState>, Box<dyn std::error::Error>> {
+    Ok(repository
+        .run_records()?
+        .into_iter()
+        .filter(|record| record.run_id.as_str() == run_id)
+        .map(|record| record.state)
+        .collect())
 }

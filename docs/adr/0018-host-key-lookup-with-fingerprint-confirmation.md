@@ -1,6 +1,8 @@
 # ADR 0018: Host-key lookup with fingerprint confirmation
 
-Status: accepted and implemented (2026-10).
+Status: accepted and implemented (2026-10). ADR 0022 starts the lookup by
+itself and replaces the checkbox with a "Confirm fingerprint" act; the trust
+rules below are unchanged.
 
 ## Context
 

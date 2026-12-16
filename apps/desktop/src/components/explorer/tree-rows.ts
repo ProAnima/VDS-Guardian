@@ -3,6 +3,9 @@ import type { DockerContainerNode, DockerMountNode, DockerProjectNode } from "./
 import type { DockerTree } from "./useDockerTree";
 import type { FileTree } from "./useFileTree";
 
+/** The retry of a Docker note; remote paths always start with a slash. */
+export const DOCKER_NOTE = "docker";
+
 export type SectionId = "docker" | "files";
 export type NoteKind = "empty" | "failure" | "loading";
 
@@ -19,6 +22,16 @@ export type SectionState = Record<SectionId, boolean>;
 
 export function buildRows(files: FileTree, docker: DockerTree, sections: SectionState): TreeRow[] {
   return [...dockerRows(docker, sections.docker), ...fileRows(files, sections.files)];
+}
+
+/** One section on its own (a tab of the server page): no section row, one level shallower. */
+export function sectionRows(section: SectionId, files: FileTree, docker: DockerTree, dockerFailure: string): TreeRow[] {
+  if (section === "docker" && docker.status !== "ready") {
+    const note: NoteKind = docker.status === "unavailable" ? "failure" : "loading";
+    return [{ key: "docker:status", type: "note", depth: 0, note, text: note === "failure" ? dockerFailure : undefined, path: DOCKER_NOTE }];
+  }
+  const rows = section === "docker" ? dockerRows(docker, true) : fileRows(files, true);
+  return rows.slice(1).map((row) => ("depth" in row ? { ...row, depth: row.depth - 1 } : row));
 }
 
 function dockerRows(docker: DockerTree, open: boolean): TreeRow[] {

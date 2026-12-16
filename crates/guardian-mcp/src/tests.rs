@@ -69,6 +69,10 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
     let names: Vec<&str> = tools.iter().map(|tool| tool.name.as_ref()).collect();
     for expected in [
         "list_ssh_profiles",
+        "backup_status",
+        "server_report",
+        "run_history",
+        "capture_warnings",
         "browse_remote_directory",
         "preview_capture_selection",
         "execute_capture_selection",
@@ -89,6 +93,17 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
         })
         .await?;
     assert_ne!(result.is_error, Some(true));
+
+    // With nothing enrolled the status is empty, not an error.
+    let status = client
+        .call_tool(rmcp::model::CallToolRequestParams {
+            meta: None,
+            name: "backup_status".into(),
+            arguments: None,
+            task: None,
+        })
+        .await?;
+    assert_ne!(status.is_error, Some(true));
 
     client.cancel().await?;
     let _ = server_handle.await;

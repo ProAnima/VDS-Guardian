@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { captureErrorText } from "./capture-error";
+import { captureErrorText, captureFailureKey } from "./capture-error";
+
+const t = (key: string) => key;
 
 describe("captureErrorText", () => {
-  it("preserves the typed failure remediation returned by the desktop command", () => {
-    expect(captureErrorText(
-      { code: "capture_cancelled", message: "Capture was cancelled.", remediation: "Run it again." },
-      "Fallback",
-    )).toBe("Capture was cancelled. Run it again.");
+  it("speaks the interface language for every typed capture failure, never the backend's English", () => {
+    expect(captureErrorText({ code: "capture_transport", message: "The connection broke.", remediation: "Retry." }, t)).toBe("failCaptureTransport");
+    expect(captureErrorText({ code: "capture_nothing_readable", message: "x", remediation: "y" }, t)).toBe("failCaptureNothingReadable");
+    expect(captureErrorText({ code: "repository_disk_space_low", message: "x", remediation: "y" }, t)).toBe("failDiskSpace");
   });
 
-  it("does not expose an unknown error object", () => {
-    expect(captureErrorText(new Error("internal detail"), "Fallback")).toBe("Fallback");
+  it("maps journal failure codes the same way and hides unknown errors", () => {
+    expect(captureFailureKey("transport")).toBe("failCaptureTransport");
+    expect(captureFailureKey("recovery_key_required")).toBe("failRecoveryKey");
+    expect(captureFailureKey("something_new")).toBe("failGeneric");
+    expect(captureErrorText(new Error("internal detail"), t)).toBe("failGeneric");
   });
 });

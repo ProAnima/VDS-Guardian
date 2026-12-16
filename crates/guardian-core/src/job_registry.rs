@@ -35,6 +35,19 @@ impl JobRegistry {
         }
     }
 
+    /// Signals every running job, for closing the app.
+    pub fn cancel_all(&self) {
+        if let Ok(jobs) = self.0.lock() {
+            jobs.values().for_each(CancellationHandle::cancel);
+        }
+    }
+
+    /// Whether any job is running; closing the app then asks first (ADR 0023).
+    #[must_use]
+    pub fn is_idle(&self) -> bool {
+        self.0.lock().map_or(true, |jobs| jobs.is_empty())
+    }
+
     fn unregister(&self, run_id: &RunId) {
         if let Ok(mut jobs) = self.0.lock() {
             jobs.remove(run_id);

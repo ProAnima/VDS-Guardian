@@ -232,10 +232,10 @@ a real (in-memory transport) MCP protocol round trip independently.
   enter that readiness view only after a successful pinned capability preflight;
   a failed probe or profile commit removes its staged credential and publishes
   no selectable profile. Saved profiles are now presented as server cards and
-  can be removed with an explicit confirmation; deletion is blocked while a
-  capture plan references the server and cleans up its OS-stored key as one
-  compensated operation. Server management is now its own concise desktop view;
-  backup preparation remains on the separate Backups view. Export requires two
+  can be removed with an explicit confirmation; deletion removes the server's
+  saved selections (one per server and repository, ADR 0019) and cleans up its
+  OS-stored key as one compensated operation. Server management is now its own concise desktop view;
+  backup preparation lives on the server's page (ADR 0021). Export requires two
   matching passphrase entries at both the UI and native-command boundary.
 - Backups must replace raw path entry as the primary interaction with a bounded
   filesystem/Docker explorer, shared selection preview, and one Create backup
@@ -257,9 +257,20 @@ a real (in-memory transport) MCP protocol round trip independently.
   the current Docker inventory and reject a changed or unconfirmed selection
   before any capture is started. Open: validate this shell in the
   release-candidate desktop usability drill.
-- Restore picker exposes only sealed, freshly signature-verified backups and
-  labels that verification state; failed and cancelled runs are never offered
-  as restore candidates.
+- Restore picker exposes only sealed, freshly signature-verified backups;
+  failed and cancelled runs are never offered as restore candidates. Since ADR
+  0019 the list comes from the lock-free catalog (signature and payload sizes,
+  no re-hash); inspection, restore and deploy verify every digest first.
+- Server backup status (fleet view, pulled into 0.1 for the redesigned desktop):
+  every server's last backup, latest failure and recent outcomes, derived on
+  demand from repository catalogs and the run journal and served identically by
+  the desktop and the read-only MCP tool `backup_status`. Engine side closed
+  (ADR 0019). The Servers view now shows it per server (health dot, last
+  backup and size, recent outcomes, a Back up action). The on-demand server
+  report (ADR 0020) is implemented in core, the SSH adapter, the desktop
+  server card and the MCP tool `server_report`; its script ran on Debian
+  and Alpine containers and against a real `docker ps`, but not yet over a
+  real `sshd` in the drill. Background polling and alerts stay out of 0.1.
 - Restore preview states the source backup, destination, expected workloads,
   and rollback posture before confirmation. Closed: core owns the shared
   `adds`/`replaces`/`conflicts` impact DTO serialized by desktop and MCP.
@@ -301,8 +312,8 @@ a real (in-memory transport) MCP protocol round trip independently.
   captions no longer sit beside controls; Backups is one workspace whose tree
   has Docker (Compose projects, containers, mounts) and Files as roots with
   type-coloured icons, plus a selection basket and in-place review; Restore,
-  Servers, Overview and the setup panels follow the same pattern. Overview
-  reports real readiness instead of a constant, light/dark tokens meet WCAG AA
+  Servers and the setup panels follow the same pattern. Servers is the home
+  view and shows only the setup steps still open; light/dark tokens meet WCAG AA
   contrast, and touch targets enlarge on coarse pointers. This changes
   presentation only; the operator contracts above are unchanged. Open: confirm
   it in the release-candidate desktop usability drill on a real window.
@@ -313,6 +324,17 @@ a real (in-memory transport) MCP protocol round trip independently.
 Gate: a non-technical operator can configure one server, create one backup,
 verify it, and restore it to a new destination without editing JSON or reading
 an ADR.
+
+- Trustworthy capture runs (ADR 0023, 2026-12-16). Closed in code: no 15-minute
+  cap on the archive stream; remote `tar` diagnostics become typed warnings and a
+  backup with them is sealed and marked, not failed; a capture that reads none of
+  its roots fails as `nothing_readable`; interrupted runs lose their partial data
+  and payload keys and are journaled as `interrupted` at app start and before
+  every capture; progress, a close guard, localized failure reasons, the History
+  tab, and the read-only MCP tools `run_history` and `capture_warnings`. The
+  drill adds an unreadable file and an unreadable root against a real `sshd`.
+  Open: an end-to-end check that killing the desktop mid-capture is recovered
+  on the next start (covered by unit tests, not by the drill).
 
 ### 5. Prove the release in a clean room
 

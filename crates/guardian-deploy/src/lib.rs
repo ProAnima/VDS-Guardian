@@ -6,7 +6,7 @@
 use guardian_archive::{ArchiveLimits, inspect_tar_zstd};
 use guardian_core::{
     BackupId, DeploymentPlan, DeploymentPlanError, ManifestVerifier, PayloadPath, ProfileId,
-    RemoteTargetPath, RunId, SecretStore, VdsProfile,
+    RemoteTargetPath, RunId, RunState, SecretStore, VdsProfile,
 };
 use guardian_local_repository::LocalRepository;
 use guardian_ssh::{PinnedHost, SshIdentity, SshUser, StagingTarget, SystemOpenSsh};
@@ -73,7 +73,7 @@ impl DeploymentComposition<'_> {
         target_path: RemoteTargetPath,
         confirmation: &str,
     ) -> Result<DeploymentPlan, DeployError> {
-        self.write_audit(run_id, "attempted", backup_id)?;
+        self.write_audit(run_id, RunState::Attempted, backup_id)?;
         let result = self.execute_pushes(
             run_id,
             expected_target_profile_id,
@@ -82,12 +82,12 @@ impl DeploymentComposition<'_> {
             confirmation,
         );
         match &result {
-            Ok(_) => self.write_audit(run_id, "completed", backup_id)?,
+            Ok(_) => self.write_audit(run_id, RunState::Completed, backup_id)?,
             Err(_) if self.ssh.is_cancelled() => {
-                let _ = self.write_audit(run_id, "cancelled", backup_id);
+                let _ = self.write_audit(run_id, RunState::Cancelled, backup_id);
             }
             Err(_) => {
-                let _ = self.write_audit(run_id, "failed", backup_id);
+                let _ = self.write_audit(run_id, RunState::Failed, backup_id);
             }
         }
         result
@@ -96,7 +96,7 @@ impl DeploymentComposition<'_> {
     fn write_audit(
         &self,
         run_id: &RunId,
-        state: &'static str,
+        state: RunState,
         backup_id: &BackupId,
     ) -> Result<(), DeployError> {
         self.repository

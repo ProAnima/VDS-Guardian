@@ -5,12 +5,17 @@ mod audit;
 mod cancellation;
 mod capture;
 mod capture_selection;
+mod capture_warning;
+mod catalog;
+mod clock;
 mod database;
 mod database_connection;
 mod deploy;
 mod docker;
 mod embedded_database;
 mod enroll_profile;
+mod fleet;
+mod history;
 mod host_trust;
 mod identifiers;
 mod job_registry;
@@ -23,7 +28,9 @@ mod remote_browser;
 mod replace;
 mod restore;
 mod retention;
+mod run_history;
 mod secret;
+mod server_report;
 mod signature;
 mod source_layout;
 mod state;
@@ -34,14 +41,18 @@ pub use archive::{ArchiveInspectionPort, ArchiveInspectionPortError};
 pub use audit::{AuditPort, CaptureAuditCode};
 pub use cancellation::CancellationHandle;
 pub use capture::{
-    CapturePortError, CaptureRequestError, CaptureUseCaseError, FilesystemBackupRequest,
-    FilesystemBackupUseCase, FilesystemCapturePort, FilesystemCaptureRequest,
-    FilesystemCaptureUseCase,
+    CapturePortError, CaptureRequestError, CaptureUseCaseError, CapturedPayload,
+    FilesystemBackupRequest, FilesystemBackupUseCase, FilesystemCapturePort,
+    FilesystemCaptureRequest, FilesystemCaptureUseCase,
 };
 pub use capture_selection::{
     BackupSelection, BackupSelectionItem, CaptureSelectionError, CaptureSelectionPreview,
     CaptureSelectionWarning, preview_capture_selection,
 };
+pub use capture_warning::{
+    CaptureWarning, CaptureWarningKind, CaptureWarnings, MAX_CAPTURE_WARNINGS,
+};
+pub use catalog::{BackupCatalog, BackupCatalogEntry, MAX_DAMAGED_ENTRIES};
 pub use database::{
     DatabaseCapability, DatabaseCapabilityProbeError, DatabaseCapabilityProbePort, DatabaseEngine,
     DatabasePreflightError, DatabasePreflightUseCase, DatabaseVersion,
@@ -65,6 +76,11 @@ pub use enroll_profile::{
     EnrollProfileError, EnrollProfileUseCase, EnrollVerifiedProfileError,
     EnrollVerifiedProfileUseCase,
 };
+pub use fleet::{
+    BackupOutcome, FleetBackupStatus, LastBackup, RECENT_OUTCOMES, RepositoryCatalogState,
+    RepositoryHistory, ServerBackupStatus, summarize_server_backups,
+};
+pub use history::{RunFailureCode, RunKind, RunRecord, RunState};
 pub use host_trust::{
     HostKeyDiscoveryError, HostKeyDiscoveryPort, HostTrustError, TrustHostKeyUseCase,
 };
@@ -77,7 +93,7 @@ pub use manifest::{
     ConsistencyLevel, Manifest, ManifestError, PayloadEncryption, PayloadEntry, PlanReference,
     Producer, SignatureMetadata, SourceIdentity, VerificationState,
 };
-pub use plan::{CapturePlanError, FilesystemCapturePlan};
+pub use plan::{CapturePlanError, FilesystemCapturePlan, selection_plan_id};
 pub use preflight::{
     PreflightSshCaptureError, PreflightSshCaptureUseCase, SshCapabilityProbeError,
     SshCapabilityProbePort, SshCaptureCapabilities,
@@ -95,7 +111,14 @@ pub use retention::{
     RetentionOutcome, RetentionPlan, RetentionPlanError, RetentionPolicy, RetentionPolicyError,
     RetentionSnapshotEntry, build_retention_plan,
 };
+pub use run_history::{CaptureRun, MAX_HISTORY_RUNS, capture_history};
 pub use secret::{SecretStore, SecretStoreError, SecretValue};
+pub use server_report::{
+    CollectServerReportError, CollectServerReportUseCase, ContainerReport, DiskUsage, DockerReport,
+    LoadAverage, MAX_REPORT_CONTAINERS, MAX_REPORT_DISKS, MAX_REPORT_FAILED_UNITS, MAX_REPORT_TEXT,
+    MemoryUsage, ServerFacts, ServerReport, ServerReportError, ServerReportPort,
+    ServerReportPortError, is_report_text,
+};
 pub use signature::{ManifestSigner, ManifestVerifier, SignatureEnvelope, SigningError};
 pub use source_layout::{
     DockerMountSnapshot, DockerWorkloadSnapshot, SourceLayout, SourceLayoutError,

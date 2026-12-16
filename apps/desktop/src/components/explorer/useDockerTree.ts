@@ -6,8 +6,11 @@ export type DockerStatus = "idle" | "loading" | "ready" | "unavailable";
 
 const emptyModel: DockerModel = { projects: [], standalone: [] };
 
-/** Reads the Docker inventory as soon as a server is chosen, so containers appear next to the file tree. */
-export function useDockerTree(profileId: string) {
+/**
+ * Reads the Docker inventory as soon as a server is chosen. With `openProjects` (the Docker tab)
+ * every Compose application starts open, so its containers are visible at once.
+ */
+export function useDockerTree(profileId: string, openProjects = false) {
   const [status, setStatus] = useState<DockerStatus>("idle");
   const [model, setModel] = useState<DockerModel>(emptyModel);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
@@ -19,11 +22,13 @@ export function useDockerTree(profileId: string) {
     try {
       const containers = await listDockerContainers(profileId);
       if (current !== epoch.current) return;
-      setModel(buildDockerModel(containers)); setStatus("ready");
+      const next = buildDockerModel(containers);
+      setModel(next); setStatus("ready");
+      if (openProjects) setExpanded((all) => new Set([...all, ...next.projects.map((project) => `project:${project.id}`)]));
     } catch {
       if (current === epoch.current) setStatus("unavailable");
     }
-  }, [profileId]);
+  }, [profileId, openProjects]);
   useEffect(() => {
     epoch.current += 1;
     setModel(emptyModel); setExpanded(new Set()); setStatus("idle");

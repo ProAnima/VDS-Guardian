@@ -183,6 +183,7 @@ impl BackupStoragePort for FakeStorage {
             .push("seal");
         Ok(SealedBackup {
             backup_id: BackupId::parse("backup-001").map_err(|_| StoragePortError::Rejected)?,
+            warnings: guardian_core::CaptureWarnings::default(),
         })
     }
     fn discard(&self, _: &RunId) -> Result<(), StoragePortError> {

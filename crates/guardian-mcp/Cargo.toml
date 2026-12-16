@@ -24,7 +24,6 @@ guardian-profile-store = { path = "../guardian-profile-store" }
 guardian-signing = { path = "../guardian-signing" }
 guardian-ssh.workspace = true
 guardian-vault = { path = "../guardian-vault" }
-rand_core.workspace = true
 rmcp.workspace = true
 serde.workspace = true
 serde_json.workspace = true

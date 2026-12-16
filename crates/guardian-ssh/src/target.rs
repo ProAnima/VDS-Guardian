@@ -96,7 +96,11 @@ impl RemoteCapturePlan {
             .map(|root| shell_quote(root))
             .collect::<Vec<_>>()
             .join(" ");
-        format!("tar --create --file=- --zstd --numeric-owner --one-file-system -- {roots}")
+        // C locale: diagnostics are parsed by their English wording (ADR 0023). An unreadable file is
+        // reported, not fatal; exit 1 means files changed while read.
+        format!(
+            "LC_ALL=C tar --create --file=- --zstd --numeric-owner --one-file-system --ignore-failed-read -- {roots}"
+        )
     }
 }
 

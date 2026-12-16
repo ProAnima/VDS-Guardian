@@ -1,8 +1,11 @@
 use crate::RepositoryError;
 use crate::filesystem::ensure_directory;
 use crate::signature_file::DiskSignature;
-use crate::verification::verify_sealed_payloads;
-use guardian_core::{BackupId, Manifest, ManifestVerifier, Timestamp};
+use crate::verification::{check_sealed_payload_sizes, verify_sealed_payloads};
+use guardian_core::{
+    BackupCatalog, BackupCatalogEntry, BackupId, MAX_DAMAGED_ENTRIES, Manifest, ManifestVerifier,
+    Timestamp,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -46,7 +49,56 @@ fn inspect_backup(
     })
 }
 
+/// Every sealed backup whose manifest signature verifies and whose payload files have their
+/// recorded sizes, without re-hashing payloads. An entry that fails is listed as damaged instead
+/// of failing the whole catalog. Takes no repository lock: sealed directories are immutable and
+/// published by an atomic rename, and one that disappears mid-read is simply skipped.
+pub(crate) fn catalog_inventory(
+    backups_root: &Path,
+    verifier: &dyn ManifestVerifier,
+) -> Result<BackupCatalog, RepositoryError> {
+    ensure_directory(backups_root)?;
+    let mut catalog = BackupCatalog::default();
+    for entry in fs::read_dir(backups_root)
+        .map_err(|source| RepositoryError::io("list sealed backups", source))?
+    {
+        let Ok(entry) = entry else { continue };
+        let path = entry.path();
+        if !path.exists() {
+            continue;
+        }
+        let listed = load_signed_manifest(&path, verifier)
+            .and_then(|manifest| check_sealed_payload_sizes(&path, &manifest).map(|()| manifest))
+            .ok()
+            .and_then(|manifest| BackupCatalogEntry::from_manifest(&manifest));
+        match listed {
+            Some(listed) => catalog.entries.push(listed),
+            None if catalog.damaged.len() < MAX_DAMAGED_ENTRIES => catalog
+                .damaged
+                .push(entry.file_name().to_string_lossy().into_owned()),
+            None => {}
+        }
+    }
+    catalog.entries.sort_by(|left, right| {
+        left.sealed_at
+            .as_str()
+            .cmp(right.sealed_at.as_str())
+            .then_with(|| left.backup_id.as_str().cmp(right.backup_id.as_str()))
+    });
+    Ok(catalog)
+}
+
 pub(crate) fn load_verified_manifest(
+    path: &Path,
+    verifier: &dyn ManifestVerifier,
+) -> Result<Manifest, RepositoryError> {
+    let manifest = load_signed_manifest(path, verifier)?;
+    verify_sealed_payloads(path, &manifest)?;
+    Ok(manifest)
+}
+
+/// A sealed manifest that matches its directory, is canonical and carries a valid signature.
+fn load_signed_manifest(
     path: &Path,
     verifier: &dyn ManifestVerifier,
 ) -> Result<Manifest, RepositoryError> {
@@ -65,7 +117,6 @@ pub(crate) fn load_verified_manifest(
         return Err(RepositoryError::IntegrityFailure);
     }
     verify_signature(path, &manifest, &canonical, verifier)?;
-    verify_sealed_payloads(path, &manifest)?;
     Ok(manifest)
 }
 

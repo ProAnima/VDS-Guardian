@@ -157,7 +157,7 @@ impl SystemOpenSsh {
 
     /// Runs `remote_command` and streams its stdout into a new, owner-only `destination`. On any
     /// failure after the pin is written the partial file is removed.
-    fn run_to(
+    pub(crate) fn run_to(
         &self,
         host: &PinnedHost,
         user: &SshUser,
@@ -239,7 +239,7 @@ impl SystemOpenSsh {
     }
 }
 
-fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
+pub(crate) fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
     match error {
         stream::StreamWaitError::TimedOut => SshError::TimedOut,
         stream::StreamWaitError::IdleTimedOut => SshError::IdleTimedOut,
@@ -248,7 +248,7 @@ fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
     }
 }
 
-fn fail_capture(destination: &Path, error: SshError) -> Result<CaptureResult, SshError> {
+pub(crate) fn fail_capture(destination: &Path, error: SshError) -> Result<CaptureResult, SshError> {
     let _ = fs::remove_file(destination);
     Err(error)
 }

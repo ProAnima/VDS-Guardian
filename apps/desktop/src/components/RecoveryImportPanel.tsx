@@ -3,6 +3,7 @@ import {
   hasTauriRuntime, importRecoveryBundle, pickRecoveryBundleInput, pickRepositoryPath,
 } from "../shared/commands";
 import { safeErrorText } from "../shared/safe-error";
+import { useUnsavedInput } from "../shared/unsaved-input";
 import type { Translate } from "../i18n";
 import { PanelHeader } from "./PanelHeader";
 import { WorkCore } from "./WorkCore";
@@ -10,6 +11,7 @@ import { Icon } from "./Icon";
 
 export function RecoveryImportPanel({ onRepositoriesChanged, t }: { onRepositoriesChanged: () => void; t: Translate }) {
   const model = useImportModel(onRepositoriesChanged, t);
+  useUnsavedInput([model.repositoryId, model.repositoryPath, model.inputPath, model.passphrase, model.confirmation].some((value) => value !== ""));
   return <section className="repository-panel" aria-labelledby="recovery-import-title">
     <PanelHeader id="recovery-import-title" icon={"key-round"} title={t("recoveryImportTitle")} hint={t("recoveryImportBody")} />
     <form className="repository-form" onSubmit={(event) => void model.submit(event)}>

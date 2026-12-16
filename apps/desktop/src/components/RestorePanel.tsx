@@ -12,16 +12,28 @@ import { useRestoreModel, type RestoreModel } from "./restore/useRestoreModel";
 import { WorkCore } from "./WorkCore";
 import { Icon } from "./Icon";
 
-interface RestorePanelProps { onManageBackups?: () => void; onManageServers?: () => void; refreshKey?: number; t: Translate }
+interface RestorePanelProps {
+  onManageBackups?: () => void;
+  onManageServers?: () => void;
+  refreshKey?: number;
+  /** Only this server's backups, inside its page rather than as a view of its own. */
+  profileId?: string;
+  t: Translate;
+}
 
-export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0, t }: RestorePanelProps) {
-  const model = useRestoreModel(t, refreshKey);
+function Frame({ embedded, children }: { embedded: boolean; children: ReactNode }) {
+  return embedded ? <div className="view">{children}</div> : <main className="view">{children}</main>;
+}
+
+export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0, profileId, t }: RestorePanelProps) {
+  const model = useRestoreModel(t, refreshKey, profileId);
+  const embedded = Boolean(profileId);
   const { resources } = model;
-  if (resources.loading) return <main className="view"><div className="workspace-state"><WorkCore size={20} /><span>{t("readinessLoading")}</span></div></main>;
-  if (resources.failure) return <main className="view"><ResourceLoadFailure message={resources.failure} onRetry={resources.retry} retryLabel={t("readinessRefresh")} retrying={false} /></main>;
-  if (resources.repositories.length === 0) return <main className="view"><EmptyNotice icon={"archive"} message={t("restoreNoRepositories")} action={t("navBackups")} onAction={onManageBackups} /></main>;
+  if (resources.loading) return <Frame embedded={embedded}><div className="workspace-state"><WorkCore size={20} /><span>{t("readinessLoading")}</span></div></Frame>;
+  if (resources.failure) return <Frame embedded={embedded}><ResourceLoadFailure message={resources.failure} onRetry={resources.retry} retryLabel={t("readinessRefresh")} retrying={false} /></Frame>;
+  if (resources.repositories.length === 0) return <Frame embedded={embedded}><EmptyNotice icon={"archive"} message={t("restoreNoRepositories")} action={t("navBackups")} onAction={onManageBackups} /></Frame>;
   return (
-    <main className="view">
+    <Frame embedded={embedded}>
       <section className="restore-workspace">
         <div className="backup-toolbar">
           <label className="picker" data-tip={t("restoreRepository")}>
@@ -35,7 +47,7 @@ export function RestorePanel({ onManageBackups, onManageServers, refreshKey = 0,
         <div className="restore-workspace__detail"><DetailColumn model={model} t={t} onManageServers={onManageServers} /></div>
         <Feedback model={model} t={t} />
       </section>
-    </main>
+    </Frame>
   );
 }
 
@@ -71,7 +83,7 @@ function Feedback({ model, t }: { model: RestoreModel; t: Translate }) {
   if (!action.result && !action.failure) return null;
   return (
     <div className="backup-feedback restore-workspace__feedback">
-      {action.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button></p>}
+      {action.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{action.result}<button className="icon-button" type="button" onClick={action.dismissResult} {...tip(t("action.close"))}><Icon name="x" size={16} /></button></p>}
       {action.failure && <OperationFailureNotice message={action.failure} safe="restoreFailureSafe" changed="restoreFailureChanged" t={t} />}
     </div>
   );

@@ -1,4 +1,7 @@
-use crate::{BackupId, Manifest, ManifestSigner, PayloadEntry, PayloadPath, RunId, Timestamp};
+use crate::{
+    BackupId, CaptureWarnings, Manifest, ManifestSigner, PayloadEntry, PayloadPath, RunId,
+    Timestamp,
+};
 use std::path::PathBuf;
 use thiserror::Error;
 
@@ -18,11 +21,19 @@ pub trait BackupStoragePort: Send + Sync {
         signer: &dyn ManifestSigner,
     ) -> Result<SealedBackup, StoragePortError>;
     fn discard(&self, run_id: &RunId) -> Result<(), StoragePortError>;
+    /// Keeps the capture's warnings beside the backup (`reports/capture.json`, ADR 0023). A
+    /// clean capture writes nothing.
+    fn write_capture_report(&self, warnings: &CaptureWarnings) -> Result<(), StoragePortError> {
+        let _ = warnings;
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SealedBackup {
     pub backup_id: BackupId,
+    /// What the capture could not read cleanly; empty for a clean backup.
+    pub warnings: CaptureWarnings,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]

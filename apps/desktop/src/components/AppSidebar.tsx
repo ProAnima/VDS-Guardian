@@ -12,9 +12,7 @@ interface NavItem {
 }
 
 const primaryNav: NavItem[] = [
-  { key: "navOverview", icon: "layout-dashboard", view: "overview" },
   { key: "navServers", icon: "server", view: "servers" },
-  { key: "navBackups", icon: "archive", view: "backup" },
   { key: "navRestore", icon: "rotate-ccw", view: "restore" },
 ];
 
@@ -22,9 +20,11 @@ interface AppSidebarProps {
   t: Translate;
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
+  settingsOpen: boolean;
+  onSettings: () => void;
 }
 
-export function AppSidebar({ t, activeView, onNavigate }: AppSidebarProps) {
+export function AppSidebar({ t, activeView, onNavigate, settingsOpen, onSettings }: AppSidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand" data-tip="VDS Guardian" data-tip-side="end"><BrandMark label="VDS Guardian" /></div>
@@ -33,6 +33,9 @@ export function AppSidebar({ t, activeView, onNavigate }: AppSidebarProps) {
           <NavButton key={item.key} item={item} t={t} activeView={activeView} onNavigate={onNavigate} />
         ))}
       </nav>
+      <button className="nav-button sidebar__settings" data-active={settingsOpen || undefined} data-tip-side="end" type="button" onClick={onSettings} {...tip(t("settings.title"))}>
+        <Icon name="settings-2" size={20} />
+      </button>
     </aside>
   );
 }

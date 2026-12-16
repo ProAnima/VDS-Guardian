@@ -4,7 +4,8 @@ Date: 2026-07-17
 
 ## Status
 
-Accepted.
+Accepted. Its desktop navigation (a Backups view with a server picker) is
+replaced by the server page of ADR 0021; the selection contract stands.
 
 ## Context
 

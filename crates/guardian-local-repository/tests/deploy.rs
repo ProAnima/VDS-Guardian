@@ -1,7 +1,9 @@
 mod support;
 
 use guardian_archive::TarZstdWriter;
-use guardian_core::{ArchivePath, BackupId, CredentialId, PayloadPath, ProfileId, RunId};
+use guardian_core::{
+    ArchivePath, BackupId, CredentialId, PayloadPath, ProfileId, RunId, RunKind, RunState,
+};
 use guardian_core::{SecretStore, SecretStoreError, SecretValue};
 use std::io::{Cursor, Read};
 use std::{collections::HashMap, sync::Mutex};
@@ -133,23 +135,28 @@ fn open_deploy_payload_reader_returns_the_exact_verified_bytes() -> TestResult {
 }
 
 #[test]
-fn write_deploy_audit_records_distinct_atomically_written_states() -> TestResult {
+fn deploy_audit_appends_each_state_to_the_one_run_journal() -> TestResult {
     let root = TestRoot::new()?;
     let local_repository = repository(&root)?;
     let run_id = RunId::parse("run-deploy-audit")?;
     let backup_id = BackupId::parse("backup-deploy-audit")?;
     let target_profile_id = ProfileId::parse("profile-deploy-target")?;
-    for state in ["attempted", "completed", "failed"] {
+    for state in [RunState::Attempted, RunState::Completed, RunState::Failed] {
         local_repository.write_deploy_audit(&run_id, state, &backup_id, &target_profile_id)?;
     }
-    for state in ["attempted", "completed", "failed"] {
-        assert!(
-            root.path()
-                .join("audit")
-                .join(format!("deploy-{}-{state}.json", run_id.as_str()))
-                .exists()
-        );
-    }
+    let records = local_repository.run_records()?;
+    let states: Vec<_> = records.iter().map(|record| record.state).collect();
+    assert_eq!(
+        states,
+        [RunState::Attempted, RunState::Completed, RunState::Failed]
+    );
+    assert!(records.iter().all(|record| record.kind == RunKind::Deploy
+        && record.profile_id.as_ref() == Some(&target_profile_id)
+        && record.backup_id.as_ref() == Some(&backup_id)));
+    let files: Vec<_> = std::fs::read_dir(root.path().join("audit"))?
+        .map(|entry| entry.map(|entry| entry.file_name().to_string_lossy().into_owned()))
+        .collect::<Result<_, _>>()?;
+    assert_eq!(files, ["journal.jsonl"]);
     Ok(())
 }
 

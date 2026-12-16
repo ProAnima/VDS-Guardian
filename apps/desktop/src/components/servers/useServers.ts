@@ -36,23 +36,28 @@ function useServerList(t: Translate, notify: (message: { result?: string; failur
   return { profiles, setProfiles, loading: loading && !loaded, loadFailure, confirmingId, setConfirmingId, deletingId, refresh, remove };
 }
 
-/** The add-server form and its single enrollment transaction. */
+/**
+ * The add-server form and its single enrollment transaction. A failed enrollment keeps the form
+ * open and filled, and its error is shown inside the form (ProAnima Brand `dlg-error`).
+ */
 function useServerEnrollment(t: Translate, onEnrolled: (profile: SshProfileSummary) => void, notify: (message: { result?: string; failure?: string }) => void) {
   const [form, setForm] = useState(initialServerForm);
   const [acknowledged, setAcknowledged] = useState(false);
   const [working, setWorking] = useState(false);
+  const [failure, setFailure] = useState<string>();
   const submit = async (event: FormEvent, confirmedFingerprint?: string) => {
     event.preventDefault();
     if (!acknowledged || working || !hasTauriRuntime()) return;
-    setWorking(true);
+    setWorking(true); setFailure(undefined);
     try {
-      const profile = await enrollSshProfile({ ...form, hostKeyConfirmed: acknowledged, confirmedFingerprint });
+      // The name is optional: an unnamed server is called by its host.
+      const profile = await enrollSshProfile({ ...form, label: form.label.trim() || form.host, hostKeyConfirmed: acknowledged, confirmedFingerprint });
       onEnrolled(profile); setForm(initialServerForm); setAcknowledged(false);
       notify({ result: `${t("setupServerCreated")} ${profile.label}` });
-    } catch (error) { notify({ failure: safeErrorText(error, t("setupServerError")) }); }
+    } catch (error) { setFailure(safeErrorText(error, t("setupServerError"))); }
     finally { setWorking(false); }
   };
-  return { form, setForm, acknowledged, setAcknowledged, working, submit };
+  return { form, setForm, acknowledged, setAcknowledged, working, failure, setFailure, submit };
 }
 
 export function useServers(onProfilesChanged: () => void, t: Translate, refreshKey = 0) {

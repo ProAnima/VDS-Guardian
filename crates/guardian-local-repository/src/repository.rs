@@ -20,7 +20,9 @@ use std::time::{Duration, SystemTime};
 
 mod audit;
 mod credential;
+mod interrupted;
 mod recovery;
+mod reports;
 mod restore;
 
 pub(crate) use credential::random_credential_id;
@@ -52,6 +54,25 @@ impl LocalRepository {
         let _lock = repository.acquire_lock()?;
         repository.ensure_metadata()?;
         repository.reconcile_retention_locked()?;
+        Ok(repository)
+    }
+
+    /// An existing repository opened only to read lists, the journal and reports: no lock is
+    /// taken and nothing is created or reconciled, so it works while a capture holds the lock.
+    /// Nothing that writes, restores or deploys may use it.
+    pub fn open_for_reading(
+        path: impl AsRef<Path>,
+        id: RepositoryId,
+    ) -> Result<Self, RepositoryError> {
+        let root = fs::canonicalize(path.as_ref())
+            .map_err(|source| RepositoryError::io("canonicalize repository root", source))?;
+        let repository = Self { root, id };
+        let metadata = repository.read_metadata()?;
+        if metadata.format_version != REPOSITORY_FORMAT_VERSION
+            || metadata.repository_id != repository.id
+        {
+            return Err(RepositoryError::IncompatibleMetadata);
+        }
         Ok(repository)
     }
 
@@ -234,7 +255,8 @@ impl LocalRepository {
         self.root.join("backups")
     }
 
-    pub(crate) fn id(&self) -> &RepositoryId {
+    #[must_use]
+    pub fn id(&self) -> &RepositoryId {
         &self.id
     }
 

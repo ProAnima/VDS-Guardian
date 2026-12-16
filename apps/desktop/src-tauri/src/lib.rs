@@ -1,16 +1,22 @@
+mod capture_progress;
 mod deploy_commands;
 mod docker_commands;
+mod history_commands;
 mod host_key_commands;
 mod ids;
 mod job_commands;
+mod lifecycle;
+mod local_ssh_commands;
 mod plan_commands;
 mod profile_commands;
 mod profile_delete;
 mod remote_browser_commands;
 mod replacement_commands;
+mod report_commands;
 mod repository_commands;
 mod restore_commands;
 mod signing_commands;
+mod status_commands;
 
 use guardian_core::{FoundationStatus, JobRegistry};
 use guardian_signing::{SigningIdentityEnrollment, SigningIdentityFailure, SigningIdentityStatus};
@@ -140,6 +146,38 @@ async fn run_capture_selection(
 }
 
 #[tauri::command]
+async fn backup_status(
+    app: tauri::AppHandle,
+) -> Result<guardian_core::FleetBackupStatus, status_commands::StatusFailure> {
+    status_commands::backup_status(app).await
+}
+
+#[tauri::command]
+async fn server_report(
+    app: tauri::AppHandle,
+    profile_id: String,
+) -> Result<guardian_core::ServerReport, report_commands::ReportFailure> {
+    report_commands::server_report(app, profile_id).await
+}
+
+#[tauri::command]
+async fn run_history(
+    app: tauri::AppHandle,
+    profile_id: String,
+) -> Result<Vec<guardian_core::CaptureRun>, history_commands::HistoryFailure> {
+    history_commands::run_history(app, profile_id).await
+}
+
+#[tauri::command]
+async fn capture_warnings(
+    app: tauri::AppHandle,
+    repository_id: String,
+    backup_id: String,
+) -> Result<guardian_core::CaptureWarnings, history_commands::HistoryFailure> {
+    history_commands::capture_warnings(app, repository_id, backup_id).await
+}
+
+#[tauri::command]
 async fn list_backups(
     app: tauri::AppHandle,
     repository_id: String,
@@ -153,6 +191,16 @@ async fn inspect_restore_backup(
     request: restore_commands::InspectBackupRequest,
 ) -> Result<restore_commands::BackupRestoreDescription, restore_commands::RestoreFailure> {
     restore_commands::inspect_backup(app, request).await
+}
+
+#[tauri::command]
+async fn local_ssh_keys(app: tauri::AppHandle) -> Vec<local_ssh_commands::LocalKeySummary> {
+    local_ssh_commands::local_keys(app).await
+}
+
+#[tauri::command]
+async fn ssh_config_hosts(app: tauri::AppHandle) -> Vec<local_ssh_commands::ConfigHostSummary> {
+    local_ssh_commands::config_hosts(app).await
 }
 
 #[tauri::command]
@@ -210,6 +258,11 @@ async fn execute_source_replacement(
 /// actually stopped yet — cancellation is cooperative, checked on the job's
 /// own next poll tick.
 #[tauri::command]
+fn cancel_all_and_exit(app: tauri::AppHandle) {
+    lifecycle::cancel_all_and_exit(app);
+}
+
+#[tauri::command]
 fn cancel_job(app: tauri::AppHandle, run_id: String) -> bool {
     let Ok(run_id) = guardian_core::RunId::parse(run_id) else {
         return false;
@@ -221,6 +274,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(JobRegistry::default())
+        .setup(|app| {
+            lifecycle::recover_interrupted_runs(app.handle());
+            Ok(())
+        })
+        .on_window_event(lifecycle::on_window_event)
         .invoke_handler(tauri::generate_handler![
             get_foundation_status,
             get_signing_identity_status,
@@ -238,6 +296,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             import_recovery_bundle,
             preview_capture_selection,
             run_capture_selection,
+            backup_status,
+            server_report,
+            run_history,
+            capture_warnings,
             list_backups,
             inspect_restore_backup,
             preview_deploy,
@@ -245,7 +307,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             preview_source_replacement,
             execute_source_replacement,
             cancel_job,
+            cancel_all_and_exit,
             list_docker_containers,
+            local_ssh_keys,
+            ssh_config_hosts,
             browse_remote_directory
         ])
         .run(tauri::generate_context!())?;

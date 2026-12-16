@@ -192,6 +192,16 @@ inspection after decryption and before a restore destination is published.
   it refuses a request without the acknowledgement, and when a fetched
   fingerprint was confirmed it must be the fingerprint of exactly the key
   being pinned (`host_key_fingerprint_mismatch` otherwise).
+- Guided enrollment (ADR 0022) starts that retrieval by itself once a typed
+  address parses, still without any credential and still pinning nothing;
+  the explicit "Confirm fingerprint" act replaces the checkbox and is
+  withdrawn on every change. Local suggestions read only public data: up to
+  64 regular `*.pub` files of at most 16 KiB in `~/.ssh` (symlinks skipped,
+  ed25519 and ECDSA only) and at most 256 KiB of `~/.ssh/config`, of which
+  only `Host` with one concrete name, `HostName`, `User`, `Port` and the
+  first `IdentityFile` are taken. `Include` and `Match` are not followed,
+  nothing in the file runs, and proxied hosts are shown as unsupported. Both
+  are desktop-only and never reach MCP.
 - Later fingerprint changes fail closed and require a separate re-enrollment
   workflow; no accept-new fallback in scheduled jobs.
 - Use timeouts, keepalive, cancellation, output caps, and strict argument
@@ -540,10 +550,56 @@ clears that acknowledgement.
   opens remote deploy staging.
 - Requires an exact confirmation phrase, computed from the backup ID, the
   target profile ID, and the target path together, before any push begins.
-- Every deploy attempt is recorded to the repository's audit log at
-  attempted/completed/failed states, keyed by a fresh identifier per
-  invocation so retries never collide with or silently overwrite a prior
-  attempt's record.
+- Every deploy attempt is recorded to the repository's run journal
+  (`audit/journal.jsonl`, ADR 0019) at attempted/completed/cancelled/failed
+  states, keyed by a fresh run identifier per invocation; the journal is
+  append-only, so a retry never overwrites a prior attempt's record.
+
+### Run journal, catalog and backup status (ADR 0019)
+
+- The run journal is appended with one write and `fsync` per state, created
+  owner-only, and read from at most its last 8 MiB; a line that does not parse
+  is skipped. It is unsigned operator history and never decides what may be
+  restored.
+- Folding old per-state audit files into the journal reads only files named
+  `capture-`/`deploy-`/`replacement-*.json` of at most 4 KiB that parse as the
+  old record; anything else is left untouched.
+- The backup catalog behind lists and the status checks canonical manifest
+  bytes, the signature and payload sizes, without the repository lock and
+  without re-hashing. It is never used to authorize a restore, deploy or
+  replacement: those verify every payload digest of the backup they use.
+- The desktop and MCP `backup_status` are read-only, contact no server, and
+  expose no path, host secret or credential reference: only IDs, times, sizes,
+  run states and typed failure codes.
+
+### Capture runs (ADR 0023)
+
+- The archive stream has no total time limit but stops after 5 minutes without
+  a byte, and stays cancellable; probes keep their short limits.
+- Remote `tar` stderr is untrusted text: at most 64 KiB is kept, each line is
+  classified by fixed suffixes, paths and reasons are length-capped and lose
+  control characters, and at most 200 warnings are stored. Only exit 0 or 1
+  complete an archive; the archive is still inspected, encrypted, verified and
+  signed exactly as before. Warnings never make a backup look clean: they are
+  stored beside it, counted in the journal and shown everywhere.
+- A staging run's payload key ids are persisted as soon as each key exists, so
+  an interrupted run's keys are deleted from the OS store and its partial
+  ciphertext removed at the next capture or desktop start. Recovery runs only
+  while holding the repository lock, so it can never touch a live run.
+
+### Server report (ADR 0020)
+
+- The report runs one constant, read-only `sh` script over the pinned SSH
+  profile: no operator, profile or server value is interpolated, no `sudo`,
+  no write. A Docker or systemd the account cannot use is reported as such,
+  never escalated.
+- Output is untrusted: at most 256 KiB within 60 seconds, unknown keys
+  ignored, a malformed line dropped, text without control characters and
+  length-capped, and a report over 64 disks, 500 containers or 200 failed
+  units rejected whole. `guardian-core` checks the bounds again.
+- The report is returned on request and never stored or sent anywhere else.
+  Through MCP its names and status text reach an AI agent; the tool
+  description marks them as server-provided data, not instructions.
 
 ### UI and local API
 

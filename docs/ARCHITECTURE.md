@@ -117,10 +117,14 @@ previews. It calls typed Tauri commands through one bridge module (`shared/
 commands.ts`). Tauri owns window and OS integration only; every blocking
 command (enrollment, capture, restore, deploy, Docker inventory) runs on a
 `spawn_blocking` worker outside the UI thread as a single request/response
-call — there is no progress-event stream to the frontend yet, so a
-long-running job's UI stays in a single loading state until it resolves.
+call. A capture also emits `capture-progress` events (phase, bytes, elapsed,
+at most four a second; ADR 0023); restore and deploy still show a single
+loading state until they resolve. Closing the window while a job runs is
+held back (`close-while-running`) until the operator keeps the run or cancels
+it (`cancel_all_and_exit`), and interrupted runs are cleaned up when the app
+starts and before every capture.
 Signing status and explicit enrollment were the first infrastructure
-commands: the protection section of the Backup view's settings drawer reads
+commands: the protection section of the Settings drawer reads
 status, and only calls enrollment after an explicit acknowledgement and final
 confirmation. Their Tauri functions
 only resolve the app config path and dispatch the shared signing service to a
@@ -132,10 +136,13 @@ entered passphrase in memory, requires it twice for export, and bundle import
 authenticates before registering an unknown repository. Guided setup refreshes
 dependent selectors after each completed step and excludes repositories whose
 recovery key is unavailable from capture. SSH enrollment happens in the
-Servers view's "Add server" drawer: the operator chooses key mode (a private
-key or the `.pub` of an SSH-agent key) or password mode, may fetch the host
-key (`scan_host_key`, ADR 0018) and must confirm its `SHA256:` fingerprint or
-the pasted key. `enroll_ssh_profile` itself refuses an unconfirmed key and a
+Servers view's "Add server" drawer (ADR 0022): the operator types
+`user@host[:port]` or picks a `~/.ssh/config` host (`ssh_config_hosts`), the
+host key is fetched by itself once the address parses (`scan_host_key`, ADR
+0018), and its `SHA256:` fingerprint (or a key pasted by hand) must be
+confirmed explicitly. Login is a key, preselected from `~/.ssh`
+(`local_ssh_keys`: a private key or the `.pub` of an SSH-agent key), or a
+password. `enroll_ssh_profile` itself refuses an unconfirmed key and a
 confirmed fingerprint that is not the submitted key's
 (`require_host_key_confirmation`), encodes a password as a `PASSWORD-V1`
 credential (wiping its own copy when dropped), and records the profile's
@@ -147,15 +154,21 @@ the explicit deletion adapter: it blocks profiles referenced by capture plans,
 atomically removes an unused profile, deletes its OS-stored credential, and
 compensates by restoring the profile if credential cleanup fails.
 `guardian-mcp` remains excluded.
-The desktop navigation is a sidebar rail with four views: Overview (readiness
-tiles and shortcuts only), Servers (the saved server list with each server's
-login method, enrollment drawer and deletion), Backup, and Restore. The Backup
-view owns capture; its settings drawer holds signing ("protection"),
-repository storage, and the recovery bundle export/import. This keeps
+The desktop navigation is a sidebar rail with two views and Settings (ADR
+0021). Servers is the home view: every saved server with its login method, its
+backup status from `backup_status` (a health dot, last backup and size, the
+last 14 outcomes; ADR 0019), a per-row Back up action, enrollment and
+deletion; only the setup steps still open appear above the list. A server's
+name opens its page with the tabs Overview (the on-demand `server_report`,
+ADR 0020), Files, Docker, Backups (the restore workspace filtered to this
+server) and History (`run_history`: every capture run with its outcome,
+duration, failure reason and capture warnings; ADR 0023); Back up opens Files. Restore is the second view, for every backup.
+The Settings drawer holds signing ("protection"), repository storage, and the
+recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without
 duplicating their application services. A profile saved before `auth_kind`
 existed is shown as "login method not recorded", never as a particular kind.
-The Backup view composes `RemoteBrowserPort` with Docker inventory. The shared
+The server page's Files and Docker tabs compose `RemoteBrowserPort` and Docker inventory. The shared
 `preview_capture_selection` policy owns the serialized logical-item contract,
 re-resolves Docker mounts/groups against current inventory, removes duplicate
 or nested roots, and returns warnings plus a deterministic preview identity.
@@ -163,11 +176,11 @@ The preview is an execution precondition on both surfaces: desktop
 `run_capture_selection` and MCP `execute_capture_selection` re-preview the
 current selection, reject a confirmation that no longer matches, and only then
 persist the internal capture plan and run it.
-The desktop explorer is one keyboard-navigable tree with two bounded roots:
-Docker (Compose applications, containers and their persistent mounts) and
-Files (a lazily expanded, paginated remote directory tree with metadata,
-non-selectable reasons, and retry/loading/empty states). Selections collect
-in a basket beside the tree, and "Review backup" shows the shared preview
+The desktop explorer is one keyboard-navigable tree shown one section per
+tab: Docker (Compose applications, containers and their persistent mounts) and
+Files (a lazily expanded, paginated remote directory tree with a path bar,
+column titles, metadata, non-selectable reasons, and retry/loading/empty
+states). Selections from both tabs collect in one basket beside the tree, and "Review backup" shows the shared preview
 before "Create backup". The basket preserves the logical item identity rather
 than flattening Docker choices into UI-only path strings. This is presentation
 state only; core preview remains authoritative.
@@ -345,7 +358,7 @@ Colours, palettes and themes, fonts, motion and icons of VDS Guardian are define
 
 - Product in the brand: `vds-guardian` (VDS Guardian), line Systems, accent `#D3EF1C`.
 - Palettes from the brand catalogue (`palettes` in `tokens/tokens.json`): **proanima**; the default is in bold. Modes: system, light, dark.
-- In the code on 7 December 2026: colours, fonts (Inter, JetBrains Mono), icons, the product mark and the indicator of work come from the brand. `apps/desktop/src/brand/` is a recorded copy of its `dist/` and product icons (ProAnima Brand 2.6.2; `brand.json` holds the version and the hashes), taken with `node scripts/brand-assets.mjs ../proanima-brand` and never edited by hand; `node scripts/brand-assets.mjs --check` compares the copy with its record. `apps/desktop/src/styles/tokens.css` only maps the brand tokens `--pa-*` to the names the interface uses; `<html>` carries `data-product="vds-guardian"` and `data-theme`. Work in progress is shown by `components/WorkCore.tsx` (the brand's core), not by a spinner. Icons come from the brand set (`brand/pa-icons.js`, Lucide 1.88.0) through `components/Icon.tsx` (`<Icon name="server" size={16} />`; sizes 16, 20 or 24; an icon without a word gets `label`); there is no lucide-react. Tone colours of the data palette paint icons only, never text. The sidebar mark is the brand tile `brand/vds-guardian-small.svg`, and the bundle icons in `src-tauri/icons` are copied from the brand by the same script. Licences of the fonts and icons: `THIRD-PARTY-NOTICES.md`.
+- In the code on 15 December 2026: colours, fonts (Inter, JetBrains Mono), icons, the product mark, the indicator of work, the set of languages and the studio's shared strings come from the brand. `apps/desktop/src/brand/` is a recorded copy of its `dist/` and product icons (ProAnima Brand 2.13.12; `brand.json` holds the version and the hashes), taken with `node scripts/brand-assets.mjs ../proanima-brand` and never edited by hand; `node scripts/brand-assets.mjs --check` compares the copy with its record. `apps/desktop/src/styles/tokens.css` only maps the brand tokens `--pa-*` to the names the interface uses; `<html>` carries `data-product="vds-guardian"` and `data-theme`. Work in progress is shown by `components/WorkCore.tsx` (the brand's core), not by a spinner. Icons come from the brand set (`brand/pa-icons.js`, Lucide 1.88.0) through `components/Icon.tsx` (`<Icon name="server" size={16} />`; sizes 16, 20 or 24; an icon without a word gets `label`); there is no lucide-react. Tone colours of the data palette paint icons only, never text. The sidebar mark is the brand tile `brand/vds-guardian-small.svg`, and the bundle icons in `src-tauri/icons` are copied from the brand by the same script. Languages: the brand's eleven (`ru en de fr es pt-BR zh-Hans ja ko hi ar`) in its order, chosen by `brand/pa-lang.js` (the `language` setting: `system` or a code; saved, else system language, else English); product strings live in `src/i18n/messages-*.ts` with camelCase keys, the brand's shared strings (`brand/l10n/<code>.json`) are read by their dotted keys through the same `t()` and are never copied into the product files. Licences of the fonts and icons: `THIRD-PARTY-NOTICES.md`.
 - Rule: a colour, palette, font, duration or icon changes in the brand first; this repository then takes the generated files from `dist/`. Do not add a palette or a theme here.
 
 ## Product standard

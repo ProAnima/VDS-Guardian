@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 export interface FoundationStatus {
@@ -38,32 +39,6 @@ export interface SigningIdentityFailure {
   remediation: string;
 }
 
-export interface SshProfileRequest {
-  label: string;
-  host: string;
-  port: number;
-  user: string;
-  hostKey: string;
-  authKind: "key" | "password";
-  keyPath: string;
-  /** Kept in memory only for the single enrollment call, then cleared by the form. */
-  password: string;
-}
-
-/** What is sent to enroll a server: the form plus the operator's host-key decision. */
-export interface SshEnrollment extends SshProfileRequest {
-  hostKeyConfirmed: boolean;
-  /** Present when the key was fetched: the fingerprint the operator compared. */
-  confirmedFingerprint?: string;
-}
-
-export interface ScannedHostKey {
-  algorithm: string;
-  /** Base64 public key, as the Servers form stores it after the algorithm. */
-  publicKey: string;
-  /** Standard OpenSSH SHA-256 fingerprint, comparable with a provider panel or `ssh-keygen -l`. */
-  fingerprint: string;
-}
 
 export type AuthKind = "ssh_key" | "ssh_agent" | "password";
 
@@ -129,11 +104,20 @@ export type CaptureSelectionWarning =
   | { kind: "live_docker_data"; containerId: string; containerName: string }
   | { kind: "sqlite_also_in_filesystem"; sqlitePath: string; coveredBy: string };
 export interface CaptureSelectionPreview { profileId: string; repositoryId: string; normalizedRoots: string[]; logicalItems: BackupSelectionItem[]; warnings: CaptureSelectionWarning[]; sqlitePath?: string; confirmation: string; }
-export interface CaptureJobSummary { backupId: string; }
 export interface CaptureSelectionExecutionRequest { selection: BackupSelection; confirmation: string; runId: string; }
 export interface CaptureFailure { code: string; message: string; remediation: string; }
 
-export interface BackupSummary { backupId: string; sealedAt: string; verification: "verified"; }
+/** Signature-checked; payloads are re-verified when a backup is restored or deployed. */
+export interface BackupSummary { backupId: string; sealedAt: string; sourceProfileId: string; storedBytes: number; }
+export type RunState = "started" | "attempted" | "sealed" | "completed" | "rolled_back" | "cancelled" | "failed" | "interrupted";
+export interface BackupOutcome { at: string; state: RunState; code?: string; backupId?: string; }
+export interface ServerBackupStatus {
+  profileId: string; backupCount: number; storedBytes: number;
+  lastBackup?: { backupId: string; repositoryId: string; sealedAt: string; storedBytes: number };
+  lastOutcome?: BackupOutcome; recent: BackupOutcome[];
+}
+export interface RepositoryCatalogState { repositoryId: string; available: boolean; backupCount: number; damaged?: string[]; }
+export interface FleetBackupStatus { checkedAt: string; servers: ServerBackupStatus[]; repositories: RepositoryCatalogState[]; }
 export interface BackupArchiveEntry { path: string; kind: "directory" | "regular_file"; size: number; }
 export interface BackupDockerMount { sourcePath: string; destination: string; readOnly: boolean; }
 export interface BackupDockerWorkload {
@@ -158,6 +142,8 @@ export interface ReplacementResult {
 
 export interface DockerMountSummary { kind: "bind" | "volume" | "tmpfs"; destination: string; capturablePath?: string; }
 export interface DockerContainerSummary { id: string; name: string; composeProject?: string; state: "created" | "running" | "paused" | "restarting" | "exited" | "dead"; mounts: DockerMountSummary[]; }
+export type * from "./command-types";
+import type { CaptureJobSummary, CaptureProgress, CaptureRun, CaptureWarnings, LocalSshKey, ScannedHostKey, ServerReport, SshConfigHost, SshEnrollment } from "./command-types";
 export interface DockerCommandFailure { code: string; message: string; remediation: string; }
 export type RemoteEntryKind = "directory" | "regular_file" | "symlink" | "other";
 export interface RemoteBrowseEntry { name: string; absolutePath: string; kind: RemoteEntryKind; size?: number; modifiedAt?: string; selectable: boolean; unavailableReason?: "symlink" | "special_file"; }
@@ -245,7 +231,18 @@ export async function importRecoveryBundle(request: ImportRecoveryBundleRequest)
 }
 export async function previewCaptureSelection(request: BackupSelection): Promise<CaptureSelectionPreview> { requireTauriRuntime(); return invoke<CaptureSelectionPreview>("preview_capture_selection", { request }); }
 export async function runCaptureSelection(request: CaptureSelectionExecutionRequest): Promise<CaptureJobSummary> { requireTauriRuntime(); return invoke<CaptureJobSummary>("run_capture_selection", { request }); }
+export async function runHistory(profileId: string): Promise<CaptureRun[]> { if (!hasTauriRuntime()) return []; return invoke<CaptureRun[]>("run_history", { profileId }); }
+export async function captureWarnings(repositoryId: string, backupId: string): Promise<CaptureWarnings> { requireTauriRuntime(); return invoke<CaptureWarnings>("capture_warnings", { repositoryId, backupId }); }
+/** Progress of running captures (ADR 0023); returns the unsubscribe. */
+export function onCaptureProgress(handler: (progress: CaptureProgress) => void): () => void { return subscribe<CaptureProgress>("capture-progress", handler); }
+/** The window was asked to close while a backup runs; the app stays open until the page decides. */
+export function onCloseWhileRunning(handler: () => void): () => void { return subscribe<null>("close-while-running", () => handler()); }
+export async function cancelAllAndExit(): Promise<void> { requireTauriRuntime(); await invoke("cancel_all_and_exit"); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
+export async function getBackupStatus(): Promise<FleetBackupStatus> { if (!hasTauriRuntime()) return { checkedAt: "", servers: [], repositories: [] }; return invoke<FleetBackupStatus>("backup_status"); }
+export async function localSshKeys(): Promise<LocalSshKey[]> { if (!hasTauriRuntime()) return []; return invoke<LocalSshKey[]>("local_ssh_keys"); }
+export async function sshConfigHosts(): Promise<SshConfigHost[]> { if (!hasTauriRuntime()) return []; return invoke<SshConfigHost[]>("ssh_config_hosts"); }
+export async function getServerReport(profileId: string): Promise<ServerReport> { requireTauriRuntime(); return invoke<ServerReport>("server_report", { profileId }); }
 export async function listBackups(repositoryId: string): Promise<BackupSummary[]> { if (!hasTauriRuntime()) return []; return invoke<BackupSummary[]>("list_backups", { repositoryId }); }
 export async function inspectRestoreBackup(repositoryId: string, backupId: string, offset = 0): Promise<BackupRestoreDescription> {
   requireTauriRuntime();
@@ -268,6 +265,12 @@ export async function pickRecoveryBundlePath(): Promise<string | undefined> {
   return typeof selected === "string" ? selected : undefined;
 }
 export async function pickRecoveryBundleInput(): Promise<string | undefined> { return pickPath({ directory: false }); }
+
+function subscribe<T>(event: string, handler: (payload: T) => void): () => void {
+  if (!hasTauriRuntime()) return () => undefined;
+  const pending = listen<T>(event, (message) => handler(message.payload));
+  return () => void pending.then((stop) => stop()).catch(() => undefined);
+}
 
 export function hasTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

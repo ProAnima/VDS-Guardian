@@ -35,7 +35,7 @@ describe("restore cancellation", () => {
       { repositoryId: "repo-1", label: "Archive", path: "D:/archive", recoveryReady: true },
     ]);
     commands.listBackups.mockResolvedValue([
-      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", verification: "verified" },
+      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 },
     ]);
     commands.listSshProfiles.mockResolvedValue([
       { profileId: "profile-1", label: "Source", host: "vds.example", port: 22, user: "root", authKind: "ssh_key" },
@@ -134,8 +134,8 @@ describe("restore cancellation", () => {
 
   it("drops a previewed plan when another backup is chosen", async () => {
     commands.listBackups.mockResolvedValue([
-      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", verification: "verified" },
-      { backupId: "backup-2", sealedAt: "2026-07-18T00:00:00Z", verification: "verified" },
+      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 },
+      { backupId: "backup-2", sealedAt: "2026-07-18T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 },
     ]);
     await act(async () => root.render(<RestorePanel t={(key) => key} />));
     await vi.waitFor(() => expect(container.querySelector('[data-backup-id="backup-2"]')).not.toBeNull());
@@ -214,8 +214,8 @@ describe("restore cancellation", () => {
 
   it("moves the backup choice with the arrow keys", async () => {
     commands.listBackups.mockResolvedValue([
-      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", verification: "verified" },
-      { backupId: "backup-2", sealedAt: "2026-07-18T00:00:00Z", verification: "verified" },
+      { backupId: "backup-1", sealedAt: "2026-07-17T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 },
+      { backupId: "backup-2", sealedAt: "2026-07-18T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 },
     ]);
     await act(async () => root.render(<RestorePanel t={(key) => key} />));
     await vi.waitFor(() => expect(container.querySelector('[data-backup-id="backup-2"]')).not.toBeNull());

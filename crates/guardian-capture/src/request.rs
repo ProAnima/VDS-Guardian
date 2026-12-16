@@ -9,7 +9,6 @@ use guardian_core::{
     SourceIdentity, SourceLayout, Timestamp, VdsProfile, host_key_fingerprint,
 };
 use rand_core::{OsRng, RngCore};
-use std::time::{SystemTime, UNIX_EPOCH};
 use thiserror::Error;
 
 pub const FILESYSTEM_PAYLOAD_PATH: &str = "payload/filesystem-000.tar.zst.enc";
@@ -108,40 +107,7 @@ pub fn new_backup_id() -> Result<BackupId, CaptureBuildError> {
 }
 
 pub fn current_timestamp() -> Result<Timestamp, CaptureBuildError> {
-    let seconds = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| CaptureBuildError::Unavailable)?
-        .as_secs();
-    format_unix_timestamp(seconds)
-}
-
-fn format_unix_timestamp(seconds: u64) -> Result<Timestamp, CaptureBuildError> {
-    let days = i64::try_from(seconds / 86_400).map_err(|_| CaptureBuildError::Unavailable)?;
-    let (year, month, day) = civil_date(days);
-    let day_seconds = seconds % 86_400;
-    Timestamp::parse(format!(
-        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
-        day_seconds / 3_600,
-        (day_seconds / 60) % 60,
-        day_seconds % 60
-    ))
-    .map_err(|_| CaptureBuildError::Unavailable)
-}
-
-/// Days since 1970-01-01 to a proleptic Gregorian date (Howard Hinnant's algorithm).
-fn civil_date(days: i64) -> (i64, u32, u32) {
-    let z = days + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    (
-        y + i64::from(mp >= 10),
-        u32::try_from(mp + if mp < 10 { 3 } else { -9 }).unwrap_or(1),
-        u32::try_from(doy - (153 * mp + 2) / 5 + 1).unwrap_or(1),
-    )
+    Timestamp::now().map_err(|_| CaptureBuildError::Unavailable)
 }
 
 #[cfg(test)]
@@ -280,7 +246,7 @@ mod tests {
             (1_791_374_400, "2026-10-07T12:00:00Z"),
         ] {
             assert_eq!(
-                format_unix_timestamp(seconds)?.as_str(),
+                Timestamp::from_unix_seconds(seconds)?.as_str(),
                 expected,
                 "{seconds}"
             );

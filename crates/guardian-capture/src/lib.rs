@@ -7,10 +7,11 @@ mod request;
 use guardian_archive::{ArchiveLimits, TarZstdInspector, ZstdFileInspector};
 use guardian_core::{
     AuditPort, BackupId, BackupStoragePort, CaptureAuditCode, CaptureRequestError,
-    CaptureUseCaseError, EmbeddedDatabaseCaptureRequest, EmbeddedDatabaseCaptureUseCase,
-    FilesystemBackupRequest, FilesystemBackupUseCase, FilesystemCaptureRequest,
-    FilesystemCaptureUseCase, ManifestError, ManifestSigner, PayloadEntry, RunId, SealedBackup,
-    SecretStore, SshCapabilityProbePort, StoragePortError, VdsProfile,
+    CaptureUseCaseError, CapturedPayload, EmbeddedDatabaseCaptureRequest,
+    EmbeddedDatabaseCaptureUseCase, FilesystemBackupRequest, FilesystemBackupUseCase,
+    FilesystemCaptureRequest, FilesystemCaptureUseCase, ManifestError, ManifestSigner,
+    PayloadEntry, RunFailureCode, RunId, RunState, SealedBackup, SecretStore,
+    SshCapabilityProbePort, StoragePortError, VdsProfile,
 };
 use guardian_local_repository::{LocalRepository, LocalRepositoryStorageAdapter};
 use guardian_ssh::{
@@ -57,18 +58,28 @@ impl FilesystemCaptureComposition<'_> {
         signer: &dyn ManifestSigner,
     ) -> Result<SealedBackup, CaptureUseCaseError> {
         let run_id = request.capture.run_id.clone();
-        self.write_audit(&run_id, "started", None)?;
+        // Close what an earlier, interrupted run left behind before starting a new one (ADR 0023).
+        self.repository
+            .recover_interrupted_runs(self.credentials)
+            .map_err(|_| CaptureUseCaseError::Storage(StoragePortError::Unavailable))?;
+        self.write_audit(&run_id, RunState::Started, None, None)?;
         let result = match database {
             Some(database) => self.execute_combined(request, database, signer),
             None => self.execute_filesystem_only(request, signer),
         };
         match &result {
-            Ok(sealed) => self.write_audit(&run_id, "sealed", Some(&sealed.backup_id))?,
+            Ok(sealed) => self.write_audit_with_warnings(
+                &run_id,
+                RunState::Sealed,
+                Some(&sealed.backup_id),
+                sealed.warnings.total,
+            )?,
             Err(_) if self.ssh.is_cancelled() => {
-                let _ = self.write_audit(&run_id, "cancelled", None);
+                let _ = self.write_audit(&run_id, RunState::Cancelled, None, None);
             }
-            Err(_) => {
-                let _ = self.write_audit(&run_id, "failed", None);
+            Err(error) => {
+                let code = RunFailureCode::from(error);
+                let _ = self.write_audit(&run_id, RunState::Failed, None, Some(code));
             }
         }
         result
@@ -77,11 +88,38 @@ impl FilesystemCaptureComposition<'_> {
     fn write_audit(
         &self,
         run_id: &RunId,
-        state: &'static str,
+        state: RunState,
         backup_id: Option<&BackupId>,
+        code: Option<RunFailureCode>,
     ) -> Result<(), CaptureUseCaseError> {
         self.repository
-            .write_capture_audit(run_id, state, backup_id)
+            .write_capture_audit(
+                run_id,
+                state,
+                &self.profile.profile_id,
+                backup_id,
+                code,
+                None,
+            )
+            .map_err(|_| CaptureUseCaseError::Storage(StoragePortError::Rejected))
+    }
+
+    fn write_audit_with_warnings(
+        &self,
+        run_id: &RunId,
+        state: RunState,
+        backup_id: Option<&BackupId>,
+        warnings: u32,
+    ) -> Result<(), CaptureUseCaseError> {
+        self.repository
+            .write_capture_audit(
+                run_id,
+                state,
+                &self.profile.profile_id,
+                backup_id,
+                None,
+                Some(warnings),
+            )
             .map_err(|_| CaptureUseCaseError::Storage(StoragePortError::Rejected))
     }
 
@@ -192,10 +230,14 @@ impl FilesystemCaptureComposition<'_> {
         &self,
         storage: &LocalRepositoryStorageAdapter<'_>,
         request: FilesystemBackupRequest,
-        filesystem_payload: PayloadEntry,
+        filesystem_payload: CapturedPayload,
         database_payload: PayloadEntry,
         signer: &dyn ManifestSigner,
     ) -> Result<SealedBackup, CaptureUseCaseError> {
+        let CapturedPayload {
+            entry: filesystem_payload,
+            warnings,
+        } = filesystem_payload;
         let mut manifest = request.manifest;
         let run_id = request.capture.run_id;
         if manifest.run_id != run_id {
@@ -211,8 +253,12 @@ impl FilesystemCaptureComposition<'_> {
         if let Err(error) = manifest.add_payload(database_payload) {
             return self.fail_combined(&run_id, storage, CaptureUseCaseError::Manifest(error));
         }
+        if let Err(error) = storage.write_capture_report(&warnings) {
+            return self.fail_combined(&run_id, storage, CaptureUseCaseError::Storage(error));
+        }
         storage
             .seal(manifest, request.sealed_at, signer)
+            .map(|sealed| SealedBackup { warnings, ..sealed })
             .map_err(|error| {
                 self.audit
                     .capture_failed(&run_id, CaptureAuditCode::Storage);

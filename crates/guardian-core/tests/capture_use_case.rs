@@ -1,8 +1,9 @@
 use guardian_core::{
     ArchiveInspectionPort, ArchiveInspectionPortError, AuditPort, BackupId, BackupStoragePort,
-    CaptureAuditCode, CapturePortError, FilesystemCapturePort, FilesystemCaptureRequest,
-    FilesystemCaptureUseCase, Manifest, ManifestSigner, PayloadEntry, PayloadPath, ProfileId,
-    RunId, SealedBackup, StoragePortError, Timestamp,
+    CaptureAuditCode, CapturePortError, CaptureUseCaseError, CaptureWarning, CaptureWarningKind,
+    CaptureWarnings, FilesystemCapturePort, FilesystemCaptureRequest, FilesystemCaptureUseCase,
+    Manifest, ManifestSigner, PayloadEntry, PayloadPath, ProfileId, RunId, SealedBackup,
+    StoragePortError, Timestamp,
 };
 use std::{
     path::{Path, PathBuf},
@@ -41,7 +42,10 @@ fn successful_capture_registers_the_payload() -> Result<(), Box<dyn std::error::
         inspector: &AcceptingInspector,
         audit: &audit,
     };
-    assert_eq!(use_case.execute(&request()?)?.logical_role, "filesystem");
+    assert_eq!(
+        use_case.execute(&request()?)?.entry.logical_role,
+        "filesystem"
+    );
     assert_eq!(
         *storage.events.lock().map_err(|_| "lock")?,
         vec!["begin", "reserve", "register"]
@@ -73,6 +77,81 @@ fn rejected_archive_is_audited_and_discarded_before_registration()
     Ok(())
 }
 
+#[test]
+fn files_that_changed_or_could_not_be_read_are_returned_as_warnings()
+-> Result<(), Box<dyn std::error::Error>> {
+    let storage = FakeStorage::default();
+    let audit = FakeAudit::default();
+    let capture = WarningCapture(vec![
+        CaptureWarning::new(CaptureWarningKind::Changed, Some("srv/app/log.txt"), None),
+        CaptureWarning::new(
+            CaptureWarningKind::Unreadable,
+            Some("srv/app/secret"),
+            Some("Permission denied"),
+        ),
+    ]);
+    let use_case = FilesystemCaptureUseCase {
+        capture: &capture,
+        storage: &storage,
+        inspector: &AcceptingInspector,
+        audit: &audit,
+    };
+    let captured = use_case.execute(&request()?)?;
+    assert_eq!(captured.warnings.total, 2);
+    assert_eq!(
+        captured.warnings.warnings[1].reason.as_deref(),
+        Some("Permission denied")
+    );
+    assert!(audit.codes.lock().map_err(|_| "lock")?.is_empty());
+    Ok(())
+}
+
+#[test]
+fn a_capture_that_could_read_none_of_its_roots_fails_and_is_discarded()
+-> Result<(), Box<dyn std::error::Error>> {
+    let storage = FakeStorage::default();
+    let audit = FakeAudit::default();
+    let capture = WarningCapture(vec![CaptureWarning::new(
+        CaptureWarningKind::Unreadable,
+        Some("srv/app"),
+        Some("Permission denied"),
+    )]);
+    let use_case = FilesystemCaptureUseCase {
+        capture: &capture,
+        storage: &storage,
+        inspector: &AcceptingInspector,
+        audit: &audit,
+    };
+    assert_eq!(
+        use_case.execute(&request()?).err(),
+        Some(CaptureUseCaseError::NothingReadable)
+    );
+    assert_eq!(
+        *storage.events.lock().map_err(|_| "lock")?,
+        vec!["begin", "reserve", "discard"]
+    );
+    Ok(())
+}
+
+#[test]
+fn warning_text_from_the_server_loses_control_characters_and_is_bounded() {
+    let mut warnings = CaptureWarnings::default();
+    for _ in 0..250 {
+        warnings.push(CaptureWarning::new(
+            CaptureWarningKind::Other,
+            Some("a\u{1b}[2Jb\nc"),
+            Some(&"x".repeat(5_000)),
+        ));
+    }
+    assert_eq!(warnings.total, 250);
+    assert_eq!(warnings.warnings.len(), guardian_core::MAX_CAPTURE_WARNINGS);
+    assert_eq!(warnings.warnings[0].path.as_deref(), Some("a[2Jbc"));
+    assert_eq!(
+        warnings.warnings[0].reason.as_ref().map(String::len),
+        Some(1_024)
+    );
+}
+
 fn request() -> Result<FilesystemCaptureRequest, Box<dyn std::error::Error>> {
     Ok(FilesystemCaptureRequest {
         run_id: RunId::parse("run-001")?,
@@ -84,14 +163,37 @@ fn request() -> Result<FilesystemCaptureRequest, Box<dyn std::error::Error>> {
 
 struct FailingCapture;
 impl FilesystemCapturePort for FailingCapture {
-    fn capture_to(&self, _: &FilesystemCaptureRequest, _: &Path) -> Result<(), CapturePortError> {
+    fn capture_to(
+        &self,
+        _: &FilesystemCaptureRequest,
+        _: &Path,
+    ) -> Result<CaptureWarnings, CapturePortError> {
         Err(CapturePortError::Transport)
     }
 }
 struct SuccessfulCapture;
 impl FilesystemCapturePort for SuccessfulCapture {
-    fn capture_to(&self, _: &FilesystemCaptureRequest, _: &Path) -> Result<(), CapturePortError> {
-        Ok(())
+    fn capture_to(
+        &self,
+        _: &FilesystemCaptureRequest,
+        _: &Path,
+    ) -> Result<CaptureWarnings, CapturePortError> {
+        Ok(CaptureWarnings::default())
+    }
+}
+struct WarningCapture(Vec<CaptureWarning>);
+impl FilesystemCapturePort for WarningCapture {
+    fn capture_to(
+        &self,
+        _: &FilesystemCaptureRequest,
+        _: &Path,
+    ) -> Result<CaptureWarnings, CapturePortError> {
+        let mut warnings = CaptureWarnings::default();
+        self.0
+            .iter()
+            .cloned()
+            .for_each(|warning| warnings.push(warning));
+        Ok(warnings)
     }
 }
 struct AcceptingInspector;
@@ -157,6 +259,7 @@ impl BackupStoragePort for FakeStorage {
             .push("seal");
         Ok(SealedBackup {
             backup_id: BackupId::parse("backup-001").map_err(|_| StoragePortError::Rejected)?,
+            warnings: CaptureWarnings::default(),
         })
     }
     fn discard(&self, _: &RunId) -> Result<(), StoragePortError> {

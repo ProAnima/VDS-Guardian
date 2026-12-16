@@ -91,7 +91,7 @@ describe("restore resource races", () => {
   });
 });
 
-function backup(backupId: string): BackupSummary { return { backupId, sealedAt: "2026-08-21T00:00:00Z", verification: "verified" }; }
+function backup(backupId: string): BackupSummary { return { backupId, sealedAt: "2026-08-21T00:00:00Z", sourceProfileId: "profile-1", storedBytes: 1 }; }
 function description(backupId: string, root: string): BackupRestoreDescription { return { backupId, sourceProfileId: "server-1", roots: [root], dockerWorkloads: [], entries: [], totalEntries: 0, replacementAvailable: true }; }
 function selectWithOption(container: HTMLElement, value: string): HTMLSelectElement { const option = container.querySelector<HTMLOptionElement>(`option[value="${value}"]`); if (!(option?.parentElement instanceof HTMLSelectElement)) throw new Error(`missing option: ${value}`); return option.parentElement; }
 function selectValue(select: HTMLSelectElement, value: string): void { const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set; setter?.call(select, value); select.dispatchEvent(new Event("change", { bubbles: true })); }

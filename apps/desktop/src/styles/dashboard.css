@@ -4,11 +4,6 @@
 .button--secondary { border: 1px solid var(--border); color: var(--text-secondary); background: var(--surface); }
 .button:disabled { opacity: 0.5; }
 
-.overview-status { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-muted); }
-.overview-status > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; color: var(--amber); background: var(--amber-soft); }
-.overview-status[data-ready] > span { color: var(--success); background: var(--success-soft); }
-.overview-status strong { display: block; padding-top: 2px; font-size: .78rem; }
-.overview-status p { margin: 5px 0 0; color: var(--text-muted); font-size: .69rem; line-height: 1.5; }
 
 .signing-panel { margin-top: 18px; padding: 24px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface); }
 .repository-panel { margin-top: 14px; padding: 18px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface); }
@@ -59,27 +54,6 @@
 .operation-failure svg { flex: none; margin-top: 1px; color: var(--amber); }
 .operation-failure p { margin: 0; }
 .operation-failure p + p { margin-top: 5px; }
-.setup-status { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface); }
-.setup-status header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.setup-status h2 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: .8rem; }
-.setup-status h2 svg { color: var(--success); }
-.setup-status header > div > p:last-child { margin: 7px 0 0; color: var(--text-muted); font-size: 0.73rem; }
-.setup-status__loading { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; color: var(--text-muted); font-size: 0.73rem; }
-.setup-status__items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
-.setup-status__items > div, .setup-status__items > button { display: flex; gap: 7px; min-width: 0; align-items: flex-start; padding: 8px 9px; border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--border)); border-radius: 8px; color: var(--amber); background: var(--amber-soft); text-align: start; }
-.setup-status__items > button { cursor: pointer; }
-.setup-status__items > button:hover { border-color: color-mix(in srgb, var(--amber) 65%, var(--border)); }
-.setup-status__items > button > svg:last-child { margin-inline-start: auto; }
-.setup-status__items > div[data-ready] { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); color: var(--success); background: var(--success-soft); }
-.setup-status__items svg { flex: none; margin-top: 1px; }
-.setup-status__items strong, .setup-status__items span, .setup-status__items small { display: block; }
-.setup-status__items strong { font-size: 0.66rem; }
-.setup-status__items span, .setup-status__items small { color: var(--text-secondary); font-size: 0.61rem; line-height: 1.35; }
-.setup-status__items small { margin-top: 2px; }
-.setup-status__failures { margin-top: 14px; padding: 10px 11px; border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border)); border-radius: var(--radius-sm); color: var(--text-secondary); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); font-size: 0.71rem; }
-.setup-status__failures p { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
-.setup-status__failures p + p { margin-top: 7px; }
-.setup-status__failures svg { flex: none; color: var(--danger); }
 .repository-panel__add { margin-top: 14px; }
 .resource-load-failure { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--border)); border-radius: var(--radius-sm); color: var(--text-secondary); background: var(--amber-soft); }
 .resource-load-failure > svg { color: var(--amber); }
@@ -92,6 +66,5 @@
 
 .text-button { display: inline-flex; align-items: center; gap: 5px; margin-top: 17px; padding: 0; border: 0; color: var(--accent); background: none; font-size: 0.72rem; cursor: pointer; }
 
-@media (max-width: 1100px) { .setup-status__items { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 950px) { .overview-status { max-width: 560px; } .signing-state { align-self: flex-start; } }
-@media (max-width: 620px) { .dashboard { padding-inline: 18px; padding-top: 26px; } .setup-status__items { grid-template-columns: 1fr; } .signing-panel__actions, .signing-confirm__actions, .repository-form__actions { flex-direction: column; align-items: stretch; } .button { justify-content: center; } .signing-panel__actions .button { margin-inline-start: 0; } .signing-details, .repository-form { grid-template-columns: 1fr; } .resource-load-failure { grid-template-columns: auto minmax(0, 1fr); } .resource-load-failure .button { grid-column: 1 / -1; } }
+@media (max-width: 950px) { .signing-state { align-self: flex-start; } }
+@media (max-width: 620px) { .dashboard { padding-inline: 18px; padding-top: 26px; } .signing-panel__actions, .signing-confirm__actions, .repository-form__actions { flex-direction: column; align-items: stretch; } .button { justify-content: center; } .signing-panel__actions .button { margin-inline-start: 0; } .signing-details, .repository-form { grid-template-columns: 1fr; } .resource-load-failure { grid-template-columns: auto minmax(0, 1fr); } .resource-load-failure .button { grid-column: 1 / -1; } }

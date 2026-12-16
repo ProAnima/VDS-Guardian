@@ -55,11 +55,11 @@ impl FilesystemCapturePort for PinnedSshCaptureAdapter<'_> {
         &self,
         request: &FilesystemCaptureRequest,
         destination: &Path,
-    ) -> Result<(), guardian_core::CapturePortError> {
+    ) -> Result<guardian_core::CaptureWarnings, guardian_core::CapturePortError> {
         let plan = RemoteCapturePlan::from_roots(request.roots.clone())
             .map_err(|_| guardian_core::CapturePortError::Transport)?;
         self.ssh
-            .capture_to(
+            .capture_archive_to(
                 self.host,
                 self.user,
                 self.identity,
@@ -67,7 +67,7 @@ impl FilesystemCapturePort for PinnedSshCaptureAdapter<'_> {
                 destination,
                 self.maximum_output_bytes,
             )
-            .map(|_| ())
+            .map(|(_, warnings)| warnings)
             .map_err(|_| guardian_core::CapturePortError::Transport)
     }
 }

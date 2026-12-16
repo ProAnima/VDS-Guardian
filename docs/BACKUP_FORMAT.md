@@ -21,7 +21,7 @@ readable as an explicit compatibility case. A lightweight embedded-database
 single zstd-compressed file rather than a tar archive, encrypted the same way
 as the filesystem payload. A database payload can be sealed either as its own
 independent backup, or combined with a filesystem payload into one sealed
-backup from a single capture plan — the desktop Backup view's selection
+backup from a single capture plan — the desktop server page's selection
 basket offers an optional SQLite database path alongside the selected roots,
 and the confirmed selection captures both into one manifest when set. Restore already treats both shapes
 identically, since the database payload was always optional and found by
@@ -45,14 +45,14 @@ repository/
         database-000.sqlite.zst.enc
       reports/
         verification.json
+        capture.json        (only when the capture had warnings, ADR 0023)
   quarantine/
     retention-<plan-id>/
     <run-id>/
   audit/
     retention-<plan-id>-approved.json
     retention-<plan-id>-completed.json
-    capture-<run-id>-<state>.json
-    deploy-<run-id>-<state>.json
+    journal.jsonl
 ```
 
 The directory name under `backups/` is the backup ID alone, with no
@@ -65,13 +65,20 @@ first release (Milestone 3), so no such payload is ever produced. No
 Docker-metadata payload is written. New captures may instead carry the bounded
 signed `sourceLayout` manifest field defined by ADR 0016: normalized roots and
 non-secret presentation/control metadata for selected Docker workloads.
-Payload paths and hashes remain recovery truth. `reports/` only ever contains
-`verification.json`; there is no
-`capture.json`. `quarantine/` also receives run-ID-keyed entries for
-abandoned or failed captures, alongside plan-ID-keyed retention entries;
-`audit/` also receives per-run capture and deploy attempt records
-(`write_capture_audit`/`write_deploy_audit`), alongside the retention
-records shown above.
+Payload paths and hashes remain recovery truth. `reports/` contains
+`verification.json` and, when the remote `tar` reported files that changed
+while read, could not be read or vanished (ADR 0023), `capture.json`:
+`{"formatVersion":1,"total":N,"warnings":[{"kind":"changed|unreadable|vanished|other","path":...,"reason":...}]}`
+with at most 200 entries. Reports are outside the signed manifest and never
+decide what may be restored. `quarantine/` also receives run-ID-keyed entries for
+abandoned (payload removed, keys deleted) or failed captures, alongside plan-ID-keyed retention entries;
+`audit/journal.jsonl` is the repository's run journal (ADR 0019): one JSON
+line per capture, deploy or replacement state, with its time, server, backup
+IDs and typed failure code. Earlier versions wrote one
+`capture-`/`deploy-`/`replacement-<run-id>-<state>.json` file per state; the
+first journal append folds those into the journal, marked `legacy`, and
+removes them. The journal is operator history, not backup truth, and is not
+signed. Retention keeps its own records shown above.
 
 Every backup directory is self-describing and independent. No payload depends on
 blocks stored only in another backup. Deduplication may be added only as an

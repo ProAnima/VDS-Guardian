@@ -43,7 +43,7 @@ fn delete_blocking(
     }
     let profile_id =
         ProfileId::parse(request.profile_id).map_err(|_| DeleteProfileFailure::not_found())?;
-    ensure_profile_is_unused(&root, &profile_id)?;
+    remove_profile_plans(&root, &profile_id)?;
     ProfileStore::at(root.join("profiles"))
         .remove_with_secret(&profile_id, &OsCredentialStore)
         .map_err(map_deletion_error)?
@@ -51,20 +51,17 @@ fn delete_blocking(
         .ok_or_else(DeleteProfileFailure::not_found)
 }
 
-fn ensure_profile_is_unused(
+/// A server's saved selections go with it. They are removed first: if the profile removal then
+/// fails, the server stays and only its selection has to be confirmed again. Backups already
+/// sealed for the server are untouched.
+fn remove_profile_plans(
     root: &std::path::Path,
     profile_id: &ProfileId,
 ) -> Result<(), DeleteProfileFailure> {
-    let plans = CapturePlanStore::at(root.join("plans"))
-        .list()
-        .map_err(|_| DeleteProfileFailure::storage())?;
-    if plans
-        .iter()
-        .any(|stored| stored.plan.profile_id == *profile_id)
-    {
-        return Err(DeleteProfileFailure::in_use());
-    }
-    Ok(())
+    CapturePlanStore::at(root.join("plans"))
+        .remove_for_profile(profile_id)
+        .map(|_| ())
+        .map_err(|_| DeleteProfileFailure::storage())
 }
 
 fn map_deletion_error(error: ProfileDeletionError) -> DeleteProfileFailure {
@@ -82,13 +79,6 @@ impl DeleteProfileFailure {
             code: "profile_deletion_not_confirmed",
             message: "Server deletion was not confirmed.",
             remediation: "Review the selected server and confirm deletion explicitly.",
-        }
-    }
-    fn in_use() -> Self {
-        Self {
-            code: "profile_in_use",
-            message: "This server is used by a saved backup plan.",
-            remediation: "Remove or replace the server in its backup plan before deleting it.",
         }
     }
     fn not_found() -> Self {
@@ -123,37 +113,29 @@ impl DeleteProfileFailure {
 
 #[cfg(test)]
 mod tests {
-    use super::ensure_profile_is_unused;
+    use super::remove_profile_plans;
     use guardian_configuration::{CapturePlanStore, StoredCapturePlan};
     use guardian_core::{FilesystemCapturePlan, PlanId, ProfileId, RepositoryId};
 
     #[test]
-    fn saved_plan_blocks_profile_deletion() -> Result<(), Box<dyn std::error::Error>> {
+    fn deleting_a_server_removes_its_saved_selections() -> Result<(), Box<dyn std::error::Error>> {
         let root = tempfile::tempdir()?;
-        let profile_id = ProfileId::parse("profile-001")?;
-        CapturePlanStore::at(root.path().join("plans")).upsert(StoredCapturePlan::new(
-            FilesystemCapturePlan {
-                plan_id: PlanId::parse("plan-001")?,
+        let store = CapturePlanStore::at(root.path().join("plans"));
+        for (plan, profile) in [("plan-001", "profile-001"), ("plan-002", "profile-002")] {
+            store.upsert(StoredCapturePlan::new(FilesystemCapturePlan {
+                plan_id: PlanId::parse(plan)?,
                 version: 1,
-                profile_id: profile_id.clone(),
+                profile_id: ProfileId::parse(profile)?,
                 repository_id: RepositoryId::parse("repository-001")?,
                 roots: vec!["/srv/app".to_owned()],
                 database_path: None,
-            },
-        )?)?;
-
-        let Err(failure) = ensure_profile_is_unused(root.path(), &profile_id) else {
-            return Err("referenced profile was not rejected".into());
-        };
-        assert_eq!(failure.code, "profile_in_use");
-        Ok(())
-    }
-
-    #[test]
-    fn unused_profile_can_be_deleted() -> Result<(), Box<dyn std::error::Error>> {
-        let root = tempfile::tempdir()?;
-        let profile_id = ProfileId::parse("profile-001")?;
-        assert!(ensure_profile_is_unused(root.path(), &profile_id).is_ok());
+            })?)?;
+        }
+        remove_profile_plans(root.path(), &ProfileId::parse("profile-001")?)
+            .map_err(|failure| failure.code)?;
+        let remaining = store.list()?;
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].plan.profile_id.as_str(), "profile-002");
         Ok(())
     }
 }

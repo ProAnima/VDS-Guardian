@@ -195,3 +195,11 @@ pub struct CancelJobParams {
     /// The `run_id` originally passed to `run_capture` or `execute_deploy`.
     pub run_id: String,
 }
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct BackupRefParams {
+    /// The registered repository's id.
+    pub repository_id: String,
+    /// The sealed backup's id.
+    pub backup_id: String,
+}

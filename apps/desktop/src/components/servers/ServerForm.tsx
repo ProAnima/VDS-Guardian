@@ -1,121 +1,78 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Translate } from "../../i18n";
-import { hasTauriRuntime, pickSshKeyPath, type SshProfileRequest } from "../../shared/commands";
-import { tip } from "../../shared/tip";
-import { useDrawerFocus } from "../../shared/useDrawerFocus";
-import { useHostKeyLookup, type HostKeyLookup } from "./useHostKeyLookup";
-import type { ServersModel } from "./useServers";
+import { hasTauriRuntime, type SshConfigHost } from "../../shared/commands";
+import { ModalDrawer } from "../ModalDrawer";
 import { WorkCore } from "../WorkCore";
 import { Icon } from "../Icon";
+import { formatAddress, parseAddress } from "./address";
+import { Field } from "./FormField";
+import { HostKeyCard } from "./HostKeyCard";
+import { LoginFields } from "./LoginFields";
+import { useHostKeyLookup, type HostKeyLookup } from "./useHostKeyLookup";
+import { useLocalSsh } from "./useLocalSsh";
+import type { ServersModel } from "./useServers";
 
+/** Adding a server (ADR 0022): an address as typed after `ssh`, its key's fingerprint to confirm, and a login. */
 export function ServerForm({ model, t }: { model: ServersModel; t: Translate }) {
-  const { enrollment, list } = model;
+  const { enrollment } = model;
   const { form, setForm } = enrollment;
   const lookup = useHostKeyLookup(form, setForm, enrollment.setAcknowledged, t);
-  // Closing the form must not leave a typed password or a pending decision behind.
+  const local = useLocalSsh();
+  const { address, typeAddress, fromConfig } = useAddress(model, lookup);
+  // Closing must not leave a typed password or a pending decision behind; the rest stays as a draft.
   const close = () => {
-    lookup.reset(); enrollment.setAcknowledged(false);
+    lookup.reset(); enrollment.setAcknowledged(false); enrollment.setFailure(undefined);
     setForm((current) => ({ ...current, password: "" })); model.setFormOpen(false);
   };
-  // The very first server cannot be dismissed: there is nothing to go back to.
-  const drawer = useDrawerFocus<HTMLElement>(list.profiles.length > 0 ? close : undefined);
+  const invalid = address.trim() !== "" && !form.host;
+  const ready = enrollment.acknowledged && Boolean(form.host) && (form.authKind === "password" ? form.password !== "" : form.keyPath !== "");
   return (
-    <aside className="drawer" ref={drawer} tabIndex={-1} role="dialog" aria-label={t("setupServerTitle")}>
-      <header className="drawer__header">
-        <Icon name="server" size={16} /><strong>{t("setupServerTitle")}</strong>
-        {list.profiles.length > 0 && <button className="icon-button" type="button" onClick={close} {...tip(t("dismiss"))}><Icon name="x" size={16} /></button>}
-      </header>
+    <ModalDrawer title={t("setupServerTitle")} icon="server" onClose={close} unsaved={() => form.password !== ""} t={t}>
       <form className="server-form" onSubmit={(event) => void enrollment.submit(event, lookup.fetched?.fingerprint)}>
-        <Field label={t("setupLabel")}><input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} required maxLength={128} /></Field>
-        <div className="server-form__pair">
-          <Field label={t("setupHost")}><input value={form.host} onChange={(event) => lookup.editAddress({ host: event.target.value })} placeholder="vds.example.com" required spellCheck={false} /></Field>
-          <Field label={t("setupPort")} narrow><input value={form.port} onChange={(event) => lookup.editAddress({ port: Number(event.target.value) })} type="number" min={1} max={65535} required /></Field>
-        </div>
-        <Field label={t("setupUser")}><input value={form.user} onChange={(event) => setForm({ ...form, user: event.target.value })} placeholder="backup" required spellCheck={false} /></Field>
-        <HostKeyField form={form} lookup={lookup} t={t} />
-        <AuthFields form={form} setForm={setForm} t={t} />
-        <label className="server-form__ack"><input checked={enrollment.acknowledged} onChange={(event) => enrollment.setAcknowledged(event.target.checked)} type="checkbox" />{t(lookup.fetched ? "setupVerifyFingerprint" : "setupVerifyHostKey")}</label>
-        <button className="button button--primary" disabled={!enrollment.acknowledged || enrollment.working || !hasTauriRuntime()} type="submit">
-          {enrollment.working ? <WorkCore size={16} /> : <Icon name="key-round" size={16} />}
+        {local.hosts.length > 0 && <ConfigHosts hosts={local.hosts} onPick={fromConfig} t={t} />}
+        <Field label={t("setupAddress")} hint={t("setupAddressHint")}>
+          <input value={address} onChange={(event) => typeAddress(event.target.value)} placeholder="root@203.0.113.10" aria-invalid={invalid || undefined} required spellCheck={false} autoFocus />
+        </Field>
+        {invalid && <p className="server-form__note">{t("setupAddressHint")}</p>}
+        <Field label={t("setupLabel")}><input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder={form.host || "web-01"} maxLength={128} /></Field>
+        <HostKeyCard form={form} lookup={lookup} confirmed={enrollment.acknowledged} onConfirm={enrollment.setAcknowledged} t={t} />
+        <LoginFields form={form} setForm={setForm} keys={local.keys} t={t} />
+        <button className="button button--primary" disabled={!ready || enrollment.working || !hasTauriRuntime()} type="submit">
+          {enrollment.working ? <WorkCore size={16} /> : <Icon name="plus" size={16} />}
           {enrollment.working ? t("setupSaving") : t("serverAddCheck")}
         </button>
         {!hasTauriRuntime() && <p className="server-form__note">{t("setupDesktopOnly")}</p>}
+        {enrollment.failure && <p className="server-form__warning" role="alert"><Icon name="circle-exclamation-point" size={16} />{enrollment.failure}</p>}
       </form>
-    </aside>
+    </ModalDrawer>
   );
 }
 
-function HostKeyField({ form, lookup, t }: { form: SshProfileRequest; lookup: HostKeyLookup; t: Translate }) {
-  return (
-    <>
-      <Field label={t("setupHostKey")} hint={t("setupHostKeyHint")}>
-        <span className="server-form__picker">
-          <input value={form.hostKey} onChange={(event) => lookup.editHostKey(event.target.value)} placeholder="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI…" required spellCheck={false} />
-          <button className="icon-button icon-button--large" type="button" disabled={!form.host.trim() || lookup.busy || !hasTauriRuntime()} onClick={() => void lookup.lookup()} {...tip(t("setupFetchHostKey"))}>
-            {lookup.busy ? <WorkCore size={16} /> : <Icon name="scan-search" size={16} />}
-          </button>
-        </span>
-      </Field>
-      {lookup.fetched && (
-        <p className="server-form__fingerprint" data-tip={t("setupFingerprintHint")} data-tip-side="start">
-          <Icon name="fingerprint-pattern" size={16} /><span>{t("setupFingerprint")}</span><code>{lookup.fetched.fingerprint}</code>
-        </p>
-      )}
-      {lookup.failure && <p className="server-form__warning" role="alert"><Icon name="circle-exclamation-point" size={16} />{lookup.failure}</p>}
-    </>
-  );
+/** The typed address and what it sets: host and port (a change refetches the key) or only the user. */
+function useAddress({ enrollment: { form, setForm } }: ServersModel, lookup: HostKeyLookup) {
+  const [address, setAddress] = useState(() => formatAddress(form));
+  const typeAddress = (text: string) => {
+    setAddress(text);
+    const next = parseAddress(text) ?? { user: "", host: "", port: 22 };
+    if (next.host !== form.host || next.port !== form.port) lookup.editAddress(next);
+    else setForm({ ...form, user: next.user });
+  };
+  const fromConfig = (host: SshConfigHost) => {
+    typeAddress(formatAddress({ user: host.user ?? form.user, host: host.host, port: host.port }));
+    setForm((current) => ({ ...current, label: current.label || host.alias, keyPath: host.identityFile ?? current.keyPath, authKind: host.identityFile ? "key" : current.authKind }));
+  };
+  return { address, typeAddress, fromConfig };
 }
 
-interface AuthFieldsProps { form: SshProfileRequest; setForm: (form: SshProfileRequest) => void; t: Translate }
-
-/** Choose how to log in: a key file (or the `.pub` of an agent key), or the account password. */
-function AuthFields({ form, setForm, t }: AuthFieldsProps) {
-  const password = form.authKind === "password";
-  const choose = (authKind: SshProfileRequest["authKind"]) => setForm({ ...form, authKind, password: "" });
+/** Servers already described in ~/.ssh/config; choosing one only fills the form. */
+function ConfigHosts({ hosts, onPick, t }: { hosts: SshConfigHost[]; onPick: (host: SshConfigHost) => void; t: Translate }) {
   return (
-    <>
-      <div className="server-form__modes" role="radiogroup" aria-label={t("setupServerTitle")}>
-        <button type="button" role="radio" aria-checked={!password} data-active={!password || undefined} onClick={() => choose("key")} {...tip(t("setupAuthKey"))}><Icon name="key-round" size={16} /></button>
-        <button type="button" role="radio" aria-checked={password} data-active={password || undefined} onClick={() => choose("password")} {...tip(t("setupAuthPassword"))}><Icon name="lock-keyhole" size={16} /></button>
-      </div>
-      {password ? <PasswordField form={form} setForm={setForm} t={t} /> : <KeyField form={form} setForm={setForm} t={t} />}
-    </>
-  );
-}
-
-function KeyField({ form, setForm, t }: AuthFieldsProps) {
-  return (
-    <Field label={t("setupKey")} hint={t("setupKeyHint")}>
-      <span className="server-form__picker">
-        <input value={form.keyPath} onChange={(event) => setForm({ ...form, keyPath: event.target.value })} placeholder={t("setupKeyPlaceholder")} required spellCheck={false} />
-        <button className="icon-button icon-button--large" type="button" onClick={() => void pickSshKeyPath().then((path) => path && setForm({ ...form, keyPath: path }))} {...tip(t("setupBrowse"))}><Icon name="folder-open" size={16} /></button>
-      </span>
-    </Field>
-  );
-}
-
-function PasswordField({ form, setForm, t }: AuthFieldsProps) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <>
-      <Field label={t("setupPassword")} hint={t("setupPasswordHint")}>
-        <span className="server-form__picker">
-          <input type={visible ? "text" : "password"} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="off" spellCheck={false} maxLength={256} required />
-          <button className="icon-button icon-button--large" type="button" aria-pressed={visible} onClick={() => setVisible(!visible)} {...tip(t(visible ? "setupPasswordHide" : "setupPasswordShow"))}>
-            {visible ? <Icon name="eye-off" size={16} /> : <Icon name="eye" size={16} />}
-          </button>
-        </span>
-      </Field>
-      {form.user.trim() === "root" && <p className="server-form__warning" role="note"><Icon name="circle-exclamation-point" size={16} />{t("setupRootWarning")}</p>}
-    </>
-  );
-}
-
-function Field({ label, hint, narrow, children }: { label: string; hint?: string; narrow?: boolean; children: ReactNode }) {
-  return (
-    <label className="field" data-narrow={narrow || undefined}>
-      <span className="field__label">{label}{hint && <span className="field__hint" data-tip={hint} data-tip-side="start" tabIndex={0} role="img" aria-label={hint}><Icon name="circle-question-mark" size={16} /></span>}</span>
-      {children}
+    <label className="picker server-form__config" data-tip={t("setupFromConfig")}>
+      <Icon name="file-cog" size={16} />
+      <select value="" aria-label={t("setupFromConfig")} onChange={(event) => { const host = hosts.find((item) => item.alias === event.target.value); if (host) onPick(host); }}>
+        <option value="" disabled>{t("setupFromConfig")}</option>
+        {hosts.map((host) => <option key={host.alias} value={host.alias} disabled={host.proxied}>{host.alias}{host.proxied ? ` — ${t("setupProxiedHost")}` : ` — ${host.host}`}</option>)}
+      </select>
     </label>
   );
 }

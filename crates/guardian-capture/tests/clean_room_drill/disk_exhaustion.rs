@@ -3,7 +3,7 @@ use guardian_archive::ArchiveLimits;
 use guardian_capture::{DiskSpacePort, FilesystemCaptureComposition};
 use guardian_core::{
     CredentialId, FilesystemBackupRequest, FilesystemCaptureRequest, PayloadPath, ProfileId,
-    RepositoryId, RunId, SecretStore, SecretValue, StoragePortError, Timestamp,
+    RepositoryId, RunId, RunState, SecretStore, SecretValue, StoragePortError, Timestamp,
 };
 use guardian_local_repository::LocalRepository;
 use guardian_ssh::{PinnedHost, SshUser, SystemOpenSsh};
@@ -82,21 +82,9 @@ fn exhausted_disk_rejects_capture_before_staging() -> Result<(), Box<dyn Error>>
     let root = repository.root();
     assert!(!root.join("staging").join(run_id.as_str()).exists());
     assert!(!root.join("backups").join(backup_id).exists());
-    let audit = root.join("audit");
-    assert!(
-        audit
-            .join("capture-drill-exhausted-disk-started.json")
-            .is_file()
-    );
-    assert!(
-        audit
-            .join("capture-drill-exhausted-disk-failed.json")
-            .is_file()
-    );
-    assert!(
-        !audit
-            .join("capture-drill-exhausted-disk-sealed.json")
-            .exists()
+    assert_eq!(
+        support::run_states(&repository, "drill-exhausted-disk")?,
+        [RunState::Started, RunState::Failed]
     );
     Ok(())
 }

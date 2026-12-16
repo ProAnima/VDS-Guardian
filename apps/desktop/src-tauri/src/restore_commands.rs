@@ -1,6 +1,7 @@
 use guardian_configuration::RepositoryStore;
+use guardian_core::BackupCatalogEntry;
 use guardian_core::RepositoryId;
-use guardian_local_repository::{LocalRepository, TrustedBackup};
+use guardian_local_repository::LocalRepository;
 use guardian_os_keyring::OsCredentialStore;
 use guardian_signing::{PortableVerificationKey, SigningIdentityManager, VerificationIdentity};
 use serde::Serialize;
@@ -19,20 +20,24 @@ pub struct RestoreFailure {
     pub remediation: &'static str,
 }
 
+/// A sealed backup as lists show it: its manifest signature was checked, its payloads were
+/// not re-hashed. Restore and deploy verify the backup in full before using it.
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupSummary {
     pub backup_id: String,
     pub sealed_at: String,
-    pub verification: &'static str,
+    pub source_profile_id: String,
+    pub stored_bytes: u64,
 }
 
-impl From<&TrustedBackup> for BackupSummary {
-    fn from(value: &TrustedBackup) -> Self {
+impl From<&BackupCatalogEntry> for BackupSummary {
+    fn from(entry: &BackupCatalogEntry) -> Self {
         Self {
-            backup_id: value.backup_id.as_str().to_owned(),
-            sealed_at: value.sealed_at.as_str().to_owned(),
-            verification: "verified",
+            backup_id: entry.backup_id.as_str().to_owned(),
+            sealed_at: entry.sealed_at.as_str().to_owned(),
+            source_profile_id: entry.source_profile_id.as_str().to_owned(),
+            stored_bytes: entry.stored_bytes,
         }
     }
 }
@@ -54,10 +59,10 @@ fn list_blocking(
     root: PathBuf,
     repository_id: String,
 ) -> Result<Vec<BackupSummary>, RestoreFailure> {
-    let (repository, identity) = resolve_repository(&root, &repository_id)?;
+    let (repository, identity) = resolve_repository_for_reading(&root, &repository_id)?;
     repository
-        .list_sealed_backups(&identity)
-        .map(|inventory| inventory.iter().map(BackupSummary::from).collect())
+        .backup_catalog(&identity)
+        .map(|catalog| catalog.entries.iter().map(BackupSummary::from).collect())
         .map_err(|_| RestoreFailure::rejected())
 }
 
@@ -73,6 +78,32 @@ pub(crate) fn resolve_repository(
         .ok_or_else(RestoreFailure::rejected)?;
     let repository = LocalRepository::open(&registration.path, repository_id)
         .map_err(|_| RestoreFailure::storage())?;
+    let identity = verification_identity(root, &repository)?;
+    Ok((repository, identity))
+}
+
+/// Like [`resolve_repository`], for reading lists and journals only: no lock is taken, so it
+/// works while a backup runs (ADR 0023). Nothing that writes may use it.
+pub(crate) fn resolve_repository_for_reading(
+    root: &Path,
+    repository_id: &str,
+) -> Result<(LocalRepository, VerificationIdentity), RestoreFailure> {
+    let repository_id =
+        RepositoryId::parse(repository_id).map_err(|_| RestoreFailure::rejected())?;
+    let registration = RepositoryStore::at(root.join("repositories"))
+        .get(&repository_id)
+        .map_err(|_| RestoreFailure::storage())?
+        .ok_or_else(RestoreFailure::rejected)?;
+    let repository = LocalRepository::open_for_reading(&registration.path, repository_id)
+        .map_err(|_| RestoreFailure::storage())?;
+    let identity = verification_identity(root, &repository)?;
+    Ok((repository, identity))
+}
+
+fn verification_identity(
+    root: &Path,
+    repository: &LocalRepository,
+) -> Result<VerificationIdentity, RestoreFailure> {
     let portable = repository
         .trusted_verification_key()
         .map_err(|_| RestoreFailure::storage())?
@@ -81,11 +112,10 @@ pub(crate) fn resolve_repository(
             key_id: key.key_id,
             public_key_base64: key.public_key_base64,
         });
-    let identity = SigningIdentityManager::open(root.join("node"))
+    SigningIdentityManager::open(root.join("node"))
         .map_err(|_| RestoreFailure::storage())?
         .load_verifier(&OsCredentialStore, portable.as_ref())
-        .map_err(|_| RestoreFailure::rejected())?;
-    Ok((repository, identity))
+        .map_err(|_| RestoreFailure::rejected())
 }
 
 impl RestoreFailure {

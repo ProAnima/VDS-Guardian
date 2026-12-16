@@ -43,8 +43,10 @@ The Servers view contains only server management:
 3. supported authentication choices are SSH key/agent and login password (a
    `root` + password login works; the form recommends a dedicated backup user);
 4. deleting a server is a two-click, explicitly confirmed operation;
-5. a server referenced by a saved backup selection cannot be deleted until the
-   reference is removed or replaced.
+5. deleting a server also removes its saved backup selections; its sealed
+   backups stay in their repositories (ADR 0019);
+6. the desktop and MCP report each server's backup status: last backup, latest
+   failure and recent outcomes, read from the repositories (ADR 0019).
 
 Secrets never appear on cards, in portable settings, diagnostics, logs, or
 repository metadata. Password authentication is a required capability; it is
@@ -54,9 +56,9 @@ constraints ADR 0015 set and is covered by the tests listed there and in
 
 ### Backups
 
-The Backups view starts with a server picker and a visual, read-only explorer.
-It combines two discoverable sources, shown as two roots (Docker and Files) of
-one tree, without pretending they are the same:
+A server's page (ADR 0021) offers a visual, read-only explorer. It combines
+two discoverable sources, shown as two tabs (Files and Docker) of the same
+explorer with one shared selection, without pretending they are the same:
 
 - a remote filesystem tree with folders, regular files, sizes, and bounded
   metadata;
@@ -173,6 +175,6 @@ The target usability drill is successful only when a fresh operator can:
 3. create and verify one filesystem-plus-optional-SQLite backup;
 4. preview a restore and correctly identify what will and will not change;
 5. restore to a new destination and preview a managed source replacement;
-6. delete an unused server from its card;
+6. delete a server from its card;
 7. perform the equivalent browse/preview/capture/restore path through MCP using
    explicit confirmations, without exposing a secret or arbitrary shell.
