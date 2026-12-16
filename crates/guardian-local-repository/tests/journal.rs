@@ -12,13 +12,14 @@ fn capture_records_name_the_server_and_the_failure() -> TestResult {
         RunId::parse("run-capture")?,
         ProfileId::parse("profile-web")?,
     );
-    repository.write_capture_audit(&run_id, RunState::Started, &profile_id, None, None)?;
+    repository.write_capture_audit(&run_id, RunState::Started, &profile_id, None, None, None)?;
     repository.write_capture_audit(
         &run_id,
         RunState::Failed,
         &profile_id,
         None,
         Some(RunFailureCode::Transport),
+        None,
     )?;
     let records = repository.run_records()?;
     assert_eq!(records.len(), 2);
@@ -53,6 +54,7 @@ fn old_per_state_files_fold_into_the_journal_and_are_removed() -> TestResult {
         &RunId::parse("run-new")?,
         RunState::Started,
         &profile_id,
+        None,
         None,
         None,
     )?;
@@ -98,6 +100,7 @@ fn a_damaged_line_is_skipped_and_a_missing_journal_is_empty() -> TestResult {
         &profile_id,
         None,
         None,
+        None,
     )?;
     let journal = root.path().join("audit/journal.jsonl");
     let mut bytes = fs::read(&journal)?;
@@ -107,6 +110,7 @@ fn a_damaged_line_is_skipped_and_a_missing_journal_is_empty() -> TestResult {
         &RunId::parse("run-b")?,
         RunState::Cancelled,
         &profile_id,
+        None,
         None,
         None,
     )?;

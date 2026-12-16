@@ -1,7 +1,7 @@
 //! The backup status of every enrolled server, for the fleet view. Read-only: it reads the
 //! registered repositories' catalogs and run journals and contacts no server.
 
-use crate::restore_commands::resolve_repository;
+use crate::restore_commands::resolve_repository_for_reading;
 use guardian_configuration::RepositoryStore;
 use guardian_core::{
     BackupCatalog, FleetBackupStatus, ProfileId, RepositoryCatalogState, RepositoryHistory,
@@ -72,7 +72,8 @@ fn read_repository(
     root: &Path,
     repository_id: &RepositoryId,
 ) -> Option<(BackupCatalog, Vec<RunRecord>)> {
-    let (repository, identity) = resolve_repository(root, repository_id.as_str()).ok()?;
+    let (repository, identity) =
+        resolve_repository_for_reading(root, repository_id.as_str()).ok()?;
     let catalog = repository.backup_catalog(&identity).ok()?;
     let runs = repository.run_records().ok()?;
     Some((catalog, runs))

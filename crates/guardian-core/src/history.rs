@@ -25,6 +25,8 @@ pub enum RunState {
     RolledBack,
     Cancelled,
     Failed,
+    /// The run was cut short (the app closed, the computer stopped) and cleaned up later (ADR 0023).
+    Interrupted,
 }
 
 impl RunState {
@@ -52,6 +54,8 @@ pub enum RunFailureCode {
     ArchivePolicy,
     Manifest,
     RecoveryKeyRequired,
+    /// None of the selected paths could be read on the server (ADR 0023).
+    NothingReadable,
 }
 
 impl From<&CaptureUseCaseError> for RunFailureCode {
@@ -62,6 +66,7 @@ impl From<&CaptureUseCaseError> for RunFailureCode {
             CaptureUseCaseError::Storage(_) => Self::Storage,
             CaptureUseCaseError::InsufficientRepositorySpace { .. } => Self::RepositoryDiskSpaceLow,
             CaptureUseCaseError::Archive => Self::ArchivePolicy,
+            CaptureUseCaseError::NothingReadable => Self::NothingReadable,
             CaptureUseCaseError::Manifest(_) => Self::Manifest,
             CaptureUseCaseError::RecoveryKeyRequired => Self::RecoveryKeyRequired,
         }
@@ -86,6 +91,9 @@ pub struct RunRecord {
     pub safety_backup_id: Option<BackupId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<RunFailureCode>,
+    /// On a `sealed` capture: how many files the server could not read cleanly (ADR 0023).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warnings: Option<u32>,
     /// Carried over from an old per-file audit record; `at` is then that file's write time.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy: bool,
@@ -103,6 +111,7 @@ impl RunRecord {
             backup_id: None,
             safety_backup_id: None,
             code: None,
+            warnings: None,
             legacy: false,
         }
     }
@@ -151,5 +160,6 @@ mod tests {
         assert!(RunState::Sealed.succeeded() && RunState::Completed.succeeded());
         assert!(!RunState::RolledBack.succeeded() && !RunState::Failed.succeeded());
         assert!(!RunState::Started.is_final() && RunState::Cancelled.is_final());
+        assert!(RunState::Interrupted.is_final() && !RunState::Interrupted.succeeded());
     }
 }

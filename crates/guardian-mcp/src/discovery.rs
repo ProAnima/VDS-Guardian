@@ -17,12 +17,14 @@ use std::time::Duration;
 
 mod backups;
 mod failure;
+mod history;
 mod report;
 #[cfg(test)]
 mod tests;
 
 pub(crate) use backups::{backup_status, list_backups};
 pub use failure::DiscoveryFailure;
+pub(crate) use history::{capture_warnings, run_history};
 pub(crate) use report::server_report;
 
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]

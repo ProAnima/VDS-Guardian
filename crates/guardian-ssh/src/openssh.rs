@@ -2,6 +2,10 @@
 //! authentication options for each login kind and, for a password login, the askpass broker.
 
 use crate::{CancellationHandle, PinnedHost, SshError, SshIdentity, SshUser};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, AtomicU64},
+};
 use std::{
     ffi::OsString,
     io::Write,
@@ -11,6 +15,14 @@ use std::{
 };
 use tempfile::{NamedTempFile, TempPath};
 
+/// What an archive stream has done so far: bytes received, and whether the stream has ended (the
+/// capture then encrypts, verifies and seals locally).
+#[derive(Debug, Default)]
+pub struct TransferProgress {
+    pub received: AtomicU64,
+    pub stream_done: AtomicBool,
+}
+
 #[derive(Debug, Clone)]
 pub struct SystemOpenSsh {
     binary: PathBuf,
@@ -18,6 +30,8 @@ pub struct SystemOpenSsh {
     pub(crate) idle_timeout: Duration,
     pub(crate) total_timeout: Duration,
     pub(crate) cancellation: CancellationHandle,
+    /// Bytes received by archive streams, for progress (ADR 0023).
+    pub(crate) progress: Option<Arc<TransferProgress>>,
 }
 
 impl Default for SystemOpenSsh {
@@ -28,6 +42,7 @@ impl Default for SystemOpenSsh {
             idle_timeout: Duration::from_secs(5 * 60),
             total_timeout: Duration::from_secs(15 * 60),
             cancellation: CancellationHandle::default(),
+            progress: None,
         }
     }
 }
@@ -41,6 +56,7 @@ impl SystemOpenSsh {
             idle_timeout: Duration::from_secs(5 * 60),
             total_timeout: Duration::from_secs(15 * 60),
             cancellation: CancellationHandle::default(),
+            progress: None,
         }
     }
 
@@ -69,6 +85,14 @@ impl SystemOpenSsh {
     #[must_use]
     pub fn with_cancellation(mut self, cancellation: CancellationHandle) -> Self {
         self.cancellation = cancellation;
+        self
+    }
+
+    /// Counts the bytes every archive stream of this adapter receives, so a caller can show
+    /// progress without touching the stream.
+    #[must_use]
+    pub fn with_progress(mut self, progress: Arc<TransferProgress>) -> Self {
+        self.progress = Some(progress);
         self
     }
 

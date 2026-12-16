@@ -117,8 +117,12 @@ previews. It calls typed Tauri commands through one bridge module (`shared/
 commands.ts`). Tauri owns window and OS integration only; every blocking
 command (enrollment, capture, restore, deploy, Docker inventory) runs on a
 `spawn_blocking` worker outside the UI thread as a single request/response
-call — there is no progress-event stream to the frontend yet, so a
-long-running job's UI stays in a single loading state until it resolves.
+call. A capture also emits `capture-progress` events (phase, bytes, elapsed,
+at most four a second; ADR 0023); restore and deploy still show a single
+loading state until they resolve. Closing the window while a job runs is
+held back (`close-while-running`) until the operator keeps the run or cancels
+it (`cancel_all_and_exit`), and interrupted runs are cleaned up when the app
+starts and before every capture.
 Signing status and explicit enrollment were the first infrastructure
 commands: the protection section of the Settings drawer reads
 status, and only calls enrollment after an explicit acknowledgement and final
@@ -132,10 +136,13 @@ entered passphrase in memory, requires it twice for export, and bundle import
 authenticates before registering an unknown repository. Guided setup refreshes
 dependent selectors after each completed step and excludes repositories whose
 recovery key is unavailable from capture. SSH enrollment happens in the
-Servers view's "Add server" drawer: the operator chooses key mode (a private
-key or the `.pub` of an SSH-agent key) or password mode, may fetch the host
-key (`scan_host_key`, ADR 0018) and must confirm its `SHA256:` fingerprint or
-the pasted key. `enroll_ssh_profile` itself refuses an unconfirmed key and a
+Servers view's "Add server" drawer (ADR 0022): the operator types
+`user@host[:port]` or picks a `~/.ssh/config` host (`ssh_config_hosts`), the
+host key is fetched by itself once the address parses (`scan_host_key`, ADR
+0018), and its `SHA256:` fingerprint (or a key pasted by hand) must be
+confirmed explicitly. Login is a key, preselected from `~/.ssh`
+(`local_ssh_keys`: a private key or the `.pub` of an SSH-agent key), or a
+password. `enroll_ssh_profile` itself refuses an unconfirmed key and a
 confirmed fingerprint that is not the submitted key's
 (`require_host_key_confirmation`), encodes a password as a `PASSWORD-V1`
 credential (wiping its own copy when dropped), and records the profile's
@@ -153,8 +160,9 @@ backup status from `backup_status` (a health dot, last backup and size, the
 last 14 outcomes; ADR 0019), a per-row Back up action, enrollment and
 deletion; only the setup steps still open appear above the list. A server's
 name opens its page with the tabs Overview (the on-demand `server_report`,
-ADR 0020), Files, Docker and Backups (the restore workspace filtered to this
-server); Back up opens Files. Restore is the second view, for every backup.
+ADR 0020), Files, Docker, Backups (the restore workspace filtered to this
+server) and History (`run_history`: every capture run with its outcome,
+duration, failure reason and capture warnings; ADR 0023); Back up opens Files. Restore is the second view, for every backup.
 The Settings drawer holds signing ("protection"), repository storage, and the
 recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without

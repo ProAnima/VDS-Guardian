@@ -141,6 +141,14 @@ impl Container {
         Ok(())
     }
 
+    /// Runs a command as root inside the fixture (to prepare server-side state for a scenario).
+    pub fn exec_root(&self, command: &[&str]) -> Result<(), Box<dyn Error>> {
+        let mut arguments = vec!["exec", self.id.as_str()];
+        arguments.extend_from_slice(command);
+        run("docker", &arguments)?;
+        Ok(())
+    }
+
     /// Polls for the host key this container generates at boot, since
     /// (unlike the existing SSH fixture) it is never baked into the image.
     pub fn host_key_base64(&self, deadline: Duration) -> Result<String, Box<dyn Error>> {

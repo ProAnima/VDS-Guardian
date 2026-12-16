@@ -4,8 +4,8 @@ use crate::repository::{LocalRepository, RepositoryLock, random_credential_id};
 use crate::signature_file::DiskSignature;
 use crate::verification::verify_staged_payloads;
 use guardian_core::{
-    BackupId, CredentialId, Manifest, ManifestSigner, PayloadEncryption, PayloadEntry, PayloadPath,
-    RunId, SecretStore, SecretValue, Timestamp, VerificationState,
+    BackupId, CaptureWarnings, CredentialId, Manifest, ManifestSigner, PayloadEncryption,
+    PayloadEntry, PayloadPath, RunId, SecretStore, SecretValue, Timestamp, VerificationState,
 };
 use guardian_encryption::{ALGORITHM, ENVELOPE_VERSION, PayloadKey, encrypt_reader_to};
 use serde::Serialize;
@@ -14,6 +14,16 @@ use std::sync::Mutex;
 use std::{fs, fs::OpenOptions, io::BufReader};
 
 const SIGNATURE_ALGORITHM: &str = "Ed25519";
+/// Ids of the payload keys a staging run has created, kept until it is sealed (ADR 0023).
+pub(crate) const PENDING_CREDENTIALS: &str = "credentials.json";
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CaptureReport<'a> {
+    format_version: u8,
+    #[serde(flatten)]
+    warnings: &'a CaptureWarnings,
+}
 
 pub struct StagingBackup<'repository> {
     pub(crate) repository: &'repository LocalRepository,
@@ -33,6 +43,34 @@ impl<'repository> StagingBackup<'repository> {
         self.delete_pending_credentials();
         self.repository.quarantine(&self.run_id, "capture_failed")?;
         Ok(())
+    }
+
+    fn remember_credential(
+        &self,
+        credential_id: &CredentialId,
+        secrets: &'repository dyn SecretStore,
+    ) -> Result<(), RepositoryError> {
+        let mut pending = self
+            .payload_credentials
+            .lock()
+            .map_err(|_| RepositoryError::Credential)?;
+        pending.push((credential_id.clone(), secrets));
+        let ids: Vec<&str> = pending.iter().map(|(id, _)| id.as_str()).collect();
+        let bytes = serde_json::to_vec(&ids).map_err(|_| RepositoryError::Serialization)?;
+        atomic_write(&self.path.join(PENDING_CREDENTIALS), &bytes)
+    }
+
+    /// Keeps the capture's warnings beside the backup (ADR 0023); a clean capture writes nothing.
+    pub fn write_capture_report(&self, warnings: &CaptureWarnings) -> Result<(), RepositoryError> {
+        if warnings.is_empty() {
+            return Ok(());
+        }
+        let report = CaptureReport {
+            format_version: 1,
+            warnings,
+        };
+        let bytes = serde_json::to_vec(&report).map_err(|_| RepositoryError::Serialization)?;
+        atomic_write(&self.path.join("reports/capture.json"), &bytes)
     }
 
     /// Best-effort: revokes any payload encryption key registered so far in
@@ -117,12 +155,12 @@ impl<'repository> StagingBackup<'repository> {
             .ok_or(RepositoryError::RecoveryKeyNotConfigured)?;
         let key = PayloadKey::generate();
         let credential_id = random_credential_id("payload")?;
+        // Recorded on disk before the key exists, so an interrupted run can always find and
+        // delete it (ADR 0023).
+        self.remember_credential(&credential_id, secrets)?;
         secrets
             .store(&credential_id, &SecretValue::new(key.expose().to_vec()))
             .map_err(|_| RepositoryError::Credential)?;
-        if let Ok(mut pending) = self.payload_credentials.lock() {
-            pending.push((credential_id.clone(), secrets));
-        }
         let temporary = target.with_extension("encrypting");
         let header = match encrypt_payload(&target, &temporary, &key, backup_id, &relative_path) {
             Ok(header) => header,
@@ -178,6 +216,12 @@ impl<'repository> StagingBackup<'repository> {
         let signature = signer.sign(&canonical)?;
         signer.verify(&canonical, &signature)?;
         self.publish_metadata(manifest, &canonical, &signature)?;
+        // The pending-key list only serves interrupted runs; a sealed backup does not keep it.
+        match fs::remove_file(self.path.join(PENDING_CREDENTIALS)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(source) => return Err(RepositoryError::io("remove pending key list", source)),
+        }
         self.publish_backup(&manifest.backup_id)
     }
 

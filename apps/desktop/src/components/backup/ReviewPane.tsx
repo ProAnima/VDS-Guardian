@@ -1,20 +1,21 @@
 import type { Translate } from "../../i18n";
-import type { CaptureSelectionPreview, CaptureSelectionWarning } from "../../shared/commands";
+import type { CaptureProgress, CaptureSelectionPreview, CaptureSelectionWarning } from "../../shared/commands";
 import { tip } from "../../shared/tip";
-import { WorkCore } from "../WorkCore";
 import { Icon } from "../Icon";
+import { Running } from "./CaptureOutcome";
 
 interface ReviewPaneProps {
   preview: CaptureSelectionPreview;
   running: boolean;
   cancelling: boolean;
+  progress?: CaptureProgress;
   onBack: () => void;
   onCreate: () => void;
   onCancel: () => void;
   t: Translate;
 }
 
-export function ReviewPane({ preview, running, cancelling, onBack, onCreate, onCancel, t }: ReviewPaneProps) {
+export function ReviewPane({ preview, running, cancelling, progress, onBack, onCreate, onCancel, t }: ReviewPaneProps) {
   return (
     <aside className="basket review" aria-label={t("captureReviewTitle")}>
       <header className="basket__header">
@@ -32,20 +33,12 @@ export function ReviewPane({ preview, running, cancelling, onBack, onCreate, onC
         ))}
       </div>
       {running
-        ? <RunningBar cancelling={cancelling} onCancel={onCancel} t={t} />
+        ? <Running progress={progress} cancelling={cancelling} onCancel={onCancel} t={t} />
         : <button className="button button--primary basket__go" type="button" onClick={onCreate}><Icon name="check" size={16} />{t("backupCreate")}</button>}
     </aside>
   );
 }
 
-function RunningBar({ cancelling, onCancel, t }: { cancelling: boolean; onCancel: () => void; t: Translate }) {
-  return (
-    <div className="review__running" role="status">
-      <WorkCore size={16} /><span>{t("backupCreating")}</span>
-      <button className="button button--secondary" type="button" disabled={cancelling} onClick={onCancel}>{t("captureCancel")}</button>
-    </div>
-  );
-}
 
 function warningText(warning: CaptureSelectionWarning, t: Translate): string {
   if (warning.kind === "covered_path") return `${warning.path} ${t("captureWarningCovered")} ${warning.coveredBy}`;

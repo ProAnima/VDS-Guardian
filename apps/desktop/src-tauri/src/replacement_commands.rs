@@ -122,6 +122,7 @@ fn execute_blocking(
         manifest.plan.plan_id.as_str(),
         safety_run,
         handle.clone(),
+        None,
     )
     .map_err(|_| ReplacementFailure::safety_backup())?;
     let safety_backup_id =

@@ -11,11 +11,12 @@ use guardian_local_repository::LocalRepository;
 use guardian_os_keyring::OsCredentialStore;
 use guardian_profile_store::ProfileStore;
 use guardian_signing::{ManagedIdentity, SigningIdentityManager};
-use guardian_ssh::SystemOpenSsh;
+use guardian_ssh::{SystemOpenSsh, TransferProgress};
 use serde::{Deserialize, Serialize};
 use std::{
     borrow::Cow,
     path::{Path, PathBuf},
+    sync::Arc,
 };
 use tauri::Manager;
 
@@ -31,6 +32,8 @@ pub struct RunCaptureSelectionRequest {
 #[serde(rename_all = "camelCase")]
 pub struct CaptureJobSummary {
     pub(crate) backup_id: String,
+    /// What the server could not read cleanly; empty for a clean backup (ADR 0023).
+    pub(crate) warnings: guardian_core::CaptureWarnings,
 }
 
 #[derive(Debug, Serialize)]
@@ -53,6 +56,12 @@ pub async fn run_selection(
     let handle = CancellationHandle::new();
     let registry = app.state::<JobRegistry>();
     let _registration = registry.register(run_id.clone(), handle.clone());
+    let progress = Arc::new(TransferProgress::default());
+    let _reporter = crate::capture_progress::ProgressReporter::start(
+        app.clone(),
+        run_id.clone(),
+        Arc::clone(&progress),
+    );
     tauri::async_runtime::spawn_blocking(move || {
         let plan_id = crate::plan_commands::save_confirmed_selection_blocking(
             root.clone(),
@@ -66,7 +75,7 @@ pub async fn run_selection(
             "plan_storage_unavailable" => CaptureJobFailure::storage(),
             _ => CaptureJobFailure::plan(),
         })?;
-        run_blocking(root, &plan_id, run_id, handle)
+        run_blocking(root, &plan_id, run_id, handle, Some(progress))
     })
     .await
     .map_err(|_| CaptureJobFailure::internal())?
@@ -77,6 +86,7 @@ pub(crate) fn run_blocking(
     plan_id: &str,
     run_id: RunId,
     handle: CancellationHandle,
+    progress: Option<Arc<TransferProgress>>,
 ) -> Result<CaptureJobSummary, CaptureJobFailure> {
     let plan = load_plan(&root, plan_id)?;
     let profile = ProfileStore::at(root.join("profiles"))
@@ -95,7 +105,10 @@ pub(crate) fn run_blocking(
         created_at: current_timestamp().map_err(|_| CaptureJobFailure::internal())?,
     })
     .map_err(|_| CaptureJobFailure::plan())?;
-    let ssh = SystemOpenSsh::default().with_cancellation(handle.clone());
+    let mut ssh = SystemOpenSsh::default().with_cancellation(handle.clone());
+    if let Some(progress) = progress {
+        ssh = ssh.with_progress(progress);
+    }
     let composition = FilesystemCaptureComposition {
         repository: &repository,
         ssh: &ssh,
@@ -110,6 +123,7 @@ pub(crate) fn run_blocking(
         .map_err(|error| capture_failure(error, &handle))?;
     Ok(CaptureJobSummary {
         backup_id: sealed.backup_id.as_str().to_owned(),
+        warnings: sealed.warnings,
     })
 }
 
@@ -150,7 +164,11 @@ fn capture_failure(error: CaptureUseCaseError, handle: &CancellationHandle) -> C
             available_bytes,
             required_bytes,
         } => CaptureJobFailure::insufficient_space(available_bytes, required_bytes),
+        CaptureUseCaseError::NothingReadable => CaptureJobFailure::nothing_readable(),
         _ if handle.is_cancelled() => CaptureJobFailure::cancelled(),
+        CaptureUseCaseError::Capture(_) => CaptureJobFailure::transport(),
+        CaptureUseCaseError::Request(_) => CaptureJobFailure::preflight(),
+        CaptureUseCaseError::Archive => CaptureJobFailure::archive(),
         _ => CaptureJobFailure::capture(),
     }
 }
@@ -205,6 +223,39 @@ impl CaptureJobFailure {
                 .into(),
         }
     }
+    fn transport() -> Self {
+        Self {
+            code: "capture_transport",
+            message: "The connection to the server broke or it stopped sending data.".into(),
+            remediation: "Check that the server is online and reachable, then start the backup \
+                          again."
+                .into(),
+        }
+    }
+    fn preflight() -> Self {
+        Self {
+            code: "capture_preflight",
+            message: "The server could not be prepared for a backup (login or tar with zstd)."
+                .into(),
+            remediation: "Check the login and that tar supports zstd on the server.".into(),
+        }
+    }
+    fn archive() -> Self {
+        Self {
+            code: "capture_archive_rejected",
+            message: "The data from the server broke the archive safety rules.".into(),
+            remediation: "Choose fewer or smaller folders, or folders without unusual entries."
+                .into(),
+        }
+    }
+    fn nothing_readable() -> Self {
+        Self {
+            code: "capture_nothing_readable",
+            message: "None of the selected folders could be read on the server.".into(),
+            remediation: "Give the backup user read access to them, or choose other folders."
+                .into(),
+        }
+    }
     fn cancelled() -> Self {
         Self {
             code: "capture_cancelled",
@@ -216,9 +267,9 @@ impl CaptureJobFailure {
         Self {
             code: "recovery_key_not_configured",
             message: "This backup storage has no recovery key yet.".into(),
-            remediation: "In Backups, open \"Backup setup and recovery\" (the settings button), \
-                          choose \"Prepare recovery\" for this storage under \"Backup storage\", \
-                          then start the backup again."
+            remediation: "Open Settings (\"Backup setup and recovery\"), choose \
+                          \"Prepare recovery\" for this storage under \"Backup storage\", then \
+                          start the backup again."
                 .into(),
         }
     }
@@ -283,7 +334,19 @@ mod tests {
         );
         assert_eq!(
             capture_failure(CaptureUseCaseError::Archive, &idle).code,
-            CaptureJobFailure::capture().code
+            "capture_archive_rejected"
+        );
+        assert_eq!(
+            capture_failure(CaptureUseCaseError::NothingReadable, &cancelled).code,
+            "capture_nothing_readable"
+        );
+        assert_eq!(
+            capture_failure(
+                CaptureUseCaseError::Capture(guardian_core::CapturePortError::Transport),
+                &idle
+            )
+            .code,
+            "capture_transport"
         );
     }
 
@@ -301,7 +364,7 @@ mod tests {
         let failure = CaptureJobFailure::recovery_key_required();
         assert_eq!(failure.code, "recovery_key_not_configured");
         for label in [
-            "Backups",
+            "Settings",
             "Backup setup and recovery",
             "Backup storage",
             "Prepare recovery",

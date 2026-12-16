@@ -31,6 +31,7 @@ function RecentRuns({ outcomes, t }: { outcomes: BackupOutcome[]; t: Translate }
 function outcomeText(outcome: BackupOutcome, t: Translate): string {
   if (outcome.state === "failed") return failureText(outcome.code, t);
   if (outcome.state === "cancelled") return t("serverBackupCancelled");
+  if (outcome.state === "interrupted") return t("runInterrupted");
   return t("serverBackupDone");
 }
 

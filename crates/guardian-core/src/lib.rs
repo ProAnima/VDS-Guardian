@@ -5,6 +5,7 @@ mod audit;
 mod cancellation;
 mod capture;
 mod capture_selection;
+mod capture_warning;
 mod catalog;
 mod clock;
 mod database;
@@ -27,6 +28,7 @@ mod remote_browser;
 mod replace;
 mod restore;
 mod retention;
+mod run_history;
 mod secret;
 mod server_report;
 mod signature;
@@ -39,13 +41,16 @@ pub use archive::{ArchiveInspectionPort, ArchiveInspectionPortError};
 pub use audit::{AuditPort, CaptureAuditCode};
 pub use cancellation::CancellationHandle;
 pub use capture::{
-    CapturePortError, CaptureRequestError, CaptureUseCaseError, FilesystemBackupRequest,
-    FilesystemBackupUseCase, FilesystemCapturePort, FilesystemCaptureRequest,
-    FilesystemCaptureUseCase,
+    CapturePortError, CaptureRequestError, CaptureUseCaseError, CapturedPayload,
+    FilesystemBackupRequest, FilesystemBackupUseCase, FilesystemCapturePort,
+    FilesystemCaptureRequest, FilesystemCaptureUseCase,
 };
 pub use capture_selection::{
     BackupSelection, BackupSelectionItem, CaptureSelectionError, CaptureSelectionPreview,
     CaptureSelectionWarning, preview_capture_selection,
+};
+pub use capture_warning::{
+    CaptureWarning, CaptureWarningKind, CaptureWarnings, MAX_CAPTURE_WARNINGS,
 };
 pub use catalog::{BackupCatalog, BackupCatalogEntry, MAX_DAMAGED_ENTRIES};
 pub use database::{
@@ -106,6 +111,7 @@ pub use retention::{
     RetentionOutcome, RetentionPlan, RetentionPlanError, RetentionPolicy, RetentionPolicyError,
     RetentionSnapshotEntry, build_retention_plan,
 };
+pub use run_history::{CaptureRun, MAX_HISTORY_RUNS, capture_history};
 pub use secret::{SecretStore, SecretStoreError, SecretValue};
 pub use server_report::{
     CollectServerReportError, CollectServerReportUseCase, ContainerReport, DiskUsage, DockerReport,

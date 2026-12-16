@@ -34,11 +34,13 @@ impl LocalRepository {
         profile_id: &ProfileId,
         backup_id: Option<&BackupId>,
         code: Option<RunFailureCode>,
+        warnings: Option<u32>,
     ) -> Result<(), RepositoryError> {
         let mut record = RunRecord::new(now()?, RunKind::Capture, state, run_id.clone());
         record.profile_id = Some(profile_id.clone());
         record.backup_id = backup_id.cloned();
         record.code = code;
+        record.warnings = warnings.filter(|count| *count > 0);
         self.append_run_record(&record)
     }
 

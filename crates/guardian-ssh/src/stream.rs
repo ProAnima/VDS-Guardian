@@ -20,18 +20,38 @@ pub(super) struct CapturePump {
 
 impl CapturePump {
     pub(super) fn start(stdout: ChildStdout, output: File) -> Self {
-        Self::start_inner(stdout, output, None)
+        Self::start_inner(stdout, output, None, None)
     }
 
     pub(super) fn start_limited(stdout: ChildStdout, output: File, maximum: u64) -> Self {
-        Self::start_inner(stdout, output, Some(maximum))
+        Self::start_inner(stdout, output, Some(maximum), None)
     }
 
-    fn start_inner(stdout: ChildStdout, output: File, maximum: Option<u64>) -> Self {
+    /// Like `start_limited`, adding every received byte to `progress`.
+    pub(super) fn start_counted(
+        stdout: ChildStdout,
+        output: File,
+        maximum: u64,
+        progress: Option<Arc<crate::TransferProgress>>,
+    ) -> Self {
+        Self::start_inner(stdout, output, Some(maximum), progress)
+    }
+
+    fn start_inner(
+        stdout: ChildStdout,
+        output: File,
+        maximum: Option<u64>,
+        progress: Option<Arc<crate::TransferProgress>>,
+    ) -> Self {
         let (sender, activity) = mpsc::sync_channel(1);
         let failed = Arc::new(AtomicBool::new(false));
         let copy_failed = Arc::clone(&failed);
-        let join = thread::spawn(move || copy_stream(stdout, output, sender, maximum, copy_failed));
+        let sink = Sink {
+            output,
+            maximum,
+            progress,
+        };
+        let join = thread::spawn(move || copy_stream(stdout, sink, sender, copy_failed));
         Self {
             activity,
             failed,
@@ -138,13 +158,24 @@ pub(super) fn wait_for_stream(
     }
 }
 
+/** Where a capture stream goes: the file, its size limit and an optional progress counter. */
+struct Sink {
+    output: File,
+    maximum: Option<u64>,
+    progress: Option<Arc<crate::TransferProgress>>,
+}
+
 fn copy_stream(
     mut input: ChildStdout,
-    mut output: File,
+    sink: Sink,
     activity: SyncSender<()>,
-    maximum: Option<u64>,
     failed: Arc<AtomicBool>,
 ) -> Result<(), ()> {
+    let Sink {
+        mut output,
+        maximum,
+        progress,
+    } = sink;
     let mut buffer = [0_u8; 64 * 1024];
     let mut written = 0_u64;
     loop {
@@ -163,6 +194,11 @@ fn copy_stream(
             || output.write_all(&buffer[..read]).is_err()
         {
             return copy_failed(&failed);
+        }
+        if let Some(progress) = &progress {
+            progress
+                .received
+                .fetch_add(u64::try_from(read).map_err(|_| ())?, Ordering::Relaxed);
         }
         let _ = activity.try_send(());
     }

@@ -5,7 +5,7 @@ export type ServerHealth = "ok" | "failed" | "cancelled" | "never";
 /** What the server's dot says: the latest outcome, or no backup at all. */
 export function serverHealth(status: ServerBackupStatus | undefined): ServerHealth {
   const state = status?.lastOutcome?.state;
-  if (state === "failed") return "failed";
+  if (state === "failed" || state === "interrupted") return "failed";
   if (state === "cancelled") return "cancelled";
   return status?.lastBackup ? "ok" : "never";
 }
@@ -45,5 +45,5 @@ export function exactTime(at: string): string {
 }
 
 export function outcomeFailed(outcome: BackupOutcome): boolean {
-  return outcome.state === "failed" || outcome.state === "cancelled";
+  return outcome.state === "failed" || outcome.state === "cancelled" || outcome.state === "interrupted";
 }

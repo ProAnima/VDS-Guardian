@@ -45,6 +45,7 @@ repository/
         database-000.sqlite.zst.enc
       reports/
         verification.json
+        capture.json        (only when the capture had warnings, ADR 0023)
   quarantine/
     retention-<plan-id>/
     <run-id>/
@@ -64,10 +65,13 @@ first release (Milestone 3), so no such payload is ever produced. No
 Docker-metadata payload is written. New captures may instead carry the bounded
 signed `sourceLayout` manifest field defined by ADR 0016: normalized roots and
 non-secret presentation/control metadata for selected Docker workloads.
-Payload paths and hashes remain recovery truth. `reports/` only ever contains
-`verification.json`; there is no
-`capture.json`. `quarantine/` also receives run-ID-keyed entries for
-abandoned or failed captures, alongside plan-ID-keyed retention entries;
+Payload paths and hashes remain recovery truth. `reports/` contains
+`verification.json` and, when the remote `tar` reported files that changed
+while read, could not be read or vanished (ADR 0023), `capture.json`:
+`{"formatVersion":1,"total":N,"warnings":[{"kind":"changed|unreadable|vanished|other","path":...,"reason":...}]}`
+with at most 200 entries. Reports are outside the signed manifest and never
+decide what may be restored. `quarantine/` also receives run-ID-keyed entries for
+abandoned (payload removed, keys deleted) or failed captures, alongside plan-ID-keyed retention entries;
 `audit/journal.jsonl` is the repository's run journal (ADR 0019): one JSON
 line per capture, deploy or replacement state, with its time, server, backup
 IDs and typed failure code. Earlier versions wrote one

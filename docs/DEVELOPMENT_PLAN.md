@@ -325,6 +325,17 @@ Gate: a non-technical operator can configure one server, create one backup,
 verify it, and restore it to a new destination without editing JSON or reading
 an ADR.
 
+- Trustworthy capture runs (ADR 0023, 2026-12-16). Closed in code: no 15-minute
+  cap on the archive stream; remote `tar` diagnostics become typed warnings and a
+  backup with them is sealed and marked, not failed; a capture that reads none of
+  its roots fails as `nothing_readable`; interrupted runs lose their partial data
+  and payload keys and are journaled as `interrupted` at app start and before
+  every capture; progress, a close guard, localized failure reasons, the History
+  tab, and the read-only MCP tools `run_history` and `capture_warnings`. The
+  drill adds an unreadable file and an unreadable root against a real `sshd`.
+  Open: an end-to-end check that killing the desktop mid-capture is recovered
+  on the next start (covered by unit tests, not by the drill).
+
 ### 5. Prove the release in a clean room
 
 - Run the compiled SSH, repository, encryption, capture, and restore/deploy

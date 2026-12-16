@@ -239,7 +239,7 @@ impl SystemOpenSsh {
     }
 }
 
-fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
+pub(crate) fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
     match error {
         stream::StreamWaitError::TimedOut => SshError::TimedOut,
         stream::StreamWaitError::IdleTimedOut => SshError::IdleTimedOut,
@@ -248,7 +248,7 @@ fn stream_wait_error(error: stream::StreamWaitError) -> SshError {
     }
 }
 
-fn fail_capture(destination: &Path, error: SshError) -> Result<CaptureResult, SshError> {
+pub(crate) fn fail_capture(destination: &Path, error: SshError) -> Result<CaptureResult, SshError> {
     let _ = fs::remove_file(destination);
     Err(error)
 }

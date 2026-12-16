@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { AppHeader } from "./components/AppHeader";
 import { AppSidebar } from "./components/AppSidebar";
+import { CloseGuard } from "./components/CloseGuard";
 import { RestorePanel } from "./components/RestorePanel";
 import { ServersPanel } from "./components/ServersPanel";
 import { SettingsDrawer, type SettingsTarget } from "./components/SettingsDrawer";
@@ -47,6 +48,7 @@ export function App() {
         ))}
       </div>
       {settings && <SettingsDrawer target={settings.target} revision={revision} onChanged={changed} onClose={() => setSettings(undefined)} t={t} />}
+      <CloseGuard t={t} />
       <TooltipLayer />
     </div>
   );

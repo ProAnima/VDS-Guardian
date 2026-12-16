@@ -1,5 +1,5 @@
 import type { Translate } from "../../i18n";
-import { tip } from "../../shared/tip";
+import { CaptureOutcome } from "../backup/CaptureOutcome";
 import { ReviewPane } from "../backup/ReviewPane";
 import { SelectionBasket } from "../backup/SelectionBasket";
 import type { CaptureRun } from "../backup/useCaptureRun";
@@ -14,7 +14,7 @@ export function CapturePane({ capture, onOpenStorage, t }: { capture: ServerCapt
   return (
     <div className="capture-pane">
       {run.preview
-        ? <ReviewPane preview={run.preview} running={run.running} cancelling={run.cancelling} onBack={run.back} onCreate={() => void run.run()} onCancel={() => void run.cancel()} t={t} />
+        ? <ReviewPane preview={run.preview} running={run.running} cancelling={run.cancelling} progress={run.progress} onBack={run.back} onCreate={() => void run.run()} onCancel={() => void run.cancel()} t={t} />
         : <SelectionBasket
           items={selection.items} sqlitePath={capture.sqlitePath} reviewing={run.reviewing} blocked={!storages.storageId}
           onSqliteChange={capture.setSqlitePath} onRemove={selection.remove} onClear={selection.clear} onReview={() => void run.review()} t={t}
@@ -37,7 +37,7 @@ function Feedback({ run, t }: { run: CaptureRun; t: Translate }) {
   if (!run.result && !run.failure) return null;
   return (
     <div className="backup-feedback">
-      {run.result && <p className="backup-feedback__ok" role="status"><Icon name="check" size={16} />{run.result}<button className="icon-button" type="button" onClick={run.dismissResult} {...tip(t("action.close"))}><Icon name="x" size={16} /></button></p>}
+      {run.result && <CaptureOutcome result={run.result} onDismiss={run.dismissResult} t={t} />}
       {run.failure && <OperationFailureNotice message={run.failure} safe="captureFailureSafe" changed="captureFailureChanged" t={t} />}
     </div>
   );

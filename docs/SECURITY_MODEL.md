@@ -192,6 +192,16 @@ inspection after decryption and before a restore destination is published.
   it refuses a request without the acknowledgement, and when a fetched
   fingerprint was confirmed it must be the fingerprint of exactly the key
   being pinned (`host_key_fingerprint_mismatch` otherwise).
+- Guided enrollment (ADR 0022) starts that retrieval by itself once a typed
+  address parses, still without any credential and still pinning nothing;
+  the explicit "Confirm fingerprint" act replaces the checkbox and is
+  withdrawn on every change. Local suggestions read only public data: up to
+  64 regular `*.pub` files of at most 16 KiB in `~/.ssh` (symlinks skipped,
+  ed25519 and ECDSA only) and at most 256 KiB of `~/.ssh/config`, of which
+  only `Host` with one concrete name, `HostName`, `User`, `Port` and the
+  first `IdentityFile` are taken. `Include` and `Match` are not followed,
+  nothing in the file runs, and proxied hosts are shown as unsupported. Both
+  are desktop-only and never reach MCP.
 - Later fingerprint changes fail closed and require a separate re-enrollment
   workflow; no accept-new fallback in scheduled jobs.
 - Use timeouts, keepalive, cancellation, output caps, and strict argument
@@ -561,6 +571,21 @@ clears that acknowledgement.
 - The desktop and MCP `backup_status` are read-only, contact no server, and
   expose no path, host secret or credential reference: only IDs, times, sizes,
   run states and typed failure codes.
+
+### Capture runs (ADR 0023)
+
+- The archive stream has no total time limit but stops after 5 minutes without
+  a byte, and stays cancellable; probes keep their short limits.
+- Remote `tar` stderr is untrusted text: at most 64 KiB is kept, each line is
+  classified by fixed suffixes, paths and reasons are length-capped and lose
+  control characters, and at most 200 warnings are stored. Only exit 0 or 1
+  complete an archive; the archive is still inspected, encrypted, verified and
+  signed exactly as before. Warnings never make a backup look clean: they are
+  stored beside it, counted in the journal and shown everywhere.
+- A staging run's payload key ids are persisted as soon as each key exists, so
+  an interrupted run's keys are deleted from the OS store and its partial
+  ciphertext removed at the next capture or desktop start. Recovery runs only
+  while holding the repository lock, so it can never touch a live run.
 
 ### Server report (ADR 0020)
 

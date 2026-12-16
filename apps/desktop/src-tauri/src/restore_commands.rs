@@ -59,7 +59,7 @@ fn list_blocking(
     root: PathBuf,
     repository_id: String,
 ) -> Result<Vec<BackupSummary>, RestoreFailure> {
-    let (repository, identity) = resolve_repository(&root, &repository_id)?;
+    let (repository, identity) = resolve_repository_for_reading(&root, &repository_id)?;
     repository
         .backup_catalog(&identity)
         .map(|catalog| catalog.entries.iter().map(BackupSummary::from).collect())
@@ -78,6 +78,32 @@ pub(crate) fn resolve_repository(
         .ok_or_else(RestoreFailure::rejected)?;
     let repository = LocalRepository::open(&registration.path, repository_id)
         .map_err(|_| RestoreFailure::storage())?;
+    let identity = verification_identity(root, &repository)?;
+    Ok((repository, identity))
+}
+
+/// Like [`resolve_repository`], for reading lists and journals only: no lock is taken, so it
+/// works while a backup runs (ADR 0023). Nothing that writes may use it.
+pub(crate) fn resolve_repository_for_reading(
+    root: &Path,
+    repository_id: &str,
+) -> Result<(LocalRepository, VerificationIdentity), RestoreFailure> {
+    let repository_id =
+        RepositoryId::parse(repository_id).map_err(|_| RestoreFailure::rejected())?;
+    let registration = RepositoryStore::at(root.join("repositories"))
+        .get(&repository_id)
+        .map_err(|_| RestoreFailure::storage())?
+        .ok_or_else(RestoreFailure::rejected)?;
+    let repository = LocalRepository::open_for_reading(&registration.path, repository_id)
+        .map_err(|_| RestoreFailure::storage())?;
+    let identity = verification_identity(root, &repository)?;
+    Ok((repository, identity))
+}
+
+fn verification_identity(
+    root: &Path,
+    repository: &LocalRepository,
+) -> Result<VerificationIdentity, RestoreFailure> {
     let portable = repository
         .trusted_verification_key()
         .map_err(|_| RestoreFailure::storage())?
@@ -86,11 +112,10 @@ pub(crate) fn resolve_repository(
             key_id: key.key_id,
             public_key_base64: key.public_key_base64,
         });
-    let identity = SigningIdentityManager::open(root.join("node"))
+    SigningIdentityManager::open(root.join("node"))
         .map_err(|_| RestoreFailure::storage())?
         .load_verifier(&OsCredentialStore, portable.as_ref())
-        .map_err(|_| RestoreFailure::rejected())?;
-    Ok((repository, identity))
+        .map_err(|_| RestoreFailure::rejected())
 }
 
 impl RestoreFailure {

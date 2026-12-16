@@ -25,7 +25,7 @@ describe("server page", () => {
       { repositoryId: "repo-2", label: "Archive 2", path: "D:/two", recoveryReady: true },
     ]);
     commands.listDockerContainers.mockResolvedValue([]);
-    commands.runCaptureSelection.mockResolvedValue({ backupId: "backup-1" });
+    commands.runCaptureSelection.mockResolvedValue({ backupId: "backup-1", warnings: { total: 0, warnings: [] } });
     commands.cancelJob.mockResolvedValue(true);
     commands.getServerReport.mockReturnValue(new Promise(() => undefined));
     commands.previewCaptureSelection.mockResolvedValue({
@@ -62,6 +62,24 @@ describe("server page", () => {
     await vi.waitFor(() => expect(sealed).toHaveBeenCalledOnce());
     expect(commands.runCaptureSelection).toHaveBeenCalledWith(expect.objectContaining({ confirmation: "CREATE BACKUP FOR server-1 IN repo-1 abcdef123456" }));
     expect(container.textContent).toContain("captureSealed");
+  });
+
+  it("marks a backup with warnings and lists what the server could not read cleanly", async () => {
+    commands.runCaptureSelection.mockResolvedValue({ backupId: "backup-2", warnings: { total: 3, warnings: [
+      { kind: "changed", path: "srv/app/app.log" }, { kind: "unreadable", path: "srv/app/key.pem", reason: "Permission denied" },
+    ] } });
+    await render();
+    await pick();
+    await vi.waitFor(() => expect(button("backupReview").disabled).toBe(false));
+    await act(async () => button("backupReview").click());
+    await vi.waitFor(() => expect(button("backupCreate")).toBeDefined());
+    await act(async () => button("backupCreate").click());
+    const block = await vi.waitFor(() => { const found = container.querySelector(".capture-warnings"); if (!found) throw new Error("no warnings"); return found; });
+    expect(block.textContent).toContain("captureSealedWarnings");
+    expect([...block.querySelectorAll(".warning-list li")].map((item) => item.textContent)).toEqual([
+      "srv/app/app.logwarningChanged", "srv/app/key.pemwarningUnreadable", "+1 warningsMore",
+    ]);
+    expect(container.querySelector(".backup-feedback__ok")).toBeNull();
   });
 
   it("locks the tree while a backup runs and sends one cancellation", async () => {

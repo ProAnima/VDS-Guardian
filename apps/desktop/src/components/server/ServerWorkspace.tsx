@@ -7,6 +7,7 @@ import { ExplorerTree } from "../explorer/ExplorerTree";
 import { RestorePanel } from "../RestorePanel";
 import { Icon } from "../Icon";
 import { CapturePane } from "./CapturePane";
+import { ServerHistory } from "./ServerHistory";
 import { ServerOverview } from "./ServerOverview";
 import { serverTabs, tabId, type ServerTab } from "./server-tabs";
 import { ServerTabs } from "./ServerTabs";
@@ -43,7 +44,7 @@ export function ServerWorkspace({ profile, tab: requested, request, revision, on
       <ServerTabs profileId={profile.profileId} tab={tab} onSelect={show} t={t} />
       <div className="server-page__body" data-capturing={capturing || undefined}>
         {serverTabs.filter((item) => visited.has(item.id)).map((item) => (
-          <div key={item.id} id={tabId(profile.profileId, item.id)} className="server-page__panel" role="tabpanel" inert={capture.run.running && item.id !== "backups"} aria-labelledby={`${tabId(profile.profileId, item.id)}-tab`} hidden={item.id !== tab}>
+          <div key={item.id} id={tabId(profile.profileId, item.id)} className="server-page__panel" role="tabpanel" inert={capture.run.running && (item.id === "files" || item.id === "docker")} aria-labelledby={`${tabId(profile.profileId, item.id)}-tab`} hidden={item.id !== tab}>
             {panel(item.id, profile, selection, revision, t)}
           </div>
         ))}
@@ -58,5 +59,6 @@ export function ServerWorkspace({ profile, tab: requested, request, revision, on
 function panel(tab: ServerTab, profile: SshProfileSummary, selection: BackupItems, revision: number, t: Translate): ReactNode {
   if (tab === "overview") return <ServerOverview profileId={profile.profileId} t={t} />;
   if (tab === "backups") return <RestorePanel profileId={profile.profileId} refreshKey={revision} t={t} />;
+  if (tab === "history") return <ServerHistory profileId={profile.profileId} revision={revision} t={t} />;
   return <ExplorerTree profileId={profile.profileId} section={tab} items={selection.items} onTogglePath={selection.togglePath} onSetDocker={selection.setDocker} t={t} />;
 }

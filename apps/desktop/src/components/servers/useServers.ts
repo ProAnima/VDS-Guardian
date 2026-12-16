@@ -50,7 +50,8 @@ function useServerEnrollment(t: Translate, onEnrolled: (profile: SshProfileSumma
     if (!acknowledged || working || !hasTauriRuntime()) return;
     setWorking(true); setFailure(undefined);
     try {
-      const profile = await enrollSshProfile({ ...form, hostKeyConfirmed: acknowledged, confirmedFingerprint });
+      // The name is optional: an unnamed server is called by its host.
+      const profile = await enrollSshProfile({ ...form, label: form.label.trim() || form.host, hostKeyConfirmed: acknowledged, confirmedFingerprint });
       onEnrolled(profile); setForm(initialServerForm); setAcknowledged(false);
       notify({ result: `${t("setupServerCreated")} ${profile.label}` });
     } catch (error) { setFailure(safeErrorText(error, t("setupServerError"))); }

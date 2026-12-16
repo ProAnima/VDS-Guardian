@@ -83,6 +83,19 @@ pub(crate) fn backup_status(config: &ServerConfig) -> Result<FleetBackupStatus, 
     })
 }
 
+/** The registered storage, opened for reading only (no lock), or `not_found`. */
+pub(super) fn open_registered(
+    config: &ServerConfig,
+    repository_id: &RepositoryId,
+) -> Result<LocalRepository, DiscoveryFailure> {
+    let registration = RepositoryStore::at(&config.repositories_dir)
+        .get(repository_id)
+        .map_err(|_| DiscoveryFailure::storage())?
+        .ok_or_else(DiscoveryFailure::not_found)?;
+    LocalRepository::open_for_reading(&registration.path, repository_id.clone())
+        .map_err(|_| DiscoveryFailure::storage())
+}
+
 fn read_repository(
     config: &ServerConfig,
     repository_id: &RepositoryId,
@@ -91,7 +104,7 @@ fn read_repository(
         .get(repository_id)
         .map_err(|_| DiscoveryFailure::storage())?
         .ok_or_else(DiscoveryFailure::not_found)?;
-    let repository = LocalRepository::open(&registration.path, repository_id.clone())
+    let repository = LocalRepository::open_for_reading(&registration.path, repository_id.clone())
         .map_err(|_| DiscoveryFailure::storage())?;
     let portable = repository
         .trusted_verification_key()

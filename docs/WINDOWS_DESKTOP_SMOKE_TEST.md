@@ -38,11 +38,11 @@ with the same-commit CI and clean-room drill evidence.
    recovery** if it does not). Under **Recovery bundle**, export with two
    matching passphrase entries, then store that bundle outside the repository
    directory.
-3. Open **Servers** → **Add server**. Enter the name, address, port, and SSH
-   user, then **Fetch the server's host key**. Compare the displayed
+3. Open **Servers** → **Add server**. Type `user@host` (add `:port` if it
+   is not 22); the server's key is fetched by itself. Compare the displayed
    `SHA256:` fingerprint with the independently obtained one; stop if they
-   differ. Choose **SSH key** mode and the key file, tick the fingerprint
-   acknowledgement, and **Add and verify server**. Confirm the success message
+   differ. Choose **SSH key** and the key (keys from `~/.ssh` are listed),
+   press **Confirm fingerprint**, and **Add and verify server**. Confirm the success message
    reports SSH and `tar.zstd` capture verified and the server row shows the
    SSH-key login method. If password login is in release scope, repeat with
    **Login password** mode for a second disposable account and confirm its row
