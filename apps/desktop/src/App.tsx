@@ -4,8 +4,10 @@ import { AppSidebar } from "./components/AppSidebar";
 import { CloseGuard } from "./components/CloseGuard";
 import { RestorePanel } from "./components/RestorePanel";
 import { ServersPanel } from "./components/ServersPanel";
-import { SettingsDrawer, type SettingsTarget } from "./components/SettingsDrawer";
+import { ConsentPrompt } from "./components/settings/ConsentPrompt";
+import { SettingsDrawer, type SettingsTarget } from "./components/settings/SettingsDrawer";
 import { TooltipLayer } from "./components/TooltipLayer";
+import { useAppSettings, useUpdate } from "./shared/useAppSettings";
 import { usePreferences } from "./shared/usePreferences";
 
 export type ViewId = "servers" | "restore";
@@ -28,6 +30,8 @@ export function App() {
   const preferences = usePreferences();
   const { t } = preferences;
   const { view, visits, show } = useViews();
+  const app = useAppSettings();
+  const update = useUpdate();
   const [settings, setSettings] = useState<{ target?: SettingsTarget }>();
   // Bumped whenever protection, storages or backups change, so every view re-reads them.
   const [revision, setRevision] = useState(0);
@@ -42,12 +46,13 @@ export function App() {
     <div className="app-frame">
       <AppSidebar t={t} activeView={view} onNavigate={show} settingsOpen={Boolean(settings)} onSettings={() => setSettings({})} />
       <div className="app-workspace">
-        <AppHeader preferences={preferences} />
+        <AppHeader preferences={preferences} update={update} />
         {viewIds.filter((id) => visits[id] > 0).map((id) => (
           <div className="view-host" hidden={view !== id} key={id}>{content[id]()}</div>
         ))}
       </div>
-      {settings && <SettingsDrawer target={settings.target} revision={revision} onChanged={changed} onClose={() => setSettings(undefined)} t={t} />}
+      {settings && <SettingsDrawer target={settings.target} revision={revision} onChanged={changed} onClose={() => setSettings(undefined)} preferences={preferences} app={app} update={update} />}
+      <ConsentPrompt app={app} t={t} />
       <CloseGuard t={t} />
       <TooltipLayer />
     </div>

@@ -28,3 +28,5 @@ Write a new record only for a security, format, protocol or hard-to-reverse choi
 - [0022](0022-guided-server-enrollment.md) — Guided server enrollment
 - [0023](0023-trustworthy-capture-runs.md) — Trustworthy capture runs
 - [0024](0024-remote-file-operations.md) — Remote file operations
+- [0025](0025-updates-statistics-and-feedback-through-hub.md) — Updates, statistics and feedback through ProAnima Hub
+- [0026](0026-connecting-ai-assistants.md) — Connecting AI assistants

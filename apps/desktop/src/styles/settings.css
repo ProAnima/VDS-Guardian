@@ -1,0 +1,50 @@
+/* Settings, About, feedback, the statistics question and the update notice (ADR 0025, 0026). */
+.settings-nav { align-self: center; margin: 2px auto 4px; }
+.settings-nav button { padding: 6px 12px; }
+.settings-title { margin: 6px 2px 2px; color: var(--text); font-size: .86rem; font-weight: 700; }
+.settings-group { display: grid; gap: 8px; }
+.setting-row { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font-size: .78rem; }
+.setting-row > span { display: grid; gap: 3px; }
+.setting-row small { color: var(--text-muted); font-size: .7rem; line-height: 1.4; }
+.setting-row select { max-width: 180px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text); background: var(--surface); font: inherit; }
+.setting-row--stack { flex-wrap: wrap; }
+.settings-note { display: flex; gap: 8px; margin: 0; padding: 0 2px; color: var(--text-secondary); font-size: .74rem; line-height: 1.5; }
+.settings-note svg { flex: none; margin-top: 2px; color: var(--text-muted); }
+.settings-note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-muted); }
+.settings-error, .settings-ok { margin: 0; font-size: .72rem; line-height: 1.5; }
+.settings-error { color: var(--danger); }
+.settings-ok { color: var(--success); }
+
+.assistant-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.assistant-row { display: grid; gap: 6px; padding: 8px 8px 8px 12px; border-radius: var(--radius-sm); background: var(--surface); }
+.assistant-row__head { display: flex; align-items: center; gap: 10px; font-size: .78rem; }
+.assistant-row__head small { color: var(--text-muted); font-size: .7rem; }
+.assistant-row[data-connected] .assistant-row__head small { color: var(--success); }
+.assistant-row__head .button { min-height: 30px; margin-inline-start: auto; padding: 0 12px; font-size: .72rem; }
+.assistant-row__files { display: grid; gap: 2px; color: var(--text-muted); font-size: .68rem; }
+.assistant-row__files code { overflow-wrap: anywhere; color: var(--text-secondary); font: .68rem var(--font-mono); }
+
+.about-head { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface); }
+.about-head > div { display: grid; gap: 2px; }
+.about-head strong { font-size: .9rem; }
+.about-head small { color: var(--text-muted); font-size: .7rem; }
+.about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 0 4px; }
+.about-links .text-button { margin: 0; min-height: 28px; }
+.feedback { display: grid; gap: 8px; margin-top: 6px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface); }
+.feedback strong { font-size: .8rem; }
+.feedback textarea, .feedback input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text); background: var(--bg-elevated); font: .76rem var(--font-sans, inherit); resize: vertical; }
+.feedback small { color: var(--text-muted); font-size: .68rem; }
+.feedback .button { justify-self: end; }
+
+.consent { position: fixed; inset-block-end: 18px; inset-inline-end: 18px; z-index: 20; display: grid; gap: 8px; width: min(380px, calc(100% - 36px)); padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--bg-elevated); box-shadow: var(--shadow); }
+.consent strong { font-size: .86rem; }
+.consent p { margin: 0; color: var(--text-secondary); font-size: .74rem; line-height: 1.5; }
+.consent .consent__what { color: var(--text-muted); font-size: .7rem; }
+.consent .consent__error { color: var(--danger); }
+.consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.consent__actions .button { justify-content: center; }
+
+.update-notice { display: inline-flex; height: 26px; align-items: center; gap: 6px; margin-inline-end: auto; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
+.update-notice:disabled { cursor: progress; }
+.update-notice[data-failed] { color: var(--danger); background: transparent; border-color: var(--border-soft); }
+.setting-row small[data-failed] { color: var(--danger); }

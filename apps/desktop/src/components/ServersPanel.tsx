@@ -3,7 +3,7 @@ import type { Translate } from "../i18n";
 import type { SshProfileSummary } from "../shared/commands";
 import type { ServerTab } from "./server/server-tabs";
 import { ServerWorkspace } from "./server/ServerWorkspace";
-import type { SettingsTarget } from "./SettingsDrawer";
+import type { SettingsTarget } from "./settings/SettingsDrawer";
 import { SshProfilePanel } from "./SshProfilePanel";
 
 interface ServersPanelProps {

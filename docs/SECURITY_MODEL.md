@@ -155,6 +155,14 @@
 - Delete is dry-run first and runs only when a fresh server-side count equals the confirmed preview; it stays on one filesystem and refuses `/`, top-level system folders, and anything under `/proc`, `/sys`, `/dev`.
 - Every operation is recorded in `audit/file-operations.jsonl`.
 
+### Hub, updates and assistants
+
+- The desktop contacts only `https://hub.proanima.net` (and GitHub release files for updates) over TLS with platform certificate checks and a 10-second limit; failures are silent and never retried in a loop (ADR 0025).
+- Statistics are off until the person answers yes; events carry only install id, version, OS, architecture and channel, never a server, path, address, file or backup name; turning them off drops the queue and the install id (ADR 0025).
+- An update installs only when its minisign signature matches the public key built into the app; with no key, updates are off; installing is refused while a job runs; the private key never enters the repository (ADR 0025).
+- Feedback is sent only by the Send button and carries the text, an optional reply address and version, OS, architecture, language and screen (ADR 0025).
+- Connecting an assistant writes one `vds-guardian` entry (and a skill) into that assistant's configuration only after the person presses Connect for it; other entries stay, the previous file is kept as a backup, the write is atomic, and Disconnect removes exactly what was added (ADR 0026).
+
 ### UI and local API
 
 - Tauri capabilities are allowlisted; no generic shell or filesystem plugin reaches the WebView.

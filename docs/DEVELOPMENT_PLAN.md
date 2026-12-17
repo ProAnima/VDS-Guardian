@@ -23,19 +23,26 @@ and Windows CI:
   overwriting (ADR 0024; branch `feat/file-manager`).
 - **Recovery on a clean machine** from the offline recovery bundle.
 - **Interfaces.** Desktop in eleven languages; read-only and capture tools over
-  MCP (ADR 0012).
+  MCP (ADR 0012), bundled with the installer and connected to Claude Code,
+  Claude Desktop, Codex, Cursor or VS Code from Settings (ADR 0026).
+- **Settings and About.** Studio section order, signed updates through the hub
+  with a stable and a beta channel, opt-in statistics, feedback, About with
+  links and "Copy details" (ADR 0025).
 
 ## Before production (1.0)
 
 1. **Signed installers.** Windows Authenticode and Linux packages from a tagged
    build, with `SHA256SUMS` (ADR 0014, `RELEASE_SIGNING.md`). Needs the
    studio's signing certificate.
-2. **Updates.** In-app update check and install from signed release metadata;
-   never `git pull` in an installed app.
-3. **About and legal.** Version, licences (`THIRD-PARTY-NOTICES.md`), links;
-   the studio's settings layout and a first-run path.
-4. **Statistics and feedback.** Only through ProAnima Hub and only after
-   explicit consent; off by default.
+2. **Updates.** Built (ADR 0025); needs the studio's updater key pair: the
+   public key in `tauri.conf.json`, the private key and its password as the
+   `TAURI_SIGNING_PRIVATE_KEY*` release secrets. A release refuses to build
+   without it.
+3. **Hub project.** `vds-guardian` exists in ProAnima Hub (created in its
+   console); until then events and update checks get `project.unknown` and
+   are dropped quietly.
+4. **First-run tour** of the main window; the statistics question is already
+   asked once on first start.
 5. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
    against a disposable server with the signed candidate, and the same on
    Linux.

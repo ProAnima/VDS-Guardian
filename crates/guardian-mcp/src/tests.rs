@@ -32,6 +32,33 @@ fn excluded_tools_stay_excluded() {
     }
 }
 
+#[test]
+fn every_tool_says_whether_it_changes_anything() {
+    // An assistant decides what to ask the person about from these hints (ADR 0026).
+    let tools = GuardianMcpServer::tool_router().list_all();
+    for tool in &tools {
+        let hints = tool.annotations.as_ref();
+        assert!(
+            hints.and_then(|hints| hints.read_only_hint).is_some(),
+            "{} has no read-only hint",
+            tool.name
+        );
+        let changes = hints.and_then(|hints| hints.read_only_hint) == Some(false);
+        assert_eq!(
+            changes,
+            tool.name.starts_with("execute_")
+                || ["run_capture", "cancel_job"].contains(&tool.name.as_ref()),
+            "{}",
+            tool.name
+        );
+    }
+    let deploy = tools
+        .iter()
+        .find(|tool| tool.name == "execute_deploy")
+        .and_then(|tool| tool.annotations.as_ref());
+    assert_eq!(deploy.and_then(|hints| hints.destructive_hint), Some(true));
+}
+
 #[derive(Default, Clone)]
 struct TestClient;
 impl ClientHandler for TestClient {}
@@ -65,6 +92,12 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
     });
 
     let client = TestClient.serve(client_transport).await?;
+    assert_eq!(
+        client
+            .peer_info()
+            .map(|info| info.server_info.name.as_str()),
+        Some("vds-guardian")
+    );
     let tools = client.list_all_tools().await?;
     let names: Vec<&str> = tools.iter().map(|tool| tool.name.as_ref()).collect();
     for expected in [
