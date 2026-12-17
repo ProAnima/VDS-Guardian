@@ -336,6 +336,12 @@ an ADR.
   Open: an end-to-end check that killing the desktop mid-capture is recovered
   on the next start (covered by unit tests, not by the drill).
 
+- Remote file manager (ADR 0024, 2026-12-16): download, upload, new folder,
+  rename and dry-run-first delete on the Files tab, never overwriting on
+  either side, recorded locally, not exposed through MCP. Deploy and restore
+  push streams lost the same 15-minute cap. The drill exercises every
+  operation and its conflicts against a real `sshd`.
+
 ### 5. Prove the release in a clean room
 
 - Run the compiled SSH, repository, encryption, capture, and restore/deploy

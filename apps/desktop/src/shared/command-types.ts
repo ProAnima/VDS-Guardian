@@ -53,3 +53,9 @@ export interface ScannedHostKey {
   /** Standard OpenSSH SHA-256 fingerprint, comparable with a provider panel or `ssh-keygen -l`. */
   fingerprint: string;
 }
+
+// The file manager (ADR 0024).
+/** What a deletion would remove, counted on the server; the deletion runs only if a fresh count matches. */
+export interface DeletePreview { entries: number; kib: number; }
+export interface TransferRequest { profileId: string; folder: string; names: string[]; localPaths: string[]; runId: string; }
+export interface TransferSummary { items: string[]; skipped: string[]; warnings: CaptureWarnings; }

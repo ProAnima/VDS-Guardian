@@ -14,6 +14,7 @@ mod deploy;
 mod docker;
 mod embedded_database;
 mod enroll_profile;
+mod file_ops;
 mod fleet;
 mod history;
 mod host_trust;
@@ -75,6 +76,10 @@ pub use embedded_database::{
 pub use enroll_profile::{
     EnrollProfileError, EnrollProfileUseCase, EnrollVerifiedProfileError,
     EnrollVerifiedProfileUseCase,
+};
+pub use file_ops::{
+    DeletePreview, FileOperationError, FileOperationKind, FileOperationOutcome,
+    FileOperationRecord, RemoteName, deletion_allowed, operation_path, split_path,
 };
 pub use fleet::{
     BackupOutcome, FleetBackupStatus, LastBackup, RECENT_OUTCOMES, RepositoryCatalogState,

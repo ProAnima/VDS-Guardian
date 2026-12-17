@@ -2,6 +2,7 @@
 //! zstd payloads (for example a database snapshot).
 
 mod cancellation;
+mod local_transfer;
 mod writer;
 mod zstd_file;
 
@@ -17,6 +18,7 @@ use std::{
 use tar::Archive;
 use thiserror::Error;
 
+pub use local_transfer::{PackReport, TransferError, pack_local, place_download};
 pub use writer::{ArchiveWriteError, TarZstdWriter};
 pub use zstd_file::{
     ZstdFileInspector, decompress_zstd_file, decompress_zstd_file_with_cancellation,
@@ -131,7 +133,7 @@ pub fn extract_tar_zstd(
     destination: &Path,
     limits: ArchiveLimits,
 ) -> Result<ArchiveInspection, ArchiveError> {
-    extract_tar_zstd_inner(source, destination, limits, None)
+    extract_tar_zstd_inner(source, destination, limits, None, None)
 }
 
 pub fn extract_tar_zstd_with_cancellation(
@@ -140,7 +142,27 @@ pub fn extract_tar_zstd_with_cancellation(
     limits: ArchiveLimits,
     cancellation: &CancellationHandle,
 ) -> Result<ArchiveInspection, ArchiveError> {
-    extract_tar_zstd_inner(source, destination, limits, Some(cancellation))
+    extract_tar_zstd_inner(source, destination, limits, Some(cancellation), None)
+}
+
+/// Like [`extract_tar_zstd_with_cancellation`] for a file download (ADR 0024): symlinks, hard
+/// links and special files are skipped and their paths returned instead of failing the archive.
+/// Every other rule (paths, limits, a new empty destination) is the same.
+pub fn extract_download(
+    source: impl Read,
+    destination: &Path,
+    limits: ArchiveLimits,
+    cancellation: &CancellationHandle,
+) -> Result<(ArchiveInspection, Vec<String>), ArchiveError> {
+    let mut skipped = Vec::new();
+    let inspection = extract_tar_zstd_inner(
+        source,
+        destination,
+        limits,
+        Some(cancellation),
+        Some(&mut skipped),
+    )?;
+    Ok((inspection, skipped))
 }
 
 fn extract_tar_zstd_inner(
@@ -148,10 +170,11 @@ fn extract_tar_zstd_inner(
     destination: &Path,
     limits: ArchiveLimits,
     cancellation: Option<&CancellationHandle>,
+    skipped: Option<&mut Vec<String>>,
 ) -> Result<ArchiveInspection, ArchiveError> {
     check_cancellation(cancellation)?;
     fs::create_dir(destination).map_err(|_| ArchiveError::Invalid)?;
-    let result = extract_new_tar_zstd(source, destination, limits, cancellation);
+    let result = extract_new_tar_zstd(source, destination, limits, cancellation, skipped);
     if result.is_err() {
         let _ = fs::remove_dir_all(destination);
     }
@@ -163,6 +186,7 @@ fn extract_new_tar_zstd(
     destination: &Path,
     limits: ArchiveLimits,
     cancellation: Option<&CancellationHandle>,
+    mut skipped: Option<&mut Vec<String>>,
 ) -> Result<ArchiveInspection, ArchiveError> {
     let mut source = bounded_zstd_reader_inner(source, limits.max_expanded_bytes, cancellation)?;
     let mut inspection = ArchiveInspection {
@@ -180,10 +204,13 @@ fn extract_new_tar_zstd(
             check_cancellation(cancellation)?;
             extract_entry(
                 entry.map_err(|error| map_read(error, cancellation))?,
-                destination,
-                limits,
+                Target {
+                    destination,
+                    limits,
+                    cancellation,
+                },
                 &mut inspection,
-                cancellation,
+                skipped.as_deref_mut(),
             )?;
         }
     }
@@ -192,17 +219,40 @@ fn extract_new_tar_zstd(
     Ok(inspection)
 }
 
+/// Where and within which limits an archive is extracted.
+#[derive(Clone, Copy)]
+struct Target<'a> {
+    destination: &'a Path,
+    limits: ArchiveLimits,
+    cancellation: Option<&'a CancellationHandle>,
+}
+
 fn extract_entry<R: Read>(
     mut entry: tar::Entry<'_, R>,
-    destination: &Path,
-    limits: ArchiveLimits,
+    target: Target<'_>,
     inspection: &mut ArchiveInspection,
-    cancellation: Option<&CancellationHandle>,
+    skipped: Option<&mut Vec<String>>,
 ) -> Result<(), ArchiveError> {
+    let Target {
+        destination,
+        limits,
+        cancellation,
+    } = target;
     check_cancellation(cancellation)?;
     let header = entry.header();
     let raw_path = entry.path().map_err(|_| ArchiveError::UnsafePath)?;
     let path = parse_entry_path(&raw_path, header.entry_type().is_dir())?;
+    let kind = header.entry_type();
+    if !kind.is_dir() && !kind.is_file() {
+        // Only a download may leave links and special files out; everything else refuses them.
+        return match skipped {
+            Some(skipped) if skipped.len() < 10_000 => {
+                skipped.push(path.as_str().to_owned());
+                Ok(())
+            }
+            _ => Err(ArchiveError::UnsupportedEntryType),
+        };
+    }
     inspection.entries = inspection
         .entries
         .checked_add(1)

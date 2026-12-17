@@ -162,7 +162,12 @@ deletion; only the setup steps still open appear above the list. A server's
 name opens its page with the tabs Overview (the on-demand `server_report`,
 ADR 0020), Files, Docker, Backups (the restore workspace filtered to this
 server) and History (`run_history`: every capture run with its outcome,
-duration, failure reason and capture warnings; ADR 0023); Back up opens Files. Restore is the second view, for every backup.
+duration, failure reason and capture warnings; ADR 0023); Back up opens Files.
+The Files tab is also a file manager (ADR 0024): download and upload as
+cancellable `transfer-progress` jobs, new folder, rename, and a
+dry-run-first delete, each through fixed remote commands in `guardian-ssh`
+(`remote_files`, `transfer`), the hardened extractor and the local packer in
+`guardian-archive`, and recorded in `audit/file-operations.jsonl`. Restore is the second view, for every backup.
 The Settings drawer holds signing ("protection"), repository storage, and the
 recovery bundle export/import. This keeps
 infrastructure prerequisites out of the routine server management path without

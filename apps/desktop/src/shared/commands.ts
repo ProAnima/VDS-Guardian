@@ -143,7 +143,7 @@ export interface ReplacementResult {
 export interface DockerMountSummary { kind: "bind" | "volume" | "tmpfs"; destination: string; capturablePath?: string; }
 export interface DockerContainerSummary { id: string; name: string; composeProject?: string; state: "created" | "running" | "paused" | "restarting" | "exited" | "dead"; mounts: DockerMountSummary[]; }
 export type * from "./command-types";
-import type { CaptureJobSummary, CaptureProgress, CaptureRun, CaptureWarnings, LocalSshKey, ScannedHostKey, ServerReport, SshConfigHost, SshEnrollment } from "./command-types";
+import type { CaptureJobSummary, CaptureProgress, CaptureRun, CaptureWarnings, DeletePreview, LocalSshKey, ScannedHostKey, ServerReport, SshConfigHost, SshEnrollment, TransferRequest, TransferSummary } from "./command-types";
 export interface DockerCommandFailure { code: string; message: string; remediation: string; }
 export type RemoteEntryKind = "directory" | "regular_file" | "symlink" | "other";
 export interface RemoteBrowseEntry { name: string; absolutePath: string; kind: RemoteEntryKind; size?: number; modifiedAt?: string; selectable: boolean; unavailableReason?: "symlink" | "special_file"; }
@@ -238,6 +238,13 @@ export function onCaptureProgress(handler: (progress: CaptureProgress) => void):
 /** The window was asked to close while a backup runs; the app stays open until the page decides. */
 export function onCloseWhileRunning(handler: () => void): () => void { return subscribe<null>("close-while-running", () => handler()); }
 export async function cancelAllAndExit(): Promise<void> { requireTauriRuntime(); await invoke("cancel_all_and_exit"); }
+export async function createRemoteFolder(profileId: string, folder: string, name: string): Promise<void> { requireTauriRuntime(); await invoke("create_remote_folder", { profileId, folder, name }); }
+export async function renameRemoteItem(profileId: string, path: string, newName: string): Promise<void> { requireTauriRuntime(); await invoke("rename_remote_item", { profileId, path, newName }); }
+export async function previewRemoteDelete(profileId: string, path: string): Promise<DeletePreview> { requireTauriRuntime(); return invoke<DeletePreview>("preview_remote_delete", { profileId, path }); }
+export async function deleteRemoteItem(profileId: string, path: string, confirmed: DeletePreview): Promise<void> { requireTauriRuntime(); await invoke("delete_remote_item", { profileId, path, confirmed }); }
+export async function downloadRemoteItems(request: TransferRequest): Promise<TransferSummary> { requireTauriRuntime(); return invoke<TransferSummary>("download_remote_items", { request }); }
+export async function uploadLocalItems(request: TransferRequest): Promise<TransferSummary> { requireTauriRuntime(); return invoke<TransferSummary>("upload_local_items", { request }); }
+export function onTransferProgress(handler: (progress: CaptureProgress) => void): () => void { return subscribe<CaptureProgress>("transfer-progress", handler); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
 export async function getBackupStatus(): Promise<FleetBackupStatus> { if (!hasTauriRuntime()) return { checkedAt: "", servers: [], repositories: [] }; return invoke<FleetBackupStatus>("backup_status"); }
 export async function localSshKeys(): Promise<LocalSshKey[]> { if (!hasTauriRuntime()) return []; return invoke<LocalSshKey[]>("local_ssh_keys"); }
@@ -265,6 +272,8 @@ export async function pickRecoveryBundlePath(): Promise<string | undefined> {
   return typeof selected === "string" ? selected : undefined;
 }
 export async function pickRecoveryBundleInput(): Promise<string | undefined> { return pickPath({ directory: false }); }
+export async function pickLocalFolder(): Promise<string | undefined> { return pickPath({ directory: true }); }
+export async function pickLocalFiles(): Promise<string[]> { if (!hasTauriRuntime()) return []; const selected = await open({ multiple: true, directory: false }); return Array.isArray(selected) ? selected : typeof selected === "string" ? [selected] : []; }
 
 function subscribe<T>(event: string, handler: (payload: T) => void): () => void {
   if (!hasTauriRuntime()) return () => undefined;

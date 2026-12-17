@@ -587,6 +587,21 @@ clears that acknowledgement.
   ciphertext removed at the next capture or desktop start. Recovery runs only
   while holding the repository lock, so it can never touch a live run.
 
+### Remote file operations (ADR 0024)
+
+- Download, upload, new folder, rename and delete run as the login account
+  with fixed command shapes; paths are absolute lexical `RemotePath`s, names
+  are single validated segments, and every value is shell-quoted. None of them
+  is exposed through MCP.
+- Downloads are extracted by the hardened extractor into a new hidden folder
+  and then moved in without overwriting; symlinks, hard links and special
+  files are skipped. Uploads never follow local symlinks, normalise modes and
+  land in a temporary folder that is moved in only when no name exists yet.
+- Delete is dry-run first: it runs only when a fresh server-side count equals
+  the confirmed preview, stays on one filesystem, and refuses `/`, top-level
+  system folders and anything under `/proc`, `/sys` and `/dev`.
+- Every operation is recorded locally in `audit/file-operations.jsonl`.
+
 ### Server report (ADR 0020)
 
 - The report runs one constant, read-only `sh` script over the pinned SSH

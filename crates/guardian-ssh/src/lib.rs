@@ -12,11 +12,13 @@ mod process;
 mod push;
 mod remote_browser;
 mod remote_commands;
+mod remote_files;
 mod secret_identity;
 mod server_report;
 mod stream;
 mod tar_diagnostics;
 mod target;
+mod transfer;
 
 pub use adapters::{
     PinnedEmbeddedDatabaseCaptureAdapter, PinnedSshCapabilityProbe, PinnedSshCaptureAdapter,
@@ -33,6 +35,9 @@ pub use openssh::{SystemOpenSsh, TransferProgress};
 pub use probes::RemoteCapabilities;
 pub use push::{PushResult, ReplacementTarget, StagingTarget};
 pub use remote_browser::SshRemoteBrowserAdapter;
+pub use remote_files::{
+    RemoteFileError, create_folder_command, delete_command, delete_preview_command, rename_command,
+};
 pub use secret_identity::{
     SshIdentity, init_password_helper, password_logins_available,
     register_current_executable_as_password_helper, register_password_helper,
@@ -43,6 +48,7 @@ pub use server_report::{
 };
 pub use tar_diagnostics::parse_tar_diagnostics;
 pub use target::{PinnedHost, RemoteCapturePlan, SshUser};
+pub use transfer::{TransferItems, download_command, upload_command};
 
 pub(crate) use error::map_wait_error;
 pub(crate) use openssh::{known_hosts_option, usable_known_hosts_path};
