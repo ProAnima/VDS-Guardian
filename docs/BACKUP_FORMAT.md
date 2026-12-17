@@ -134,5 +134,6 @@ A backup is restorable only when:
 Any ambiguity fails closed. Warning-only backups need an explicit plan policy
 and are visibly distinct from fully consistent backups.
 
-Retention never edits a sealed directory. See `RETENTION.md` for the verified
-inventory, snapshot approval, and whole-directory deletion contract.
+Retention never edits a sealed directory. See `ARCHITECTURE.md` (Retention)
+for the verified inventory, snapshot approval, and whole-directory deletion
+contract.

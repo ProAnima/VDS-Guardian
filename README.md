@@ -19,16 +19,11 @@ filesystem and Docker-backed persistent data, capture an explicit selection,
 store a verified backup on a local or removable disk, and restore it to a new
 destination without a mandatory cloud service.
 
-> **Project status:** Release 0.1 hardening. Pinned SSH capture, encrypted sealed
-> backups with a portable per-repository recovery key, local restore,
-> new-host deploy, optional SQLite snapshots, a guided desktop setup/recovery
-> flow, and
-> an automated clean-room drill (including compiled-CLI recovery import on a
-> clean vault and registry, now passing end-to-end locally and on Linux CI)
-> are implemented foundations. The remaining Release 0.1 blockers include
-> signed Windows/Linux installer artifacts with published checksums and the
-> release-candidate Windows desktop smoke evidence. Do not use the application
-> as a disaster-recovery system until the Release 0.1 exit gate passes.
+> **Project status:** feature-complete for the manual path and verified by the
+> Docker clean-room drill and Linux/Windows CI, but not yet production-ready:
+> signed installers, in-app updates, the About and legal screen, consent-based
+> statistics and feedback, and a release-candidate run on real machines remain.
+> See [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
 
 ## Design goals
 
@@ -212,9 +207,9 @@ directories are not reused or modified by normal application flows.
 Storage isolation limits propagation and operator mistakes; it is not a malware
 scanner and cannot make a backup trustworthy by itself. See
 [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) for the full threat model and
-[`docs/SIGNING_IDENTITY.md`](docs/SIGNING_IDENTITY.md) for the node-key contract.
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#signing-identity) for the node-key contract.
 Retention safety and interrupted-cleanup behavior are specified in
-[`docs/RETENTION.md`](docs/RETENTION.md).
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#retention).
 
 ## Roadmap
 
@@ -223,7 +218,7 @@ The milestone plan, acceptance gates, and definition of done are in
 
 ## Contributing
 
-Read `AGENTS.md`, `CODEX.md`, and `CONTRIBUTING.md` before changing code. Security
+Read `AGENTS.md` and `CONTRIBUTING.md` before changing code. Security
 issues should follow `SECURITY.md` and must not be filed as a public issue —
 report them through a GitHub security advisory instead.
 
