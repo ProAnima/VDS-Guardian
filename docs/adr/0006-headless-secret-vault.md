@@ -16,7 +16,7 @@ not the per-payload AES key ADR 0004 now mandates for every capture — can be
 stored or loaded there today. This gap is already named in
 `docs/adr/0002-secret-and-server-access.md` ("Headless Linux installations
 need a documented Secret Service or encrypted vault fallback before
-unattended scheduling is production-ready") and `docs/SIGNING_IDENTITY.md`,
+unattended scheduling is production-ready") and the signing-identity contract (now in `docs/ARCHITECTURE.md`),
 but neither designs it.
 
 ## Decision

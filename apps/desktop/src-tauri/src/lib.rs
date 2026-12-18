@@ -1,8 +1,15 @@
+mod app_commands;
+mod app_settings;
+mod assistant_files;
+mod assistants;
 mod capture_progress;
 mod deploy_commands;
 mod docker_commands;
+mod file_commands;
 mod history_commands;
 mod host_key_commands;
+mod hub;
+mod hub_commands;
 mod ids;
 mod job_commands;
 mod lifecycle;
@@ -17,6 +24,9 @@ mod repository_commands;
 mod restore_commands;
 mod signing_commands;
 mod status_commands;
+mod transfer_commands;
+mod update_commands;
+mod usage;
 
 use guardian_core::{FoundationStatus, JobRegistry};
 use guardian_signing::{SigningIdentityEnrollment, SigningIdentityFailure, SigningIdentityStatus};
@@ -204,6 +214,81 @@ async fn ssh_config_hosts(app: tauri::AppHandle) -> Vec<local_ssh_commands::Conf
 }
 
 #[tauri::command]
+async fn create_remote_folder(
+    app: tauri::AppHandle,
+    profile_id: String,
+    folder: String,
+    name: String,
+) -> Result<(), file_commands::FileFailure> {
+    let root = file_commands::config_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        file_commands::create_folder(&root, &profile_id, &folder, &name)
+    })
+    .await
+    .map_err(|_| file_commands::FileFailure::new("file_refused"))?
+}
+
+#[tauri::command]
+async fn rename_remote_item(
+    app: tauri::AppHandle,
+    profile_id: String,
+    path: String,
+    new_name: String,
+) -> Result<(), file_commands::FileFailure> {
+    let root = file_commands::config_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        file_commands::rename(&root, &profile_id, &path, &new_name)
+    })
+    .await
+    .map_err(|_| file_commands::FileFailure::new("file_refused"))?
+}
+
+#[tauri::command]
+async fn preview_remote_delete(
+    app: tauri::AppHandle,
+    profile_id: String,
+    path: String,
+) -> Result<guardian_core::DeletePreview, file_commands::FileFailure> {
+    let root = file_commands::config_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        file_commands::delete_preview(&root, &profile_id, &path)
+    })
+    .await
+    .map_err(|_| file_commands::FileFailure::new("file_refused"))?
+}
+
+#[tauri::command]
+async fn delete_remote_item(
+    app: tauri::AppHandle,
+    profile_id: String,
+    path: String,
+    confirmed: guardian_core::DeletePreview,
+) -> Result<(), file_commands::FileFailure> {
+    let root = file_commands::config_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        file_commands::delete(&root, &profile_id, &path, confirmed)
+    })
+    .await
+    .map_err(|_| file_commands::FileFailure::new("file_refused"))?
+}
+
+#[tauri::command]
+async fn download_remote_items(
+    app: tauri::AppHandle,
+    request: transfer_commands::TransferRequest,
+) -> Result<transfer_commands::TransferSummary, file_commands::FileFailure> {
+    transfer_commands::download(app, request).await
+}
+
+#[tauri::command]
+async fn upload_local_items(
+    app: tauri::AppHandle,
+    request: transfer_commands::TransferRequest,
+) -> Result<transfer_commands::TransferSummary, file_commands::FileFailure> {
+    transfer_commands::upload(app, request).await
+}
+
+#[tauri::command]
 async fn list_docker_containers(
     app: tauri::AppHandle,
     profile_id: String,
@@ -273,9 +358,20 @@ fn cancel_job(app: tauri::AppHandle, run_id: String) -> bool {
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
         .manage(JobRegistry::default())
+        .manage(update_commands::Updates::default())
         .setup(|app| {
             lifecycle::recover_interrupted_runs(app.handle());
+            let settings = std::sync::Arc::new(app_settings::SettingsStore::open(
+                &app.path().app_config_dir()?,
+            ));
+            let usage = std::sync::Arc::new(usage::Usage::new(std::sync::Arc::clone(&settings)));
+            usage.start();
+            app.manage(settings);
+            app.manage(usage);
+            update_commands::schedule(app.handle());
             Ok(())
         })
         .on_window_event(lifecycle::on_window_event)
@@ -309,10 +405,32 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             cancel_job,
             cancel_all_and_exit,
             list_docker_containers,
+            create_remote_folder,
+            rename_remote_item,
+            preview_remote_delete,
+            delete_remote_item,
+            download_remote_items,
+            upload_local_items,
             local_ssh_keys,
             ssh_config_hosts,
-            browse_remote_directory
+            browse_remote_directory,
+            app_commands::app_settings,
+            app_commands::set_statistics,
+            app_commands::set_updates,
+            app_commands::finish_first_run,
+            app_commands::send_feedback,
+            app_commands::check_for_update,
+            app_commands::install_update,
+            app_commands::open_link,
+            app_commands::list_assistants,
+            app_commands::connect_assistant,
+            app_commands::disconnect_assistant
         ])
-        .run(tauri::generate_context!())?;
+        .build(tauri::generate_context!())?
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                app.state::<std::sync::Arc<usage::Usage>>().finish();
+            }
+        });
     Ok(())
 }

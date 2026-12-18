@@ -436,9 +436,10 @@ impl SystemOpenSsh {
             None => return Err(SshError::LocalIo),
         };
         let pump = stream::PushPump::start(source, stdin, expected_bytes);
+        // A push is a long transfer: only silence or Cancel ends it (ADR 0024).
         let status = match stream::wait_for_stream(
             child,
-            self.total_timeout,
+            crate::archive_capture::ARCHIVE_TOTAL_TIMEOUT,
             self.idle_timeout,
             pump.activity(),
             pump.failed(),

@@ -25,6 +25,8 @@ mod capture_warnings;
 mod deploy_second_payload_failure;
 #[path = "clean_room_drill/disk_exhaustion.rs"]
 mod disk_exhaustion;
+#[path = "clean_room_drill/file_operations.rs"]
+mod file_operations;
 #[path = "clean_room_drill/host_key_rejection.rs"]
 mod host_key_rejection;
 #[path = "clean_room_drill/host_key_scan.rs"]

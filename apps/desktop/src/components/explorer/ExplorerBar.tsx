@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { Translate } from "../../i18n";
 import { tip } from "../../shared/tip";
 import { WorkCore } from "../WorkCore";
@@ -11,11 +11,13 @@ interface ExplorerBarProps {
   onReveal?: (path: string) => void;
   loading: boolean;
   onReload: () => void;
+  /** Extra actions before refresh (the Files tab's file manager). */
+  children?: ReactNode;
   t: Translate;
 }
 
 /** Where the operator is: clickable folders down to the current one, a typed path, and refresh. */
-export function ExplorerBar({ path, onReveal, loading, onReload, t }: ExplorerBarProps) {
+export function ExplorerBar({ path, onReveal, loading, onReload, children, t }: ExplorerBarProps) {
   const [typing, setTyping] = useState(false);
   return (
     <div className="explorer-bar">
@@ -23,6 +25,7 @@ export function ExplorerBar({ path, onReveal, loading, onReload, t }: ExplorerBa
         ? <PathInput path={path} onGo={(next) => { onReveal(next); setTyping(false); }} onCancel={() => setTyping(false)} t={t} />
         : <Crumbs path={path} onReveal={onReveal} onEdit={() => setTyping(true)} t={t} />)}
       <span className="explorer-bar__spacer" />
+      {children}
       <button className="icon-button" type="button" disabled={loading} onClick={onReload} {...tip(t("browserRefresh"))}>
         {loading ? <WorkCore size={16} /> : <Icon name="refresh-cw" size={16} />}
       </button>

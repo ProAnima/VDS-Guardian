@@ -18,7 +18,7 @@ deadline-triggered forced termination (`guardian-ssh`'s `stream::
 wait_for_stream`/`process::wait_for_exit` poll loops calling `Child::kill()`
 once a timeout elapsed) — not "cooperative" in the sense of a job noticing
 a request and unwinding on its own, and nothing operator-triggered at all.
-`docs/SECURITY_MODEL.md` and `docs/SSH_CAPTURE.md` already described this
+`docs/SECURITY_MODEL.md` and the SSH capture contract (now in `docs/ARCHITECTURE.md`) already described this
 gap accurately; only `ARCHITECTURE.md` needed correcting, independent of
 whatever shipped here.
 

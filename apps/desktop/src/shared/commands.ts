@@ -2,44 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
-export interface FoundationStatus {
-  product: string;
-  version: string;
-  iteration: string;
-  liveOperationsEnabled: boolean;
-}
-
-export type SigningIdentityState =
-  | "not_enrolled"
-  | "enrollment_pending"
-  | "recovery_pending"
-  | "ready";
-
-export type EnrollmentDisposition = "enrolled" | "recovered" | "loaded";
-
-export interface SigningIdentityDescriptor {
-  credentialId: string;
-  algorithm: string;
-  keyId: string;
-}
-
-export interface SigningIdentityStatus {
-  state: SigningIdentityState;
-  identity: SigningIdentityDescriptor | null;
-}
-
-export interface SigningIdentityEnrollment {
-  disposition: EnrollmentDisposition;
-  identity: SigningIdentityDescriptor;
-}
-
-export interface SigningIdentityFailure {
-  code: string;
-  message: string;
-  remediation: string;
-}
-
-
 export type AuthKind = "ssh_key" | "ssh_agent" | "password";
 
 export interface SshProfileSummary {
@@ -143,7 +105,7 @@ export interface ReplacementResult {
 export interface DockerMountSummary { kind: "bind" | "volume" | "tmpfs"; destination: string; capturablePath?: string; }
 export interface DockerContainerSummary { id: string; name: string; composeProject?: string; state: "created" | "running" | "paused" | "restarting" | "exited" | "dead"; mounts: DockerMountSummary[]; }
 export type * from "./command-types";
-import type { CaptureJobSummary, CaptureProgress, CaptureRun, CaptureWarnings, LocalSshKey, ScannedHostKey, ServerReport, SshConfigHost, SshEnrollment } from "./command-types";
+import type { AboutLink, FoundationStatus, SigningIdentityEnrollment, SigningIdentityStatus, AppSettingsView, AssistantsView, CaptureJobSummary, CaptureProgress, CaptureRun, CaptureWarnings, DeletePreview, FeedbackRequest, LocalSshKey, ScannedHostKey, ServerReport, SshConfigHost, SshEnrollment, TransferRequest, TransferSummary, UpdateChannel, UpdateInfo } from "./command-types";
 export interface DockerCommandFailure { code: string; message: string; remediation: string; }
 export type RemoteEntryKind = "directory" | "regular_file" | "symlink" | "other";
 export interface RemoteBrowseEntry { name: string; absolutePath: string; kind: RemoteEntryKind; size?: number; modifiedAt?: string; selectable: boolean; unavailableReason?: "symlink" | "special_file"; }
@@ -238,6 +200,13 @@ export function onCaptureProgress(handler: (progress: CaptureProgress) => void):
 /** The window was asked to close while a backup runs; the app stays open until the page decides. */
 export function onCloseWhileRunning(handler: () => void): () => void { return subscribe<null>("close-while-running", () => handler()); }
 export async function cancelAllAndExit(): Promise<void> { requireTauriRuntime(); await invoke("cancel_all_and_exit"); }
+export async function createRemoteFolder(profileId: string, folder: string, name: string): Promise<void> { requireTauriRuntime(); await invoke("create_remote_folder", { profileId, folder, name }); }
+export async function renameRemoteItem(profileId: string, path: string, newName: string): Promise<void> { requireTauriRuntime(); await invoke("rename_remote_item", { profileId, path, newName }); }
+export async function previewRemoteDelete(profileId: string, path: string): Promise<DeletePreview> { requireTauriRuntime(); return invoke<DeletePreview>("preview_remote_delete", { profileId, path }); }
+export async function deleteRemoteItem(profileId: string, path: string, confirmed: DeletePreview): Promise<void> { requireTauriRuntime(); await invoke("delete_remote_item", { profileId, path, confirmed }); }
+export async function downloadRemoteItems(request: TransferRequest): Promise<TransferSummary> { requireTauriRuntime(); return invoke<TransferSummary>("download_remote_items", { request }); }
+export async function uploadLocalItems(request: TransferRequest): Promise<TransferSummary> { requireTauriRuntime(); return invoke<TransferSummary>("upload_local_items", { request }); }
+export function onTransferProgress(handler: (progress: CaptureProgress) => void): () => void { return subscribe<CaptureProgress>("transfer-progress", handler); }
 export async function cancelJob(runId: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("cancel_job", { runId }); }
 export async function getBackupStatus(): Promise<FleetBackupStatus> { if (!hasTauriRuntime()) return { checkedAt: "", servers: [], repositories: [] }; return invoke<FleetBackupStatus>("backup_status"); }
 export async function localSshKeys(): Promise<LocalSshKey[]> { if (!hasTauriRuntime()) return []; return invoke<LocalSshKey[]>("local_ssh_keys"); }
@@ -265,6 +234,22 @@ export async function pickRecoveryBundlePath(): Promise<string | undefined> {
   return typeof selected === "string" ? selected : undefined;
 }
 export async function pickRecoveryBundleInput(): Promise<string | undefined> { return pickPath({ directory: false }); }
+export async function pickLocalFolder(): Promise<string | undefined> { return pickPath({ directory: true }); }
+export async function pickLocalFiles(): Promise<string[]> { if (!hasTauriRuntime()) return []; const selected = await open({ multiple: true, directory: false }); return Array.isArray(selected) ? selected : typeof selected === "string" ? [selected] : []; }
+
+/** Settings, statistics, feedback, updates and About (ADR 0025); assistants (ADR 0026). */
+export async function getAppSettings(): Promise<AppSettingsView | null> { if (!hasTauriRuntime()) return null; return invoke<AppSettingsView>("app_settings"); }
+export async function setStatistics(enabled: boolean): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_statistics", { enabled }); }
+export async function setUpdates(auto: boolean, channel: UpdateChannel): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_updates", { auto, channel }); }
+export async function finishFirstRun(): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("finish_first_run"); }
+export async function sendFeedback(request: FeedbackRequest): Promise<string> { requireTauriRuntime(); return invoke<string>("send_feedback", { ...request }); }
+export async function checkForUpdate(): Promise<UpdateInfo | null> { requireTauriRuntime(); return invoke<UpdateInfo | null>("check_for_update"); }
+export async function installUpdate(): Promise<void> { requireTauriRuntime(); await invoke("install_update"); }
+export function onUpdateAvailable(handler: (update: UpdateInfo) => void): () => void { return subscribe<UpdateInfo>("update-available", handler); }
+export async function openLink(link: AboutLink, lang: string, version: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("open_link", { link, lang, version }); }
+export async function listAssistants(): Promise<AssistantsView> { if (!hasTauriRuntime()) return { server: null, assistants: [] }; return invoke<AssistantsView>("list_assistants"); }
+export async function connectAssistant(id: string): Promise<AssistantsView> { requireTauriRuntime(); return invoke<AssistantsView>("connect_assistant", { id }); }
+export async function disconnectAssistant(id: string): Promise<AssistantsView> { requireTauriRuntime(); return invoke<AssistantsView>("disconnect_assistant", { id }); }
 
 function subscribe<T>(event: string, handler: (payload: T) => void): () => void {
   if (!hasTauriRuntime()) return () => undefined;

@@ -34,12 +34,22 @@ pub struct ProgressReporter {
 
 impl ProgressReporter {
     pub fn start(app: tauri::AppHandle, run_id: RunId, progress: Arc<TransferProgress>) -> Self {
+        Self::start_as(app, "capture-progress", run_id, progress)
+    }
+
+    /// The same progress under another event name (`transfer-progress` for file transfers).
+    pub fn start_as(
+        app: tauri::AppHandle,
+        event: &'static str,
+        run_id: RunId,
+        progress: Arc<TransferProgress>,
+    ) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = Arc::clone(&stop);
         thread::spawn(move || {
             let started = Instant::now();
             while !stopped.load(Ordering::Relaxed) {
-                let _ = app.emit("capture-progress", snapshot(&run_id, &progress, started));
+                let _ = app.emit(event, snapshot(&run_id, &progress, started));
                 thread::sleep(INTERVAL);
             }
         });

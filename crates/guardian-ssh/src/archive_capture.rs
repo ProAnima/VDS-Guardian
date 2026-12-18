@@ -9,7 +9,7 @@ use guardian_core::CaptureWarnings;
 use std::{fs, io::Read, path::Path, process::Stdio, thread, time::Duration};
 
 /// Far longer than any capture; only a guard against a clock that never moves on.
-const ARCHIVE_TOTAL_TIMEOUT: Duration = Duration::from_secs(30 * 24 * 60 * 60);
+pub(crate) const ARCHIVE_TOTAL_TIMEOUT: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const MAX_DIAGNOSTIC_BYTES: usize = 64 * 1024;
 
 impl SystemOpenSsh {
@@ -22,14 +22,30 @@ impl SystemOpenSsh {
         destination: &Path,
         maximum_output_bytes: u64,
     ) -> Result<(CaptureResult, CaptureWarnings), SshError> {
-        let known_hosts = self.known_hosts_file(host)?;
-        let arguments = self.arguments_for_command(
+        self.receive_archive_to(
             host,
             user,
             identity,
-            known_hosts.as_ref(),
-            plan.remote_command().into(),
-        );
+            plan.remote_command(),
+            destination,
+            maximum_output_bytes,
+        )
+    }
+
+    /// Streams the tar.zst a fixed remote command prints into `destination`, with its `tar`
+    /// diagnostics as warnings. Used by captures and by file downloads (ADR 0024).
+    pub(crate) fn receive_archive_to(
+        &self,
+        host: &PinnedHost,
+        user: &SshUser,
+        identity: &SshIdentity,
+        command: String,
+        destination: &Path,
+        maximum_output_bytes: u64,
+    ) -> Result<(CaptureResult, CaptureWarnings), SshError> {
+        let known_hosts = self.known_hosts_file(host)?;
+        let arguments =
+            self.arguments_for_command(host, user, identity, known_hosts.as_ref(), command.into());
         let stderr =
             match self.stream_archive(identity, arguments, destination, maximum_output_bytes) {
                 Ok(stderr) => stderr,

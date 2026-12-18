@@ -385,3 +385,24 @@ dialog.drawer::backdrop { background: var(--pa-scrim); }
 .run-row[data-outcome="running"] svg { color: var(--accent); }
 .run-row__detail { margin: 0 8px 6px 34px; color: var(--text-secondary); font-size: .72rem; line-height: 1.45; }
 .run-row > .warning-list { margin: 0 8px 8px 34px; }
+.explorer-bar__actions { display: inline-flex; gap: 2px; padding-inline-end: 6px; border-inline-end: 1px solid var(--border-soft); }
+.explorer[data-section="files"] { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.tree-row__manage { display: inline-flex; gap: 2px; }
+.tree-row:not(:hover, :focus-within) .tree-row__manage { opacity: 0; }
+.tree-row__danger:hover { color: var(--danger); }
+@media (pointer: coarse) { .tree-row .tree-row__manage { opacity: 1; } }
+.button--danger { color: #fff; border-color: var(--danger); background: var(--danger); }
+.button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, #000); }
+.transfer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-block-start: 1px solid var(--border-soft); background: var(--bg-elevated); font-size: .76rem; }
+.transfer-bar > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.transfer-bar .run-progress { flex: 1; }
+.transfer-bar[data-done] > svg { color: var(--success); }
+.transfer-bar[data-failed] { color: var(--amber); }
+.transfer-bar__note { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: .72rem; }
+.transfer-bar .warning-list { flex-basis: 100%; }
+.file-dialog { width: min(440px, calc(100vw - 32px)); }
+.file-dialog form { display: grid; gap: 10px; }
+.file-dialog p { margin: 8px 0 0; }
+.file-delete__path { display: flex; align-items: center; gap: 8px; color: var(--danger); }
+.file-delete__path code { overflow-wrap: anywhere; color: var(--text); font: .78rem var(--font-mono); direction: ltr; unicode-bidi: plaintext; }
+.file-delete__count { display: flex; align-items: center; gap: 6px; font-size: .8rem; }

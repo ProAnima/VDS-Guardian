@@ -20,8 +20,44 @@ pub struct ServerConfig {
 #[derive(Debug, PartialEq, Eq)]
 pub struct ConfigError;
 
+/// The desktop app's identifier, which names its data folder (ADR 0026).
+const DESKTOP_IDENTIFIER: &str = "studio.proanima.vdsguardian";
+
 impl ServerConfig {
+    /// No arguments: the desktop's own data folder. `--app-dir <dir>`: a folder laid out like it.
+    /// Otherwise the four explicit folders, with an optional vault.
     pub fn parse(arguments: &[OsString]) -> Result<Self, ConfigError> {
+        match arguments {
+            [] => {
+                return desktop_app_dir()
+                    .map(|root| Self::under(&root))
+                    .ok_or(ConfigError);
+            }
+            [flag, root] if flag.to_str() == Some("--app-dir") => {
+                let root = PathBuf::from(root);
+                return if root.is_absolute() {
+                    Ok(Self::under(&root))
+                } else {
+                    Err(ConfigError)
+                };
+            }
+            _ => {}
+        }
+        Self::parse_folders(arguments)
+    }
+
+    /// The desktop's layout: one root holding the stores, keys in the system keyring.
+    fn under(root: &std::path::Path) -> Self {
+        Self {
+            repositories_dir: root.join("repositories"),
+            profiles_dir: root.join("profiles"),
+            plans_dir: root.join("plans"),
+            config_dir: root.to_path_buf(),
+            vault_dir: None,
+        }
+    }
+
+    fn parse_folders(arguments: &[OsString]) -> Result<Self, ConfigError> {
         let mut repositories_dir = None;
         let mut profiles_dir = None;
         let mut plans_dir = None;
@@ -76,6 +112,20 @@ impl ServerConfig {
     }
 }
 
+/// Where Tauri keeps the desktop's data: the platform's config folder and the identifier.
+pub fn desktop_app_dir() -> Option<PathBuf> {
+    let base = if cfg!(windows) {
+        std::env::var_os("APPDATA").map(PathBuf::from)
+    } else {
+        std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|dir| dir.is_absolute())
+            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+    };
+    base.filter(|dir| dir.is_absolute())
+        .map(|dir| dir.join(DESKTOP_IDENTIFIER))
+}
+
 #[cfg(test)]
 mod tests {
     use super::ServerConfig;
@@ -86,9 +136,25 @@ mod tests {
     }
 
     #[test]
+    fn the_desktop_layout_is_the_default_and_an_app_dir_must_be_absolute()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = std::env::current_dir()?;
+        let config = ServerConfig::parse(&args(&["--app-dir", &root.display().to_string()]))
+            .map_err(|_| "an absolute app dir should parse")?;
+        assert_eq!(config.profiles_dir, root.join("profiles"));
+        assert_eq!(config.config_dir, root);
+        assert!(config.vault_dir.is_none());
+        assert!(ServerConfig::parse(&args(&["--app-dir", "relative"])).is_err());
+        assert!(
+            super::desktop_app_dir()
+                .is_some_and(|dir| dir.ends_with("studio.proanima.vdsguardian"))
+        );
+        Ok(())
+    }
+
+    #[test]
     fn requires_all_four_absolute_directories() -> Result<(), Box<dyn std::error::Error>> {
         let root = std::env::current_dir()?;
-        assert!(ServerConfig::parse(&args(&[])).is_err());
         assert!(
             ServerConfig::parse(&args(&[
                 "--repositories-dir",

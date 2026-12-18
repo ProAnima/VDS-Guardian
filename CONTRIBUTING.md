@@ -2,7 +2,7 @@
 
 Thank you for helping build VDS Guardian.
 
-1. Read `AGENTS.md`, `CODEX.md`, and the relevant architecture/security docs.
+1. Read `AGENTS.md` and the relevant architecture/security docs.
 2. Open an issue for behavior or format changes before implementing them.
 3. Keep each change focused and include tests and documentation updates.
 4. Run `npm run doctor` and `npm run verify` before submitting a pull request.

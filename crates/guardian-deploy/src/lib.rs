@@ -59,7 +59,7 @@ impl DeploymentComposition<'_> {
 
     /// Writes the attempted/completed/cancelled/failed audit trail itself —
     /// mandatory, not a responsibility left to whichever caller happens to
-    /// invoke this, per `CODEX.md`'s requirement that a destructive server
+    /// invoke this, per the `AGENTS.md` rule that a destructive server
     /// mutation always carries an audit record. "Attempted" and "completed"
     /// are strict (a write failure here fails the call even though the push
     /// itself succeeded); "cancelled"/"failed" are best-effort, matching

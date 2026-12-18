@@ -53,3 +53,55 @@ export interface ScannedHostKey {
   /** Standard OpenSSH SHA-256 fingerprint, comparable with a provider panel or `ssh-keygen -l`. */
   fingerprint: string;
 }
+
+// The file manager (ADR 0024).
+/** What a deletion would remove, counted on the server; the deletion runs only if a fresh count matches. */
+export interface DeletePreview { entries: number; kib: number; }
+export interface TransferRequest { profileId: string; folder: string; names: string[]; localPaths: string[]; runId: string; }
+export interface TransferSummary { items: string[]; skipped: string[]; warnings: CaptureWarnings; }
+
+export interface FoundationStatus {
+  product: string;
+  version: string;
+  iteration: string;
+  liveOperationsEnabled: boolean;
+}
+
+export type SigningIdentityState =
+  | "not_enrolled"
+  | "enrollment_pending"
+  | "recovery_pending"
+  | "ready";
+
+export type EnrollmentDisposition = "enrolled" | "recovered" | "loaded";
+
+export interface SigningIdentityDescriptor {
+  credentialId: string;
+  algorithm: string;
+  keyId: string;
+}
+
+export interface SigningIdentityStatus {
+  state: SigningIdentityState;
+  identity: SigningIdentityDescriptor | null;
+}
+
+export interface SigningIdentityEnrollment {
+  disposition: EnrollmentDisposition;
+  identity: SigningIdentityDescriptor;
+}
+
+export interface SigningIdentityFailure {
+  code: string;
+  message: string;
+  remediation: string;
+}
+
+// Settings, updates and feedback (ADR 0025) and assistants (ADR 0026).
+export type UpdateChannel = "stable" | "beta";
+export interface AppSettingsView { statisticsEnabled: boolean; statisticsAsked: string | null; updatesAuto: boolean; updatesChannel: UpdateChannel; firstRunDone: boolean; version: string; os: string; arch: string; updatesAvailable: boolean; }
+export interface UpdateInfo { version: string; notes: string | null; date: string | null; }
+export interface FeedbackRequest { message: string; email: string | null; lang: string; screen: string; }
+export type AboutLink = "site" | "source" | "notes" | "licences" | "privacy" | "license";
+export interface AssistantView { id: string; name: string; found: boolean; connected: boolean; files: string[]; }
+export interface AssistantsView { server: string | null; assistants: AssistantView[]; }

@@ -4,12 +4,15 @@ import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
 import { ContainerRow, MountRow, ProjectRow } from "./DockerRows";
 import { ExplorerBar, ExplorerColumns } from "./ExplorerBar";
-import { EntryRow, MoreRow, NoteRow } from "./FileRows";
+import { FileDialogs } from "./FileDialogs";
+import { EntryRow, MoreRow, NoteRow, type FileRowContext } from "./FileRows";
 import { RowFrame } from "./RowFrame";
 import { remotePaths } from "./selection";
 import { buildRows, DOCKER_NOTE, sectionRows, type SectionId, type SectionState, type TreeRow } from "./tree-rows";
-import { useDockerTree } from "./useDockerTree";
-import { useFileTree } from "./useFileTree";
+import { TransferBar } from "./TransferBar";
+import { useDockerTree, type DockerTree } from "./useDockerTree";
+import { useFileManager, type FileManager } from "./useFileManager";
+import { useFileTree, type FileTree } from "./useFileTree";
 import { WorkCore } from "../WorkCore";
 import { Icon } from "../Icon";
 
@@ -23,22 +26,48 @@ interface ExplorerTreeProps {
   t: Translate;
 }
 
-export function ExplorerTree({ profileId, items, onTogglePath, onSetDocker, section, t }: ExplorerTreeProps) {
+export function ExplorerTree(props: ExplorerTreeProps) {
+  const { profileId, section, t } = props;
   // A single-section tree reads only its own side of the server.
   const files = useFileTree(section === "docker" ? "" : profileId, t);
   const docker = useDockerTree(section === "files" ? "" : profileId, section === "docker");
-  const [sections, setSections] = useState<SectionState>({ docker: true, files: true });
+  const manager = useFileManager(profileId, files, t);
   const treeRef = useRef<HTMLDivElement>(null);
+  useScrollToFolder(treeRef, section === "files" ? files.current : undefined);
+  const tree = <TreeView {...props} files={files} docker={docker} manage={section === "files" ? manager.row : undefined} treeRef={treeRef} />;
+  if (!section) return tree;
+  const reload = section === "files" ? () => files.reload(files.current) : () => void docker.reload();
+  const loading = section === "files" ? Boolean(files.directories[files.current]?.loading) : docker.status === "loading";
+  return (
+    <div className="explorer" data-section={section}>
+      <ExplorerBar path={section === "files" ? files.current : undefined} onReveal={files.reveal} loading={loading} onReload={reload} t={t}>
+        {section === "files" && <FolderActions folder={files.current} manager={manager} t={t} />}
+      </ExplorerBar>
+      {section === "files" && <ExplorerColumns t={t} />}
+      {tree}
+      {section === "files" && <><TransferBar transfer={manager.transfer} t={t} /><FileDialogs actions={manager.actions} t={t} /></>}
+    </div>
+  );
+}
+
+interface TreeViewProps extends ExplorerTreeProps {
+  files: FileTree;
+  docker: DockerTree;
+  manage?: FileRowContext["manage"];
+  treeRef: RefObject<HTMLDivElement | null>;
+}
+
+function TreeView({ items, onTogglePath, onSetDocker, section, files, docker, manage, treeRef, t }: TreeViewProps) {
+  const [sections, setSections] = useState<SectionState>({ docker: true, files: true });
   const trackFocus = useRovingTabStop(treeRef);
   const rows = section ? sectionRows(section, files, docker, t("dockerErrorTitle")) : buildRows(files, docker, sections);
-  const fileContext = { t, paths: remotePaths(items), onTogglePath, onToggleDirectory: files.toggle, onMore: files.more, onReload: (path: string) => (path === DOCKER_NOTE ? void docker.reload() : files.reload(path)) };
+  const fileContext: FileRowContext = { t, paths: remotePaths(items), onTogglePath, onToggleDirectory: files.toggle, onMore: files.more, onReload: (path: string) => (path === DOCKER_NOTE ? void docker.reload() : files.reload(path)), manage };
   const dockerContext = { t, items, onSetDocker, onToggleNode: docker.toggle };
   const sectionActions = {
     docker: { reload: () => void docker.reload(), failure: t("dockerErrorTitle"), refresh: t("dockerRefresh") },
     files: { reload: () => files.reload("/"), failure: t("browserFailure"), refresh: t("browserRefresh") },
   };
-  useScrollToFolder(treeRef, section === "files" ? files.current : undefined);
-  const tree = (
+  return (
     <div className="explorer-tree" ref={treeRef} role="tree" aria-multiselectable="true" aria-label={t("backupChooseDataTitle")} data-selecting={items.length > 0 || undefined} onFocus={trackFocus} onKeyDown={(event) => moveFocus(event, treeRef.current)}>
       {rows.map((row) => {
         if (row.type === "section") return <SectionRow key={row.key} row={row} t={t} actions={sectionActions[row.section]} onToggle={() => setSections((current) => ({ ...current, [row.section]: !current[row.section] }))} />;
@@ -51,15 +80,17 @@ export function ExplorerTree({ profileId, items, onTogglePath, onSetDocker, sect
       })}
     </div>
   );
-  if (!section) return tree;
-  const reload = section === "files" ? () => files.reload(files.current) : () => void docker.reload();
-  const loading = section === "files" ? Boolean(files.directories[files.current]?.loading) : docker.status === "loading";
+}
+
+/** Upload files, upload a folder, or create a folder in the current folder. */
+function FolderActions({ folder, manager, t }: { folder: string; manager: FileManager; t: Translate }) {
+  const busy = Boolean(manager.transfer.state?.running);
   return (
-    <div className="explorer" data-section={section}>
-      <ExplorerBar path={section === "files" ? files.current : undefined} onReveal={files.reveal} loading={loading} onReload={reload} t={t} />
-      {section === "files" && <ExplorerColumns t={t} />}
-      {tree}
-    </div>
+    <span className="explorer-bar__actions">
+      <button className="icon-button" type="button" disabled={busy} onClick={() => void manager.transfer.upload(folder, "files")} {...tip(t("fmUploadFiles"))}><Icon name="upload" size={16} /></button>
+      <button className="icon-button" type="button" disabled={busy} onClick={() => void manager.transfer.upload(folder, "folder")} {...tip(t("fmUploadFolder"))}><Icon name="folder-input" size={16} /></button>
+      <button className="icon-button" type="button" onClick={() => manager.actions.open({ kind: "create", folder })} {...tip(t("fmNewFolder"))}><Icon name="folder-plus" size={16} /></button>
+    </span>
   );
 }
 

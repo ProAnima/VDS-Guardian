@@ -1,8 +1,10 @@
 import { localeIds, localeNames, type LanguageSetting } from "../i18n";
 import { themeIds, type ThemeId } from "../shared/preferences";
 import { tip } from "../shared/tip";
+import type { UpdateState } from "../shared/useAppSettings";
 import type { Preferences } from "../shared/usePreferences";
 import { Icon, type IconName } from "./Icon";
+import { UpdateNotice } from "./settings/UpdateNotice";
 
 const themeView: Record<ThemeId, { icon: IconName; label: "settings.theme.system" | "settings.theme.light" | "settings.theme.dark" }> = {
   system: { icon: "laptop", label: "settings.theme.system" },
@@ -10,12 +12,13 @@ const themeView: Record<ThemeId, { icon: IconName; label: "settings.theme.system
   dark: { icon: "moon", label: "settings.theme.dark" },
 };
 
-export function AppHeader({ preferences }: { preferences: Preferences }) {
+export function AppHeader({ preferences, update }: { preferences: Preferences; update: UpdateState }) {
   const { language, setLanguage, theme, setTheme, t } = preferences;
   const next = themeIds[(themeIds.indexOf(theme) + 1) % themeIds.length] ?? "system";
   const { icon: themeIcon, label } = themeView[theme];
   return (
     <header className="topbar">
+      <UpdateNotice update={update} t={t} />
       <label className="locale-control" data-tip={t("settings.language.label")} data-tip-side="stop">
         <Icon name="globe" size={16} />
         <select value={language} onChange={(event) => setLanguage(event.target.value as LanguageSetting)} aria-label={t("settings.language.label")}>

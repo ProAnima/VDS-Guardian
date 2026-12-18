@@ -4,6 +4,7 @@ dist/
 coverage/
 *.tsbuildinfo
 apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/binaries/
 
 # Rust
 target/
