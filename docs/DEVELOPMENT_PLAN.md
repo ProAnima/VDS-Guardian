@@ -41,9 +41,9 @@ and Windows CI:
    public key in `tauri.conf.json`, the private key and its password as the
    `TAURI_SIGNING_PRIVATE_KEY*` release secrets. A release refuses to build
    without it.
-3. **Hub project.** `vds-guardian` exists in ProAnima Hub (created in its
-   console); until then events and update checks get `project.unknown` and
-   are dropped quietly.
+3. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
+   (created 2026-12-18; events and update checks answer); feedback is off
+   until the "ProAnima support" mail template is chosen in the console.
 4. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
    against a disposable server with the signed candidate, and the same on
    Linux.

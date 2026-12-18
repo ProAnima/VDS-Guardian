@@ -56,16 +56,19 @@ pub fn statistics(
         .update(|settings| {
             settings.statistics_enabled = enabled;
             settings.statistics_asked.get_or_insert(asked);
-            // Off drops the id, so a later yes is a new install that cannot be tied to this one.
+            // Off makes a new id (stat-switch): what was sent cannot be tied to this install's
+            // later update checks or to a later yes.
             if enabled {
                 settings.install_id();
             } else {
-                settings.install_id = None;
+                settings.install_id = Some(uuid::Uuid::new_v4().to_string());
             }
         })
         .map_err(|_| HubFailure::storage())?;
     if enabled {
         usage.consented();
+    } else {
+        usage.forget();
     }
     Ok(view(&settings))
 }
@@ -159,5 +162,30 @@ impl HubFailure {
             message,
             remediation,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turning_statistics_off_gives_the_install_a_new_id() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let dir = tempfile::tempdir()?;
+        let store = Arc::new(SettingsStore::open(dir.path()));
+        let usage = Arc::new(Usage::new(Arc::clone(&store), dir.path()));
+        // A yes given earlier; set directly, so the test sends nothing to the hub.
+        let before = store.update(|settings| {
+            settings.statistics_enabled = true;
+            settings.statistics_asked = Some("2026-12-18T10:00:00Z".to_owned());
+            settings.install_id();
+        })?;
+        statistics(&store, &usage, false).map_err(|_| "turning statistics off failed")?;
+        let after = store.get();
+        assert!(!after.statistics_on());
+        assert_eq!(after.statistics_asked, before.statistics_asked);
+        assert!(after.install_id.is_some() && after.install_id != before.install_id);
+        Ok(())
     }
 }

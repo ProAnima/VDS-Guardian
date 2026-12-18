@@ -8,8 +8,7 @@ auto-update" with the studio standard's opt-in rules.
 - **One endpoint.** The desktop talks only to `https://hub.proanima.net`
   (project `vds-guardian`, the brand's hub id) over TLS with the platform's
   certificate checks, a 10-second limit and the user agent
-  `VDS-Guardian/<version>`. A `404 project.unknown` or any failure is silent:
-  nothing is retried in a loop and nothing waits on it.
+  `VDS-Guardian/<version>`. A failure is silent and nothing waits on it.
 - **Settings** live in `<app config>/settings.json` under the studio's keys:
   `statistics.enabled` (default off), `statistics.asked` (when the person
   answered), `updates.auto` (default on), `updates.channel` (`stable`/`beta`),
@@ -18,15 +17,22 @@ auto-update" with the studio standard's opt-in rules.
   question, the last step of the first-run tour, with two equal buttons and
   the list of what goes. A yes sends `launch`, a `heartbeat` every 5 minutes,
   `session` with its seconds on exit and `updated` after an update; each
-  carries only install id, version, OS, architecture and channel. Never a
-  server, path, address, file name or backup. Turning it off drops the queue
-  and the install id. The switch is in Settings → Privacy.
+  carries only install id, version, OS, architecture, channel and the
+  event's time. Never a server, path, address, file name or backup. Events
+  the hub could not take wait in `<app config>/statistics-queue.json` (at
+  most 600, none older than 7 days) and go in batches of 50 with the next
+  event (`stat-queue`); the file exists only while something waits.
+  Turning statistics off erases the queue and makes a new install id
+  (`stat-switch`). The switch is in Settings → Privacy.
 - **Updates** (`upd-*`): the Tauri updater checks the hub first and
   `latest.json` of the GitHub releases second, once a day when
-  `updates.auto` is on and on request, with the install id and channel. A
-  release is installed only if its signature matches the minisign public key
-  built into the app (`src-tauri/updater-pubkey.txt`); while that file is
-  empty, updates are off. Installing is refused while a backup or transfer
+  `updates.auto` is on and on request, with the install id and channel. The
+  id goes whether or not statistics are on (`upd-rollout`, `stat-updates`,
+  said on the consent step and in Privacy): it keeps the install's place in a
+  partial rollout, which the hub gives an install without one only at 100 %.
+  A release is installed only if its signature matches the minisign public
+  key built into the app (`plugins.updater.pubkey` in `tauri.conf.json`);
+  while it is empty, updates are off. Installing is refused while a backup or transfer
   runs; the app restarts only when the person presses the button.
 - **Feedback** (`fb-*`): Settings → About → Feedback sends the text, an
   optional reply address and version, OS, architecture, language and screen

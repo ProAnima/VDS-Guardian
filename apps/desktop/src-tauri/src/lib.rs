@@ -5,6 +5,7 @@ mod assistants;
 mod capture_progress;
 mod deploy_commands;
 mod docker_commands;
+mod event_queue;
 mod file_commands;
 mod history_commands;
 mod host_key_commands;
@@ -364,10 +365,12 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .manage(update_commands::Updates::default())
         .setup(|app| {
             lifecycle::recover_interrupted_runs(app.handle());
-            let settings = std::sync::Arc::new(app_settings::SettingsStore::open(
-                &app.path().app_config_dir()?,
+            let config_dir = app.path().app_config_dir()?;
+            let settings = std::sync::Arc::new(app_settings::SettingsStore::open(&config_dir));
+            let usage = std::sync::Arc::new(usage::Usage::new(
+                std::sync::Arc::clone(&settings),
+                &config_dir,
             ));
-            let usage = std::sync::Arc::new(usage::Usage::new(std::sync::Arc::clone(&settings)));
             usage.start();
             app.manage(settings);
             app.manage(usage);

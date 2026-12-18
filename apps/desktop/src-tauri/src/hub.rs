@@ -1,6 +1,7 @@
 //! The one service the desktop talks to (ADR 0025): ProAnima Hub, for usage events and feedback.
 //! Every call is bounded and quiet on failure; nothing about servers or backups is ever sent.
 
+use crate::event_queue::Event;
 use serde::Serialize;
 use std::time::Duration;
 
@@ -32,14 +33,6 @@ impl Install {
     }
 }
 
-/// One usage event: its kind from the studio's dictionary, and a session's length.
-#[derive(Debug, Clone, Serialize)]
-pub struct Event {
-    pub kind: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub duration_s: Option<u64>,
-}
-
 #[derive(Serialize)]
 struct EventsBody<'a> {
     #[serde(flatten)]
@@ -57,9 +50,10 @@ pub fn client() -> Option<reqwest::Client> {
         .ok()
 }
 
-/// Sends up to 50 events; any failure (offline, unknown project, rate limit) is dropped.
+/// Sends up to one batch of events; false on any failure (offline, unknown project, rate limit),
+/// and they stay queued.
 pub async fn send_events(client: &reqwest::Client, install: &Install, events: &[Event]) -> bool {
-    if events.is_empty() || events.len() > 50 {
+    if events.is_empty() || events.len() > crate::event_queue::BATCH {
         return false;
     }
     let body = EventsBody {
@@ -132,14 +126,15 @@ pub async fn send_feedback(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::event_queue::EventKind;
 
     #[test]
     fn an_event_carries_the_install_and_nothing_about_servers()
     -> Result<(), Box<dyn std::error::Error>> {
         let install = Install::new("8d3c…".to_owned(), "stable");
         let events = [Event {
-            kind: "session",
             duration_s: Some(42),
+            ..Event::new(EventKind::Session, 1_800_000_000)
         }];
         let body = serde_json::to_value(EventsBody {
             install: &install,
@@ -161,7 +156,7 @@ mod tests {
         );
         assert_eq!(
             body["events"][0],
-            serde_json::json!({ "kind": "session", "duration_s": 42 })
+            serde_json::json!({ "kind": "session", "at": 1_800_000_000, "duration_s": 42 })
         );
         Ok(())
     }

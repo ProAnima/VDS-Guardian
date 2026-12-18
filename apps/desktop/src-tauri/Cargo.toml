@@ -41,8 +41,8 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 uuid = { workspace = true, features = ["v4"] }
 # Assistants' config files keep their key order when an entry is added (ADR 0026); already in the tree.
 indexmap = { version = "2", features = ["serde"] }
-# Timers for the heartbeat and the daily update check; already the runtime under Tauri.
-tokio = { workspace = true, features = ["time"] }
+# Timers for the heartbeat and the daily update check, and the statistics queue's lock; already the runtime under Tauri.
+tokio = { workspace = true, features = ["sync", "time"] }
 
 [dev-dependencies]
 tempfile.workspace = true

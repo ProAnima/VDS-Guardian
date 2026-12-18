@@ -65,7 +65,15 @@ pub async fn check(app: &tauri::AppHandle) -> Result<Option<UpdateInfo>, UpdateF
     release_key(app).ok_or(UpdateFailure {
         code: "updates_unavailable",
     })?;
-    let settings = app.state::<Arc<SettingsStore>>().get();
+    let store = app.state::<Arc<SettingsStore>>();
+    let mut settings = store.get();
+    if settings.install_id.is_none() {
+        settings = store
+            .update(|settings| {
+                settings.install_id();
+            })
+            .unwrap_or(settings);
+    }
     let urls = endpoints(settings.updates_channel)
         .iter()
         .map(|url| Url::parse(url))
@@ -80,10 +88,9 @@ pub async fn check(app: &tauri::AppHandle) -> Result<Option<UpdateInfo>, UpdateF
             code: "updates_unavailable",
         })?
         .timeout(Duration::from_secs(30));
-    // The install id goes only where statistics are on (ADR 0025).
-    if settings.statistics_on()
-        && let Some(id) = settings.install_id
-    {
+    // The install id goes with every check (upd-rollout): it is not statistics; it keeps this
+    // install's place in a partial rollout, which the hub gives an install without one only at 100 %.
+    if let Some(id) = settings.install_id {
         builder = builder
             .header("X-Install-Id", id)
             .map_err(|_| UpdateFailure {

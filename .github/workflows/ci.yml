@@ -97,7 +97,10 @@ jobs:
           test "${#debs[@]}" -eq 1 && test "${#appimages[@]}" -eq 1
           test -x "${appimages[0]}"
           test ! -d target/release/bundle/rpm
-          dpkg-deb -c "${debs[0]}" | grep -q '/usr/bin/guardian-mcp$'
+          # Read the listing whole first: `grep -q` closing a pipe early kills dpkg-deb with SIGPIPE.
+          contents="$(dpkg-deb -c "${debs[0]}")"
+          grep -E '/usr/bin/(vds-guardian-desktop|guardian-mcp)$' <<<"$contents"
+          grep -q '/usr/bin/guardian-mcp$' <<<"$contents"
           compgen -G 'apps/desktop/dist/assets/third-party-licences-*.js' > /dev/null
       - name: Prove the release desktop binary works as the password helper
         if: runner.os == 'Linux'
