@@ -2,7 +2,7 @@
 
 Where VDS Guardian stands and what is left before it can be trusted as a
 disaster-recovery tool. Decisions live in `docs/adr/`; this page only tracks
-state. Updated 2026-12-17.
+state. Updated 2026-12-18.
 
 ## Works today
 
@@ -20,14 +20,17 @@ and Windows CI:
 - **Restore.** To a new local or remote place, or a managed in-place
   replacement with a safety backup first (ADR 0007, 0016).
 - **Files.** Download, upload, new folder, rename, dry-run-first delete, never
-  overwriting (ADR 0024; branch `feat/file-manager`).
+  overwriting (ADR 0024).
 - **Recovery on a clean machine** from the offline recovery bundle.
 - **Interfaces.** Desktop in eleven languages; read-only and capture tools over
   MCP (ADR 0012), bundled with the installer and connected to Claude Code,
   Claude Desktop, Codex, Cursor or VS Code from Settings (ADR 0026).
 - **Settings and About.** Studio section order, signed updates through the hub
   with a stable and a beta channel, opt-in statistics, feedback, About with
-  links and "Copy details" (ADR 0025).
+  links and "Copy details" (ADR 0025); a first-run tour of the six main parts
+  of the window that ends with the statistics question, again from Settings or
+  with Ctrl+, to open Settings; the licences of every shipped crate, package,
+  font and icon gathered at build time and read in About.
 
 ## Before production (1.0)
 
@@ -41,14 +44,12 @@ and Windows CI:
 3. **Hub project.** `vds-guardian` exists in ProAnima Hub (created in its
    console); until then events and update checks get `project.unknown` and
    are dropped quietly.
-4. **First-run tour** of the main window; the statistics question is already
-   asked once on first start.
-5. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
+4. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
    against a disposable server with the signed candidate, and the same on
    Linux.
-6. **Docs match the build** (README, this page, the operator runbook).
+5. **Docs match the build** (README, this page, the operator runbook).
 
-Production-ready means all six, both platforms green from one commit, and the
+Production-ready means all five, both platforms green from one commit, and the
 drill passing with the compiled adapters.
 
 ## After 1.0

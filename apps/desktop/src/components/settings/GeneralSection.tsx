@@ -9,8 +9,8 @@ const themes: Record<ThemeId, { icon: IconName; label: "settings.theme.system" |
   dark: { icon: "moon", label: "settings.theme.dark" },
 };
 
-/** General and Appearance: the interface language and the theme. */
-export function GeneralSection({ preferences }: { preferences: Preferences }) {
+/** General and Appearance: the interface language, the theme and the tour again. */
+export function GeneralSection({ preferences, onTour }: { preferences: Preferences; onTour: () => void }) {
   const { language, setLanguage, theme, setTheme, t } = preferences;
   return (
     <div className="settings-group">
@@ -31,6 +31,7 @@ export function GeneralSection({ preferences }: { preferences: Preferences }) {
           ))}
         </div>
       </div>
+      <button className="button button--secondary settings-tour" type="button" onClick={onTour}><Icon name="circle-play" size={16} />{t("tour.start")}</button>
     </div>
   );
 }

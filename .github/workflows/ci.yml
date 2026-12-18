@@ -79,6 +79,12 @@ jobs:
           @($msi + $nsis) | ForEach-Object {
             if ((Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'NotSigned') { throw "Packaging smoke artifacts must be unsigned." }
           }
+          # The MSI carries the assistant server beside the app (ADR 0026); an administrative
+          # extract reads its files without installing it.
+          $extract = Join-Path $env:RUNNER_TEMP "msi-extract"
+          & msiexec.exe /a $msi[0].FullName /qn "TARGETDIR=$extract" | Out-Null
+          if (-not (Get-ChildItem -LiteralPath $extract -Recurse -File -Filter guardian-mcp.exe)) { throw "The MSI must carry guardian-mcp.exe." }
+          if (-not (Get-ChildItem apps/desktop/dist/assets -File -Filter "third-party-licences-*.js")) { throw "The interface must carry the third-party licences." }
       - name: Build unsigned Linux bundles
         if: runner.os == 'Linux'
         run: npm run tauri:build:linux --workspace @vds-guardian/desktop
@@ -91,6 +97,8 @@ jobs:
           test "${#debs[@]}" -eq 1 && test "${#appimages[@]}" -eq 1
           test -x "${appimages[0]}"
           test ! -d target/release/bundle/rpm
+          dpkg-deb -c "${debs[0]}" | grep -q '/usr/bin/guardian-mcp$'
+          compgen -G 'apps/desktop/dist/assets/third-party-licences-*.js' > /dev/null
       - name: Prove the release desktop binary works as the password helper
         if: runner.os == 'Linux'
         shell: bash

@@ -33,7 +33,7 @@ export function AppSidebar({ t, activeView, onNavigate, settingsOpen, onSettings
           <NavButton key={item.key} item={item} t={t} activeView={activeView} onNavigate={onNavigate} />
         ))}
       </nav>
-      <button className="nav-button sidebar__settings" data-active={settingsOpen || undefined} data-tip-side="end" type="button" onClick={onSettings} {...tip(t("settings.title"))}>
+      <button className="nav-button sidebar__settings" data-tour="settings" data-active={settingsOpen || undefined} data-tip-side="end" type="button" onClick={onSettings} {...tip(t("settings.title"))}>
         <Icon name="settings-2" size={20} />
       </button>
     </aside>
@@ -50,7 +50,7 @@ interface NavButtonProps {
 function NavButton({ item, t, activeView, onNavigate }: NavButtonProps) {
   const active = item.view === activeView;
   return (
-    <button className="nav-button" data-active={active || undefined} data-tip-side="end" type="button" aria-current={active ? "page" : undefined} onClick={() => onNavigate(item.view)} {...tip(t(item.key))}>
+    <button className="nav-button" data-tour={`nav-${item.view}`} data-active={active || undefined} data-tip-side="end" type="button" aria-current={active ? "page" : undefined} onClick={() => onNavigate(item.view)} {...tip(t(item.key))}>
       <Icon name={item.icon} size={20} />
     </button>
   );

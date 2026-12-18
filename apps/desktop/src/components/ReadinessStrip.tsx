@@ -11,7 +11,7 @@ export function ReadinessStrip({ refreshKey, onOpen, t }: { refreshKey: number; 
   const open = setup.resources ? evaluateSetupReadiness(setup.resources, t).filter((item) => item.readiness !== "ready") : [];
   if (open.length === 0) return null;
   return (
-    <section className="readiness-strip" aria-label={t("backupChecklistTitle")}>
+    <section className="readiness-strip" data-tour="readiness" aria-label={t("backupChecklistTitle")}>
       {open.map((item) => (
         <button key={item.target} className="readiness-tile" type="button" data-tip={item.detail} data-tip-side="start" onClick={() => onOpen(item.target)}>
           <span className="readiness-tile__icon"><Icon name={targetIcon[item.target]} size={16} /></span>

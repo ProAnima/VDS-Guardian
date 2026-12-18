@@ -11,5 +11,7 @@ same folder.
 | JetBrains Mono (The JetBrains Mono Project Authors) | monospace font for paths and values | SIL Open Font License 1.1 | `apps/desktop/src/brand/fonts/OFL-JetBrainsMono.txt` |
 | Lucide icons, 1.88.0 (Lucide Icons and Contributors; parts from Feather, Cole Bemis) | interface icons, `apps/desktop/src/brand/pa-icons.js` | ISC; the Feather part under MIT | `apps/desktop/src/brand/LICENSE-Lucide.txt` |
 
-Not listed here yet: the licences of npm and Cargo dependencies built into the application. They
-belong in the About window of the product standard, which does not exist yet.
+The Rust crates and npm packages built into the application are listed with their licence texts
+in Settings > About > Third-party licences. `scripts/third-party.mjs` gathers them from
+`Cargo.lock` and `package-lock.json` for the machine that builds the installer; the `tauri:build`
+scripts run it before every installer build.

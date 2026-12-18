@@ -42,9 +42,9 @@ export function SshProfilePanel({ onProfilesChanged, onBackup = () => undefined,
         <button className="icon-button icon-button--large" type="button" disabled={backups.loading} onClick={() => { setRevision((current) => current + 1); void list.refresh(); }} {...tip(t("readinessRefresh"))}>
           {backups.loading ? <WorkCore size={16} /> : <Icon name="refresh-cw" size={16} />}
         </button>
-        <button className="icon-button icon-button--large" type="button" disabled={list.loading || Boolean(list.loadFailure) || model.formOpen} onClick={() => model.setFormOpen(true)} {...tip(t("serversAdd"))}><Icon name="plus" size={20} /></button>
+        <button className="icon-button icon-button--large" type="button" data-tour="add-server" disabled={list.loading || Boolean(list.loadFailure) || model.formOpen} onClick={() => model.setFormOpen(true)} {...tip(t("serversAdd"))}><Icon name="plus" size={20} /></button>
       </div>
-      <div className="servers-view__body">
+      <div className="servers-view__body" data-tour="servers">
         <Body model={model} status={statusByServer(backups.status)} onBackup={onBackup} onOpen={onOpen} t={t} />
         <UnavailableStorage names={backups.unavailable} t={t} />
       </div>

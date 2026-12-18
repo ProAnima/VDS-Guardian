@@ -30,19 +30,34 @@
 .about-head small { color: var(--text-muted); font-size: .7rem; }
 .about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 0 4px; }
 .about-links .text-button { margin: 0; min-height: 28px; }
+.licences .text-button { margin: 0; justify-self: start; }
+.licences__text { max-height: calc(100vh - 220px); margin: 0; padding: 10px 12px; overflow: auto; border-radius: var(--radius-xs); color: var(--text-secondary); background: var(--surface); font: .66rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback { display: grid; gap: 8px; margin-top: 6px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface); }
 .feedback strong { font-size: .8rem; }
 .feedback textarea, .feedback input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text); background: var(--bg-elevated); font: .76rem var(--font-sans, inherit); resize: vertical; }
 .feedback small { color: var(--text-muted); font-size: .68rem; }
 .feedback .button { justify-self: end; }
 
-.consent { position: fixed; inset-block-end: 18px; inset-inline-end: 18px; z-index: 20; display: grid; gap: 8px; width: min(380px, calc(100% - 36px)); padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--bg-elevated); box-shadow: var(--shadow); }
-.consent strong { font-size: .86rem; }
-.consent p { margin: 0; color: var(--text-secondary); font-size: .74rem; line-height: 1.5; }
-.consent .consent__what { color: var(--text-muted); font-size: .7rem; }
-.consent .consent__error { color: var(--danger); }
-.consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-.consent__actions .button { justify-content: center; }
+/* First-run tour: a modal layer with a lit window part and the step card beside it. */
+.tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: transparent; overflow: hidden; }
+.tour::backdrop { background: transparent; }
+.tour:not(:has(.tour__spot)) { background: var(--pa-scrim); }
+.tour__spot { position: fixed; border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--accent), 0 0 0 100vmax var(--pa-scrim); pointer-events: none; transition: left var(--pa-dur-base) var(--pa-ease-enter), top var(--pa-dur-base) var(--pa-ease-enter), width var(--pa-dur-base) var(--pa-ease-enter), height var(--pa-dur-base) var(--pa-ease-enter); }
+.tour__card { position: fixed; display: grid; gap: 8px; width: min(340px, calc(100% - 24px)); padding: 14px 16px 16px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--bg-elevated); box-shadow: var(--shadow); outline: none; }
+.tour__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour__head small { color: var(--text-muted); font-size: .68rem; }
+.tour__skip { padding: 2px 4px; border: 0; background: transparent; cursor: pointer; border-radius: var(--radius-xs); color: var(--text-muted); font-size: .7rem; }
+.tour__skip:hover { color: var(--text); }
+.tour__card strong { font-size: .9rem; }
+.tour__card p { margin: 0; color: var(--text-secondary); font-size: .76rem; line-height: 1.5; }
+.tour__card .tour__note { color: var(--text-muted); font-size: .7rem; }
+.tour__card .tour__error { color: var(--danger); }
+.tour__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.tour__actions--equal { display: grid; grid-template-columns: 1fr 1fr; }
+.tour__actions--equal .button { justify-content: center; }
+.topbar__appearance { display: flex; align-items: center; gap: 6px; }
+.settings-tour { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .tour__spot { transition: none; } }
 
 .update-notice { display: inline-flex; height: 26px; align-items: center; gap: 6px; margin-inline-end: auto; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
 .update-notice:disabled { cursor: progress; }

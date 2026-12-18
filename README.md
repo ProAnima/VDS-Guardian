@@ -21,8 +21,8 @@ destination without a mandatory cloud service.
 
 > **Project status:** feature-complete for the manual path and verified by the
 > Docker clean-room drill and Linux/Windows CI, but not yet production-ready:
-> signed installers (studio certificates and the updater key), the hub project,
-> a first-run tour and a release-candidate run on real machines remain.
+> signed installers (studio certificates and the updater key), the hub project
+> and a release-candidate run on real machines remain.
 > See [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
 
 ## Design goals

@@ -38,14 +38,15 @@ interface SettingsDrawerProps {
   preferences: Preferences;
   app: AppSettingsState;
   update: UpdateState;
+  onTour: () => void;
 }
 
-export function SettingsDrawer({ target, revision, onChanged, onClose, preferences, app, update }: SettingsDrawerProps) {
+export function SettingsDrawer({ target, revision, onChanged, onClose, preferences, app, update, onTour }: SettingsDrawerProps) {
   const { t } = preferences;
   const [section, setSection] = useState(() => sectionOf(target));
   useEffect(() => setSection(sectionOf(target)), [target]);
   const content: Record<SettingsSection, () => ReactNode> = {
-    general: () => <GeneralSection preferences={preferences} />,
+    general: () => <GeneralSection preferences={preferences} onTour={onTour} />,
     backups: () => <BackupsSection target={target} revision={revision} onChanged={onChanged} preferences={preferences} />,
     assistants: () => <AssistantsSection t={t} />,
     updates: () => <UpdatesSection app={app} update={update} t={t} />,

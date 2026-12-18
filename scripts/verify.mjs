@@ -7,6 +7,7 @@ const npmArgs = (args) => npmEntry ? [npmEntry, ...args] : args;
 const steps = [
   ["Environment doctor", process.execPath, ["scripts/doctor.mjs"]],
   ["Rust formatting", "cargo", ["fmt", "--all", "--check"]],
+  ["Dependency licences", process.execPath, ["scripts/third-party.mjs", "--check"]],
   ["Frontend lint", npmCommand, npmArgs(["run", "lint", "--workspace", "@vds-guardian/desktop"])],
   ["Frontend types", npmCommand, npmArgs(["run", "check:types", "--workspace", "@vds-guardian/desktop"])],
   ["Frontend tests", npmCommand, npmArgs(["run", "test", "--workspace", "@vds-guardian/desktop"])],

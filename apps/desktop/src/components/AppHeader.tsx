@@ -19,16 +19,18 @@ export function AppHeader({ preferences, update }: { preferences: Preferences; u
   return (
     <header className="topbar">
       <UpdateNotice update={update} t={t} />
-      <label className="locale-control" data-tip={t("settings.language.label")} data-tip-side="stop">
-        <Icon name="globe" size={16} />
-        <select value={language} onChange={(event) => setLanguage(event.target.value as LanguageSetting)} aria-label={t("settings.language.label")}>
-          <option value="system">{t("settings.language.system")}</option>
-          {localeIds.map((id) => <option key={id} value={id} lang={id}>{localeNames[id]}</option>)}
-        </select>
-      </label>
-      <button className="icon-button icon-button--large" type="button" data-tip-side="stop" onClick={() => setTheme(next)} {...tip(`${t("settings.theme.mode.label")}: ${t(label)}`)}>
-        <Icon name={themeIcon} size={16} />
-      </button>
+      <div className="topbar__appearance" data-tour="appearance">
+        <label className="locale-control" data-tip={t("settings.language.label")} data-tip-side="stop">
+          <Icon name="globe" size={16} />
+          <select value={language} onChange={(event) => setLanguage(event.target.value as LanguageSetting)} aria-label={t("settings.language.label")}>
+            <option value="system">{t("settings.language.system")}</option>
+            {localeIds.map((id) => <option key={id} value={id} lang={id}>{localeNames[id]}</option>)}
+          </select>
+        </label>
+        <button className="icon-button icon-button--large" type="button" data-tip-side="stop" onClick={() => setTheme(next)} {...tip(`${t("settings.theme.mode.label")}: ${t(label)}`)}>
+          <Icon name={themeIcon} size={16} />
+        </button>
+      </div>
     </header>
   );
 }
