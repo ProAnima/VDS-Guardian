@@ -197,7 +197,8 @@
 
 ## Release artifacts
 
-- Installers are published only from protected `v*` tags after canonical Windows/Linux verification and the Linux SSH and clean-room drills (ADR 0014, `docs/RELEASE_SIGNING.md`).
-- Windows bundles get Authenticode signatures and Linux bundles detached OpenPGP signatures; `SHA256SUMS` is generated afterwards and OpenPGP-signed; GitHub adds an OIDC/Sigstore provenance attestation.
-- The workflow fails closed without its signing secrets.
-- Tauri auto-update endpoints and updater keys stay disabled; the release workflow is distribution, not an update channel.
+- Releases are built on the owner's Windows computer from a clean checkout of a `v*` tag, after the Windows and Linux verification and the SSH and clean-room drills; GitHub Actions never build them (ADR 0027, `docs/RELEASE_SIGNING.md`).
+- Every installer carries an update signature, verified against the app's built-in public key before anything is uploaded; the private key reaches the build only through environment variables, never argv, logs or the repository (ADR 0025, ADR 0027).
+- Windows bundles get Authenticode signatures and Linux bundles detached OpenPGP signatures when the owner supplies the certificate and key; a release without them needs an explicit flag. `SHA256SUMS` is generated last and OpenPGP-signed with that key (ADR 0014).
+- A release that exists on GitHub is never replaced; the upload needs an explicit flag and the tag exactly as it is on the build computer.
+- The Linux build container is pinned by digest, runs unprivileged and holds no secret in a layer; the tag workflow `release.yml` remains and fails closed without its secrets.
