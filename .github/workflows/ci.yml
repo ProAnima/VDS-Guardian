@@ -90,18 +90,8 @@ jobs:
         run: npm run tauri:build:linux --workspace @vds-guardian/desktop
       - name: Validate unsigned Linux bundle contract
         if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          mapfile -t debs < <(find target/release/bundle/deb -maxdepth 1 -type f -name '*.deb')
-          mapfile -t appimages < <(find target/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage')
-          test "${#debs[@]}" -eq 1 && test "${#appimages[@]}" -eq 1
-          test -x "${appimages[0]}"
-          test ! -d target/release/bundle/rpm
-          # Read the listing whole first: `grep -q` closing a pipe early kills dpkg-deb with SIGPIPE.
-          contents="$(dpkg-deb -c "${debs[0]}")"
-          grep -E '/usr/bin/(vds-guardian-desktop|guardian-mcp)$' <<<"$contents"
-          grep -q '/usr/bin/guardian-mcp$' <<<"$contents"
-          compgen -G 'apps/desktop/dist/assets/third-party-licences-*.js' > /dev/null
+        # The same check the local release runs on its Linux packages (docs/RELEASE_SIGNING.md).
+        run: bash scripts/check-linux-bundles.sh
       - name: Prove the release desktop binary works as the password helper
         if: runner.os == 'Linux'
         shell: bash
