@@ -1,6 +1,6 @@
 # ADR 0014: Signed desktop release artifacts
 
-- Status: Accepted
+- Status: Accepted; ADR 0027 moves the build to the owner's computer
 - Date: 2026-07-17
 
 ## Context

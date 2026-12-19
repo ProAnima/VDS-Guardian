@@ -34,13 +34,14 @@ and Windows CI:
 
 ## Before production (1.0)
 
-1. **Signed installers.** Windows Authenticode and Linux packages from a tagged
-   build, with `SHA256SUMS` (ADR 0014, `RELEASE_SIGNING.md`). Needs the
-   studio's signing certificate.
+1. **Signed installers.** Windows Authenticode and Linux OpenPGP signatures on
+   a release built locally from its tag, with `SHA256SUMS` (ADR 0014, ADR 0027,
+   `RELEASE_SIGNING.md`). Needs the studio's signing certificate; a beta can go
+   out without it (`--unsigned-installers`).
 2. **Updates.** Built (ADR 0025); needs the studio's updater key pair: the
-   public key in `tauri.conf.json`, the private key and its password as the
-   `TAURI_SIGNING_PRIVATE_KEY*` release secrets. A release refuses to build
-   without it.
+   public key in `tauri.conf.json`, the private key and its password on the
+   owner's computer for `scripts/release-local.mjs` (`RELEASE_SIGNING.md`). A
+   release refuses to build without it.
 3. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
    (created 2026-12-18; events and update checks answer); feedback is off
    until the "ProAnima support" mail template is chosen in the console.

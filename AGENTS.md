@@ -28,6 +28,9 @@ Status and what is left before production: `docs/DEVELOPMENT_PLAN.md`.
   commands, secrets or file operations.
 - `npm run tauri:build --workspace @vds-guardian/desktop` — local installers in
   `target/release/bundle`.
+- `npm run release:local -- --help`: a release built on this computer
+  (`docs/RELEASE_SIGNING.md`, ADR 0027); it uploads only with `--upload` or
+  `--publish`.
 
 ## Rules that never bend
 
