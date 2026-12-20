@@ -46,7 +46,7 @@ export function SettingsDrawer({ target, revision, onChanged, onClose, preferenc
   const [section, setSection] = useState(() => sectionOf(target));
   useEffect(() => setSection(sectionOf(target)), [target]);
   const content: Record<SettingsSection, () => ReactNode> = {
-    general: () => <GeneralSection preferences={preferences} onTour={onTour} />,
+    general: () => <GeneralSection preferences={preferences} app={app} onTour={onTour} />,
     backups: () => <BackupsSection target={target} revision={revision} onChanged={onChanged} preferences={preferences} />,
     assistants: () => <AssistantsSection t={t} />,
     updates: () => <UpdatesSection app={app} update={update} t={t} />,

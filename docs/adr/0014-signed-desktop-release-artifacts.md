@@ -1,6 +1,6 @@
 # ADR 0014: Signed desktop release artifacts
 
-- Status: Accepted
+- Status: Accepted; updates by ADR 0025, the Windows installer by ADR 0027
 - Date: 2026-07-17
 
 ## Context

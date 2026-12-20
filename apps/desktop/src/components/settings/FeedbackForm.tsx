@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Translate } from "../../i18n";
 import { sendFeedback } from "../../shared/commands";
+import { useUnsavedInput } from "../../shared/unsaved-input";
 import { Icon } from "../Icon";
 
 type Outcome = { sent: string } | { failed: "feedback.failed" | "feedback.rate_limited" | "feedback.email_invalid" };
@@ -18,6 +19,8 @@ export function FeedbackForm({ locale, t }: { locale: string; t: Translate }) {
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>();
+  // Unsent text counts as typed: closing Settings asks first (dlg-keep).
+  useUnsavedInput(message.trim() !== "");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSending(true); setOutcome(undefined);

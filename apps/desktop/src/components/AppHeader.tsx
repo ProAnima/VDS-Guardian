@@ -18,7 +18,7 @@ export function AppHeader({ preferences, update }: { preferences: Preferences; u
   const { icon: themeIcon, label } = themeView[theme];
   return (
     <header className="topbar">
-      <UpdateNotice update={update} t={t} />
+      <UpdateNotice update={update} locale={preferences.locale} t={t} />
       <div className="topbar__appearance" data-tour="appearance">
         <label className="locale-control" data-tip={t("settings.language.label")} data-tip-side="stop">
           <Icon name="globe" size={16} />

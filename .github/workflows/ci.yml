@@ -46,6 +46,9 @@ jobs:
 
   package-smoke:
     needs: verify
+    env:
+      # Only whether the token is there: the secret itself reaches the checkout alone.
+      HAS_BRAND_TOKEN: ${{ secrets.PROANIMA_BRAND_TOKEN != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -66,24 +69,45 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libfuse2
       - run: npm ci
-      - name: Build unsigned Windows bundles
+      - name: Build the unsigned Windows app
         if: runner.os == 'Windows'
-        run: npm run tauri:build:windows --workspace @vds-guardian/desktop
-      - name: Validate unsigned Windows bundle contract
+        run: npm run tauri:build:windows:app --workspace @vds-guardian/desktop
+      # The installer is built from the private brand repository; without its token (a fork's
+      # pull request) only the app is checked.
+      - name: Check out ProAnima Setup
+        if: runner.os == 'Windows' && env.HAS_BRAND_TOKEN == 'true'
+        uses: ./.github/actions/proanima-setup
+        with:
+          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
+      - name: Build and validate the unsigned Windows installer
+        if: runner.os == 'Windows' && env.HAS_BRAND_TOKEN == 'true'
+        shell: pwsh
+        run: |
+          node scripts/windows-setup.mjs --brand proanima-brand
+          if ($LASTEXITCODE) { throw "Packing the installer failed." }
+          $setup = @(Get-ChildItem target/release/bundle/setup -File -Filter "VDS-Guardian-Setup-*.exe")
+          if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
+          if ((Get-AuthenticodeSignature -LiteralPath $setup[0].FullName).Status -ne 'NotSigned') { throw "Packaging smoke artifacts must be unsigned." }
+          # A silent install and uninstall in the installer's sandbox: files go to a folder of
+          # the runner, registry writes to a test key, nothing is started.
+          $env:PROANIMA_SETUP_SANDBOX = Join-Path $env:RUNNER_TEMP "setup-sandbox"
+          $dir = Join-Path $env:RUNNER_TEMP "VDS Guardian"
+          & $setup[0].FullName --silent --dir $dir | Out-Host
+          if ($LASTEXITCODE) { throw "The silent install failed." }
+          # The assistant server travels beside the app (ADR 0026).
+          foreach ($file in "vds-guardian.exe", "guardian-mcp.exe", "uninstall.exe", "LICENSE.txt") {
+            if (-not (Test-Path -LiteralPath (Join-Path $dir $file))) { throw "The install lacks $file." }
+          }
+          & (Join-Path $dir "uninstall.exe") --uninstall --silent | Out-Host
+          if ($LASTEXITCODE -or (Test-Path -LiteralPath (Join-Path $dir "vds-guardian.exe"))) { throw "The silent uninstall failed." }
+      - name: Validate the unsigned Windows app
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $msi = @(Get-ChildItem target/release/bundle/msi -File -Filter *.msi)
-          $nsis = @(Get-ChildItem target/release/bundle/nsis -File -Filter *.exe)
-          if ($msi.Count -ne 1 -or $nsis.Count -ne 1) { throw "Expected exactly one MSI and one NSIS bundle." }
-          @($msi + $nsis) | ForEach-Object {
-            if ((Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'NotSigned') { throw "Packaging smoke artifacts must be unsigned." }
+          if ($env:HAS_BRAND_TOKEN -ne 'true') { Write-Output "::warning::PROANIMA_BRAND_TOKEN is not set: the Windows installer was not built." }
+          foreach ($file in "vds-guardian-desktop.exe", "guardian-mcp.exe") {
+            if (-not (Test-Path -LiteralPath "target/release/$file")) { throw "The build lacks $file." }
           }
-          # The MSI carries the assistant server beside the app (ADR 0026); an administrative
-          # extract reads its files without installing it.
-          $extract = Join-Path $env:RUNNER_TEMP "msi-extract"
-          & msiexec.exe /a $msi[0].FullName /qn "TARGETDIR=$extract" | Out-Null
-          if (-not (Get-ChildItem -LiteralPath $extract -Recurse -File -Filter guardian-mcp.exe)) { throw "The MSI must carry guardian-mcp.exe." }
           if (-not (Get-ChildItem apps/desktop/dist/assets -File -Filter "third-party-licences-*.js")) { throw "The interface must carry the third-party licences." }
       - name: Build unsigned Linux bundles
         if: runner.os == 'Linux'
@@ -98,9 +122,10 @@ jobs:
           test -x "${appimages[0]}"
           test ! -d target/release/bundle/rpm
           # Read the listing whole first: `grep -q` closing a pipe early kills dpkg-deb with SIGPIPE.
+          # Tauri writes entries as `usr/bin/<name>`, with no leading `./` or `/`.
           contents="$(dpkg-deb -c "${debs[0]}")"
-          grep -E '/usr/bin/(vds-guardian-desktop|guardian-mcp)$' <<<"$contents"
-          grep -q '/usr/bin/guardian-mcp$' <<<"$contents"
+          grep -E '(^|[ /])usr/bin/' <<<"$contents"
+          grep -qE '(^|[ /])usr/bin/guardian-mcp$' <<<"$contents"
           compgen -G 'apps/desktop/dist/assets/third-party-licences-*.js' > /dev/null
       - name: Prove the release desktop binary works as the password helper
         if: runner.os == 'Linux'

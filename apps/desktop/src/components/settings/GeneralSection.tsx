@@ -1,5 +1,7 @@
 import { localeIds, localeNames, type LanguageSetting } from "../../i18n";
+import { setTours } from "../../shared/commands";
 import { themeIds, type ThemeId } from "../../shared/preferences";
+import type { AppSettingsState } from "../../shared/useAppSettings";
 import type { Preferences } from "../../shared/usePreferences";
 import { Icon, type IconName } from "../Icon";
 
@@ -9,8 +11,10 @@ const themes: Record<ThemeId, { icon: IconName; label: "settings.theme.system" |
   dark: { icon: "moon", label: "settings.theme.dark" },
 };
 
-/** General and Appearance: the interface language, the theme and the tour again. */
-export function GeneralSection({ preferences, onTour }: { preferences: Preferences; onTour: () => void }) {
+interface GeneralProps { preferences: Preferences; app: AppSettingsState; onTour: () => void }
+
+/** General and Appearance: the interface language, the theme, tours and the tour again. */
+export function GeneralSection({ preferences, app, onTour }: GeneralProps) {
   const { language, setLanguage, theme, setTheme, t } = preferences;
   return (
     <div className="settings-group">
@@ -31,7 +35,14 @@ export function GeneralSection({ preferences, onTour }: { preferences: Preferenc
           ))}
         </div>
       </div>
+      {app.settings && (
+        <label className="setting-row">
+          <span>{t("settings.tours.label")}</span>
+          <input type="checkbox" checked={app.settings.tours} onChange={(event) => void app.apply(() => setTours(event.target.checked))} />
+        </label>
+      )}
       <button className="button button--secondary settings-tour" type="button" onClick={onTour}><Icon name="circle-play" size={16} />{t("tour.start")}</button>
+      {app.failed && <p className="settings-error" role="alert">{t("settingSaveFailed")}</p>}
     </div>
   );
 }

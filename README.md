@@ -6,7 +6,7 @@
   <a href="https://github.com/ProAnima/VDS-Guardian/actions/workflows/ci.yml"><img src="https://github.com/ProAnima/VDS-Guardian/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-70ddb7.svg" alt="Apache-2.0 license" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-102a25.svg" alt="Windows and Linux" />
-  <img src="https://img.shields.io/badge/status-0.1%20hardening-e2b35d.svg" alt="Release 0.1 hardening" />
+  <img src="https://img.shields.io/badge/status-0.1-e2b35d.svg" alt="Release 0.1" />
 </p>
 
 VDS Guardian is an open-source desktop and headless disaster-recovery manager
@@ -19,11 +19,24 @@ filesystem and Docker-backed persistent data, capture an explicit selection,
 store a verified backup on a local or removable disk, and restore it to a new
 destination without a mandatory cloud service.
 
-> **Project status:** feature-complete for the manual path and verified by the
-> Docker clean-room drill and Linux/Windows CI, but not yet production-ready:
-> signed installers (studio certificates and the updater key), feedback mail in
-> the hub and a release-candidate run on real machines remain.
-> See [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
+> **Project status:** 0.1, the first public release: the manual path is
+> complete and verified by the Docker clean-room drill and Linux/Windows CI.
+> It is not yet called production-ready; see
+> [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and
+> [`CHANGELOG.md`](CHANGELOG.md).
+
+## Install
+
+Download the latest release from
+[GitHub Releases](https://github.com/ProAnima/VDS-Guardian/releases/latest):
+
+- **Windows 10 and 11 (x64):** `VDS-Guardian-Setup-<version>.exe`. It installs
+  for you alone, with no administrator rights, in the language you pick.
+- **Linux (x86_64):** the `.AppImage`, or the `.deb` for Debian and Ubuntu.
+
+Every file is listed in the signed `SHA256SUMS`; how to check a download is in
+[`docs/RELEASE_SIGNING.md`](docs/RELEASE_SIGNING.md). Once installed, the app
+checks for signed updates by itself, and Settings → Updates turns that off.
 
 ## Design goals
 

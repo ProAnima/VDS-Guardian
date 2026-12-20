@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { localeIds, type LocaleId } from "../i18n";
 import { checkForUpdate, getAppSettings, installUpdate, onUpdateAvailable, type AppSettingsView, type UpdateInfo } from "./commands";
 
 /** The app's own settings (ADR 0025): read once, replaced by what each change returns. */
@@ -17,6 +18,15 @@ export function useAppSettings() {
 }
 
 export type AppSettingsState = ReturnType<typeof useAppSettings>;
+
+/** The language picked in the installer, applied once (brand rule `inst-handoff`). */
+export function useSetupLanguage(settings: AppSettingsView | null, setLanguage: (language: LocaleId) => void) {
+  const language = settings?.setupLanguage;
+  useEffect(() => {
+    const picked = localeIds.find((id) => id === language);
+    if (picked) setLanguage(picked);
+  }, [language, setLanguage]);
+}
 
 export type UpdatePhase =
   | { phase: "idle" }

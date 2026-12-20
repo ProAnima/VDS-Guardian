@@ -8,7 +8,7 @@ import { SettingsDrawer, type SettingsTarget } from "./components/settings/Setti
 import { TooltipLayer } from "./components/TooltipLayer";
 import { FirstRunTour } from "./components/tour/FirstRunTour";
 import { useTour } from "./components/tour/useTour";
-import { useAppSettings, useUpdate } from "./shared/useAppSettings";
+import { useAppSettings, useSetupLanguage, useUpdate } from "./shared/useAppSettings";
 import { usePreferences } from "./shared/usePreferences";
 
 export type ViewId = "servers" | "restore";
@@ -45,6 +45,7 @@ export function App() {
   const { t } = preferences;
   const { view, visits, show } = useViews();
   const app = useAppSettings();
+  useSetupLanguage(app.settings, preferences.setLanguage);
   const update = useUpdate();
   const tour = useTour(app);
   const [settings, setSettings] = useState<{ target?: SettingsTarget }>();

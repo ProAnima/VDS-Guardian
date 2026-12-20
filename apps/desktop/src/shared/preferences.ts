@@ -5,10 +5,20 @@ export const themeIds = ["system", "light", "dark"] as const;
 export type ThemeId = (typeof themeIds)[number];
 export type ResolvedTheme = Exclude<ThemeId, "system">;
 
-export const storageKeys = {
-  locale: "vds-guardian.locale",
-  theme: "vds-guardian.theme",
-} as const;
+/** The studio's shared keys (set-keys); the keys of earlier builds are read once and then dropped. */
+export const storageKeys = { language: "language", theme: "theme.mode" } as const;
+const earlierKeys = { language: "vds-guardian.locale", theme: "vds-guardian.theme" } as const;
+
+export function readStored(key: keyof typeof storageKeys): string | null {
+  return localStorage.getItem(storageKeys[key]) ?? localStorage.getItem(earlierKeys[key]);
+}
+
+export function storePreferences(language: string, theme: string): void {
+  localStorage.setItem(storageKeys.language, language);
+  localStorage.setItem(storageKeys.theme, theme);
+  localStorage.removeItem(earlierKeys.language);
+  localStorage.removeItem(earlierKeys.theme);
+}
 
 export function resolveTheme(theme: ThemeId, systemDark: boolean): ResolvedTheme {
   return theme === "system" ? (systemDark ? "dark" : "light") : theme;
@@ -26,7 +36,7 @@ export function applyDocumentPreferences(locale: LocaleId, theme: ResolvedTheme)
 }
 
 export function getInitialLanguage(): LanguageSetting {
-  return readLanguageSetting(localStorage.getItem(storageKeys.locale));
+  return readLanguageSetting(readStored("language"));
 }
 
 export function systemLanguages(): readonly string[] {

@@ -63,6 +63,16 @@ pub struct AppSettings {
     /// The first-run tour was finished or skipped.
     #[serde(rename = "vds-guardian.first_run_done", default)]
     pub first_run_done: bool,
+    /// Whether tours open by themselves (`tours`); "Take the tour" works either way.
+    #[serde(default = "yes")]
+    pub tours: bool,
+    /// The `written_at` of the installer's language choice already taken (`inst-handoff`).
+    #[serde(
+        rename = "setup.handoff",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub setup_handoff: Option<u64>,
 }
 
 impl Default for AppSettings {
@@ -75,6 +85,8 @@ impl Default for AppSettings {
             install_id: None,
             last_version: None,
             first_run_done: false,
+            tours: true,
+            setup_handoff: None,
         }
     }
 }
@@ -161,6 +173,7 @@ mod tests {
             !settings.statistics_on()
                 && settings.updates_auto
                 && settings.updates_channel == Channel::Stable
+                && settings.tours
         );
         store.update(|settings| {
             settings.statistics_enabled = true;

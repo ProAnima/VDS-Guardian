@@ -14,8 +14,7 @@ if (!folder || !/^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(tag ?? "")) {
 const base = `https://github.com/ProAnima/VDS-Guardian/releases/download/${tag}`;
 const files = readdirSync(folder);
 const kinds = [
-  ["windows-x86_64", /_x64-setup\.exe$/],
-  ["windows-x86_64-msi", /_x64_en-US\.msi$/],
+  ["windows-x86_64", /^VDS-Guardian-Setup-\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\.exe$/],
   ["linux-x86_64", /_amd64\.AppImage$/],
   ["linux-x86_64-deb", /_amd64\.deb$/],
 ];

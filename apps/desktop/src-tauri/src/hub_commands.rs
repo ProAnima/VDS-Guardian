@@ -15,11 +15,16 @@ pub struct AppView {
     pub updates_auto: bool,
     pub updates_channel: Channel,
     pub first_run_done: bool,
+    pub tours: bool,
     pub version: &'static str,
+    /// The commit this build was made from, shown beside the version.
+    pub build: &'static str,
     pub os: &'static str,
     pub arch: &'static str,
     /// Whether this build can update itself (a release key is built in).
     pub updates_available: bool,
+    /// The language picked in the installer, given once (`inst-handoff`).
+    pub setup_language: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -37,10 +42,13 @@ pub fn view(settings: &AppSettings) -> AppView {
         updates_auto: settings.updates_auto,
         updates_channel: settings.updates_channel,
         first_run_done: settings.first_run_done,
+        tours: settings.tours,
         version: env!("CARGO_PKG_VERSION"),
+        build: env!("VDS_GUARDIAN_BUILD"),
         os: std::env::consts::OS,
         arch: std::env::consts::ARCH,
         updates_available: false,
+        setup_language: None,
     }
 }
 
@@ -79,6 +87,13 @@ pub fn updates(store: &SettingsStore, auto: bool, channel: Channel) -> Result<Ap
             settings.updates_auto = auto;
             settings.updates_channel = channel;
         })
+        .map(|settings| view(&settings))
+        .map_err(|_| HubFailure::storage())
+}
+
+pub fn tours(store: &SettingsStore, enabled: bool) -> Result<AppView, HubFailure> {
+    store
+        .update(|settings| settings.tours = enabled)
         .map(|settings| view(&settings))
         .map_err(|_| HubFailure::storage())
 }

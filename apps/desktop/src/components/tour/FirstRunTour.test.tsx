@@ -12,8 +12,8 @@ const commands = vi.hoisted(() => ({ setStatistics: vi.fn() }));
 vi.mock("../../shared/commands", async (importOriginal) => ({ ...await importOriginal<typeof import("../../shared/commands")>(), ...commands }));
 
 const settings = (statisticsAsked: string | null): AppSettingsView => ({
-  statisticsEnabled: false, statisticsAsked, updatesAuto: true, updatesChannel: "stable", firstRunDone: false,
-  version: "0.1.0", os: "windows", arch: "x86_64", updatesAvailable: true,
+  statisticsEnabled: false, statisticsAsked, updatesAuto: true, updatesChannel: "stable", firstRunDone: false, tours: true,
+  version: "0.1.0", build: "abc1234", os: "windows", arch: "x86_64", updatesAvailable: true,
 });
 
 describe("first-run tour (set-first-run, stat-consent)", () => {

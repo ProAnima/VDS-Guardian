@@ -198,6 +198,7 @@
 ## Release artifacts
 
 - Installers are published only from protected `v*` tags after canonical Windows/Linux verification and the Linux SSH and clean-room drills (ADR 0014, `docs/RELEASE_SIGNING.md`).
+- The Windows installer runs per user without elevation; both programs and the installer carry Authenticode, and the updater accepts it only with its minisign signature. The app reads the installer's `setup-choice.json` bounded to 4 KiB, takes only one of its own languages, and nothing else from it (ADR 0027).
 - Windows bundles get Authenticode signatures and Linux bundles detached OpenPGP signatures; `SHA256SUMS` is generated afterwards and OpenPGP-signed; GitHub adds an OIDC/Sigstore provenance attestation.
 - The workflow fails closed without its signing secrets.
 - Tauri auto-update endpoints and updater keys stay disabled; the release workflow is distribution, not an update channel.

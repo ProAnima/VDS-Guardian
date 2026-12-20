@@ -4,9 +4,10 @@ import {
   applyDocumentPreferences,
   createTranslator,
   getInitialLanguage,
+  readStored,
   readTheme,
   resolveTheme,
-  storageKeys,
+  storePreferences,
   systemLanguages,
   type ThemeId,
 } from "./preferences";
@@ -15,7 +16,7 @@ export function usePreferences() {
   const [language, setLanguage] = useState<LanguageSetting>(getInitialLanguage);
   const [system, setSystem] = useState(systemLanguages);
   const locale = resolveLocale(language, system);
-  const [theme, setTheme] = useState<ThemeId>(() => readTheme(localStorage.getItem(storageKeys.theme)));
+  const [theme, setTheme] = useState<ThemeId>(() => readTheme(readStored("theme")));
   const [systemDark, setSystemDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
   const resolvedTheme = resolveTheme(theme, systemDark);
 
@@ -33,8 +34,7 @@ export function usePreferences() {
 
   useEffect(() => {
     applyDocumentPreferences(locale, resolvedTheme);
-    localStorage.setItem(storageKeys.locale, language);
-    localStorage.setItem(storageKeys.theme, theme);
+    storePreferences(language, theme);
   }, [language, locale, resolvedTheme, theme]);
 
   return useMemo(() => ({

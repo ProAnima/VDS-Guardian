@@ -1,0 +1,27 @@
+name: ProAnima Setup
+description: >
+  Checks out ProAnima Setup, the studio's shared Windows installer (proanima-brand/setup), at the
+  commit VDS Guardian's installer is built from. The brand repository is private: the token reads
+  its contents and nothing else.
+inputs:
+  token:
+    description: A read-only token for ProAnima/proanima-brand (secret PROANIMA_BRAND_TOKEN).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Require the brand token
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+      run: |
+        test -n "$TOKEN" || { echo "PROANIMA_BRAND_TOKEN is not set: the Windows installer needs proanima-brand/setup." >&2; exit 1; }
+    - uses: actions/checkout@v6
+      with:
+        repository: ProAnima/proanima-brand
+        # Brand 2.13.30: ProAnima Setup in all eleven languages, Arabic right to left, the updater's switches.
+        ref: 2b63bb0bdcd489925271cd4d909106fc57796fa9
+        token: ${{ inputs.token }}
+        path: proanima-brand
+        persist-credentials: false
+        sparse-checkout: setup

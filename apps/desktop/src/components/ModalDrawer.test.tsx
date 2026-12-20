@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUnsavedInput } from "../shared/unsaved-input";
 import { ModalDrawer } from "./ModalDrawer";
+import { FeedbackForm } from "./settings/FeedbackForm";
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -64,6 +65,18 @@ describe("modal drawer (ProAnima Brand dialogs)", () => {
     expect(question()).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
     expect((container.querySelector("input") as HTMLInputElement).value).toBe("vds-1");
+  });
+
+  it("counts unsent feedback text as typed", async () => {
+    await act(async () => root.render(<ModalDrawer title="Settings" icon="settings-2" onClose={onClose} t={t}><FeedbackForm locale="en" t={t} /></ModalDrawer>));
+    const text = container.querySelector("textarea") as HTMLTextAreaElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(text, "The tour hides a button");
+      text.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await escape(text);
+    expect(question()?.open).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("closes after Close without saving, and asks for the cross as for Esc", async () => {

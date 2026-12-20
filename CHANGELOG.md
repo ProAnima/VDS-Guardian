@@ -1,0 +1,37 @@
+# Changelog
+
+What changed in each release of VDS Guardian. The release workflow publishes
+the section of the tagged version as its notes, and "What's new" in the app
+opens them.
+
+## 0.1.0
+
+The first public release: one manual path from a Linux server to a verified
+backup on your own disk, and back. Windows and Linux.
+
+- **Servers.** Add one from a single `user@host[:port]` field or from
+  `~/.ssh/config`, with a key, an agent key or a password. The host key is
+  pinned only after you confirm its fingerprint, and a change stops the
+  connection.
+- **Server page.** Overview with an on-demand health report, Files, Docker,
+  Backups and History.
+- **Files.** Browse, download, upload, create a folder, rename, and delete
+  after the server has counted what would go. Nothing is overwritten.
+- **Backups.** Pick files and Docker volumes in the explorer, with an optional
+  SQLite snapshot. Every backup is encrypted, signed, verified and sealed once;
+  unreadable files are sealed as warnings, and interrupted runs are cleaned up
+  and never restorable.
+- **Restore.** To a new local or remote folder, or in place with a safety
+  backup taken first; always previewed and confirmed.
+- **Recovery** on a clean computer from the offline recovery bundle.
+- **AI assistants.** `guardian-mcp` ships with the app; Settings connects it to
+  Claude Code, Claude Desktop, Codex, Cursor or VS Code.
+- **App.** Eleven languages, light and dark themes, a first-run tour, signed
+  updates on a stable and a beta channel, opt-in usage statistics, and
+  feedback from About.
+- **Install.** On Windows one installer for the current user, no administrator
+  rights, in the app's eleven languages; the language picked there carries
+  over. On Linux an AppImage or a `.deb`.
+
+Not in this release: scheduled backups, alerts, comparisons, PostgreSQL and
+MySQL dumps.

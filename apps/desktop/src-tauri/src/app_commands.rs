@@ -3,6 +3,7 @@
 use crate::app_settings::{Channel, SettingsStore};
 use crate::assistants::{self, AssistantFailure, Assistants};
 use crate::hub_commands::{self as hub, AppView, HubFailure};
+use crate::setup_choice;
 use crate::update_commands::{self as updates, UpdateFailure, UpdateInfo};
 use crate::usage::Usage;
 use std::sync::Arc;
@@ -17,8 +18,15 @@ fn with_updates(app: &AppHandle, mut view: AppView) -> AppView {
 }
 
 #[tauri::command]
-pub fn app_settings(app: AppHandle, store: State<'_, Arc<SettingsStore>>) -> AppView {
-    with_updates(&app, hub::view(&store.get()))
+pub fn app_settings(
+    app: AppHandle,
+    store: State<'_, Arc<SettingsStore>>,
+    setup: State<'_, setup_choice::SetupLanguage>,
+) -> AppView {
+    AppView {
+        setup_language: setup.0.clone(),
+        ..with_updates(&app, hub::view(&store.get()))
+    }
 }
 
 #[tauri::command]
@@ -39,6 +47,15 @@ pub fn set_updates(
     channel: Channel,
 ) -> Result<AppView, HubFailure> {
     hub::updates(&store, auto, channel).map(|view| with_updates(&app, view))
+}
+
+#[tauri::command]
+pub fn set_tours(
+    app: AppHandle,
+    store: State<'_, Arc<SettingsStore>>,
+    enabled: bool,
+) -> Result<AppView, HubFailure> {
+    hub::tours(&store, enabled).map(|view| with_updates(&app, view))
 }
 
 #[tauri::command]
@@ -114,6 +131,13 @@ fn link_url(link: &str, lang: &str, version: &str) -> Option<String> {
         "zh-Hans" => "zh",
         _ => "en",
     };
+    // The studio's legal pages exist in every language of the set, under the site's own codes.
+    let legal = match lang {
+        "pt-BR" => "pt-br",
+        "zh-Hans" => "zh",
+        "ru" | "de" | "fr" | "es" | "ja" | "ko" | "hi" | "ar" => lang,
+        _ => "en",
+    };
     let version_ok = !version.is_empty()
         && version.len() <= 32
         && version
@@ -126,6 +150,7 @@ fn link_url(link: &str, lang: &str, version: &str) -> Option<String> {
         "licences" => format!("{REPOSITORY}/blob/main/THIRD-PARTY-NOTICES.md"),
         "privacy" => format!("{REPOSITORY}/blob/main/docs/PRIVACY.md"),
         "license" => format!("{REPOSITORY}/blob/main/LICENSE"),
+        "legal" => format!("https://proanima.net/{legal}/terms/"),
         _ => return None,
     })
 }
@@ -143,6 +168,14 @@ mod tests {
         assert_eq!(
             link_url("site", "de", "").as_deref(),
             Some("https://proanima.net/en/products/vds-guardian/")
+        );
+        assert_eq!(
+            link_url("legal", "pt-BR", "").as_deref(),
+            Some("https://proanima.net/pt-br/terms/")
+        );
+        assert_eq!(
+            link_url("legal", "x-unknown", "").as_deref(),
+            Some("https://proanima.net/en/terms/")
         );
         assert!(link_url("notes", "en", "0.1.0/../../x").is_none());
         assert!(link_url("https://evil.example", "en", "0.1.0").is_none());

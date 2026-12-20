@@ -15,3 +15,8 @@ The Rust crates and npm packages built into the application are listed with thei
 in Settings > About > Third-party licences. `scripts/third-party.mjs` gathers them from
 `Cargo.lock` and `package-lock.json` for the machine that builds the installer; the `tauri:build`
 scripts run it before every installer build.
+
+The Windows installer is ProAnima Setup, the studio's installer (ADR 0027). It is built from
+`eframe`, `png`, `serde`, `toml` and `windows` (MIT OR Apache-2.0), `zstd` (BSD-3-Clause) and
+`winresource` (MIT, at build time), and draws with Inter (SIL Open Font License 1.1) and Lucide
+icons (ISC).

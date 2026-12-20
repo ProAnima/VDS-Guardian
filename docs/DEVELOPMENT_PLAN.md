@@ -2,7 +2,7 @@
 
 Where VDS Guardian stands and what is left before it can be trusted as a
 disaster-recovery tool. Decisions live in `docs/adr/`; this page only tracks
-state. Updated 2026-12-18.
+state. Updated 2026-12-20.
 
 ## Works today
 
@@ -32,24 +32,35 @@ and Windows CI:
   with Ctrl+, to open Settings; the licences of every shipped crate, package,
   font and icon gathered at build time and read in About.
 
+## First release (0.1.0)
+
+Built and checked: the package id is the studio's `net.proanima.vdsguardian`
+(folders of earlier builds move over once), `CHANGELOG.md` gives the notes,
+the release workflow refuses a tag whose version or notes do not match, and
+Windows installs from ProAnima Setup in all eleven languages (ADR 0027). The
+signing secrets for Windows and Linux are set. Left, in order:
+
+1. **Updater key and brand token.** A maintainer generates the updater pair
+   (`RELEASE_SIGNING.md`); the public key goes into `tauri.conf.json`, the
+   private key and its password into the `TAURI_SIGNING_PRIVATE_KEY*` secrets.
+   `PROANIMA_BRAND_TOKEN` reads `proanima-brand` for the installer. A release
+   refuses to build without them.
+2. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
+   (created 2026-12-18; events and update checks answer); feedback stays off
+   until the "ProAnima support" mail template is chosen in the console.
+3. **Tag** `v0.1.0` on a green `main`, then promote it in the Hub console.
+
 ## Before production (1.0)
 
-1. **Signed installers.** Windows Authenticode and Linux packages from a tagged
-   build, with `SHA256SUMS` (ADR 0014, `RELEASE_SIGNING.md`). Needs the
-   studio's signing certificate.
-2. **Updates.** Built (ADR 0025); needs the studio's updater key pair: the
-   public key in `tauri.conf.json`, the private key and its password as the
-   `TAURI_SIGNING_PRIVATE_KEY*` release secrets. A release refuses to build
-   without it.
-3. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
-   (created 2026-12-18; events and update checks answer); feedback is off
-   until the "ProAnima support" mail template is chosen in the console.
-4. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
-   against a disposable server with the signed candidate, and the same on
-   Linux.
-5. **Docs match the build** (README, this page, the operator runbook).
+1. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
+   against a disposable server with the signed build, and the same on Linux.
+2. **The rest of the studio standard:** crash reports with consent, a log and
+   screenshots in feedback and "Report a problem" on error screens, export and
+   deletion of local data in Privacy, tray and system notifications, and the
+   WebView2 runtime installed by the installer where Windows lacks it.
+3. **Docs match the build** (README, this page, the operator runbook).
 
-Production-ready means all five, both platforms green from one commit, and the
+Production-ready means all three, both platforms green from one commit, and the
 drill passing with the compiled adapters.
 
 ## After 1.0

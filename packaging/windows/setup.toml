@@ -1,0 +1,158 @@
+# VDS Guardian for Windows: the product manifest of ProAnima Setup, the studio's shared
+# installer (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs
+# bakes this file into the installer and packs the app and guardian-mcp into it.
+
+schema = 1
+id = "vds-guardian"
+name = "VDS Guardian"
+# No service and no driver: per user, no administrator rights (inst-scope).
+scope = "user"
+main_exe = "vds-guardian.exe"
+languages = ["en", "ru", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
+icon = "../../apps/desktop/src-tauri/icons/icon.ico"
+tile = "../../apps/desktop/src-tauri/icons/icon.png"
+
+[theme]
+palette = "proanima"
+mode = "system"
+
+[tagline]
+en = "Encrypted backups of your Linux servers, checked and ready to restore."
+ru = "Зашифрованные бэкапы ваших Linux-серверов, проверенные и готовые к восстановлению."
+de = "Verschlüsselte Backups Ihrer Linux-Server, geprüft und bereit zur Wiederherstellung."
+fr = "Des sauvegardes chiffrées de vos serveurs Linux, vérifiées et prêtes à restaurer."
+es = "Copias de seguridad cifradas de tus servidores Linux, verificadas y listas para restaurar."
+pt-BR = "Backups criptografados dos seus servidores Linux, verificados e prontos para restaurar."
+zh-Hans = "为你的 Linux 服务器制作加密备份，经过校验，随时可以恢复。"
+ja = "Linux サーバーの暗号化バックアップを、検証済みですぐに復元できる形で。"
+ko = "Linux 서버의 암호화된 백업을 검증해 두고 언제든 복원할 수 있습니다."
+hi = "आपके Linux सर्वरों के एन्क्रिप्टेड बैकअप, जाँचे हुए और रिस्टोर के लिए तैयार।"
+ar = "نسخ احتياطية مشفرة لخوادم Linux، مُتحقَّق منها وجاهزة للاستعادة."
+
+[[point]]
+icon = "server"
+[point.text]
+en = "Connects over SSH and pins each server's key"
+ru = "Подключается по SSH и закрепляет ключ сервера"
+de = "Verbindet sich per SSH und merkt sich den Schlüssel jedes Servers"
+fr = "Se connecte en SSH et retient la clé de chaque serveur"
+es = "Se conecta por SSH y fija la clave de cada servidor"
+pt-BR = "Conecta por SSH e fixa a chave de cada servidor"
+zh-Hans = "通过 SSH 连接，并固定每台服务器的密钥"
+ja = "SSH で接続し、各サーバーの鍵を固定"
+ko = "SSH로 연결하고 서버 키를 고정합니다"
+hi = "SSH से जुड़ता है और हर सर्वर की कुंजी पिन करता है"
+ar = "يتصل عبر SSH ويثبّت مفتاح كل خادم"
+
+[[point]]
+icon = "lock-keyhole"
+[point.text]
+en = "Encrypts, signs and verifies every backup"
+ru = "Шифрует, подписывает и проверяет каждый бэкап"
+de = "Verschlüsselt, signiert und prüft jedes Backup"
+fr = "Chiffre, signe et vérifie chaque sauvegarde"
+es = "Cifra, firma y verifica cada copia"
+pt-BR = "Criptografa, assina e verifica cada backup"
+zh-Hans = "加密、签名并校验每一份备份"
+ja = "すべてのバックアップを暗号化・署名・検証"
+ko = "모든 백업을 암호화하고 서명하고 검증합니다"
+hi = "हर बैकअप को एन्क्रिप्ट, साइन और सत्यापित करता है"
+ar = "يشفّر كل نسخة احتياطية ويوقّعها ويتحقق منها"
+
+[[point]]
+icon = "rotate-ccw"
+[point.text]
+en = "Restores after a preview, with a safety backup first"
+ru = "Восстанавливает после предпросмотра, сначала делая страховочный бэкап"
+de = "Stellt nach einer Vorschau wieder her, zuerst mit einem Sicherheits-Backup"
+fr = "Restaure après un aperçu, avec d'abord une sauvegarde de sécurité"
+es = "Restaura tras una vista previa, con una copia de seguridad previa"
+pt-BR = "Restaura após uma prévia, com um backup de segurança antes"
+zh-Hans = "先预览，再恢复，并先做一份安全备份"
+ja = "プレビューの後に復元し、先に安全用バックアップを作成"
+ko = "미리 보기 후 복원하며, 먼저 안전 백업을 만듭니다"
+hi = "पूर्वावलोकन के बाद रिस्टोर करता है, पहले सुरक्षा बैकअप लेकर"
+ar = "يستعيد بعد المعاينة، مع نسخة احتياطية للأمان أولًا"
+
+[[point]]
+icon = "folder-open"
+[point.text]
+en = "Browse and move files on your servers"
+ru = "Просмотр и перенос файлов на серверах"
+de = "Dateien auf Ihren Servern durchsuchen und verschieben"
+fr = "Parcourez et déplacez les fichiers de vos serveurs"
+es = "Explora y mueve archivos en tus servidores"
+pt-BR = "Navegue e mova arquivos nos seus servidores"
+zh-Hans = "浏览并传输服务器上的文件"
+ja = "サーバー上のファイルを参照・転送"
+ko = "서버의 파일을 탐색하고 옮길 수 있습니다"
+hi = "अपने सर्वरों की फ़ाइलें देखें और ले जाएँ"
+ar = "تصفّح الملفات على خوادمك وانقلها"
+
+[finish]
+en = "Open VDS Guardian and add your first server."
+ru = "Откройте VDS Guardian и добавьте первый сервер."
+de = "Öffnen Sie VDS Guardian und fügen Sie Ihren ersten Server hinzu."
+fr = "Ouvrez VDS Guardian et ajoutez votre premier serveur."
+es = "Abre VDS Guardian y añade tu primer servidor."
+pt-BR = "Abra o VDS Guardian e adicione seu primeiro servidor."
+zh-Hans = "打开 VDS Guardian，添加你的第一台服务器。"
+ja = "VDS Guardian を開いて、最初のサーバーを追加してください。"
+ko = "VDS Guardian을 열고 첫 서버를 추가하세요."
+hi = "VDS Guardian खोलें और अपना पहला सर्वर जोड़ें।"
+ar = "افتح VDS Guardian وأضف أول خادم."
+
+# A silent update (the app's updater) must not bring back a shortcut the person removed.
+[[toggle]]
+id = "desktop"
+default = true
+silent = "keep"
+
+# The app closes its window the way its close button does; whatever is left is ended.
+# guardian-mcp may be running for an AI assistant: the installer renames a file in use
+# and the assistant starts the new one next time.
+[[stop]]
+type = "close_window"
+class = "Tauri Window"
+titles = ["VDS Guardian"]
+timeout_ms = 10000
+
+[[stop]]
+type = "end_processes"
+names = ["vds-guardian.exe"]
+grace_ms = 3000
+timeout_ms = 15000
+
+[[shortcut]]
+where = "startmenu"
+name = "VDS Guardian"
+target = '{dir}\vds-guardian.exe'
+
+[[shortcut]]
+where = "desktop"
+name = "VDS Guardian"
+target = '{dir}\vds-guardian.exe'
+toggle = "desktop"
+
+[uninstall]
+key = "VDS Guardian"
+exe = "uninstall.exe"
+whole_dir = true
+
+# Settings, the backup catalogue and the window's data. Backups live on the disks the person
+# chose and are never touched.
+[uninstall.data]
+dirs = ['{appdata}\net.proanima.vdsguardian', '{localappdata}\net.proanima.vdsguardian']
+
+[uninstall.data.hint]
+en = "Backups on your disks stay where they are either way."
+ru = "Бэкапы на ваших дисках останутся на месте в любом случае."
+de = "Backups auf Ihren Datenträgern bleiben in jedem Fall erhalten."
+fr = "Les sauvegardes sur vos disques restent en place dans tous les cas."
+es = "Las copias de seguridad en tus discos se quedan donde están en cualquier caso."
+pt-BR = "Os backups nos seus discos continuam onde estão de qualquer forma."
+zh-Hans = "无论如何，磁盘上的备份都会保留。"
+ja = "ディスク上のバックアップはどちらの場合も残ります。"
+ko = "디스크에 있는 백업은 어느 쪽이든 그대로 남습니다."
+hi = "आपकी डिस्क पर रखे बैकअप हर हाल में वहीं रहेंगे।"
+ar = "تبقى النسخ الاحتياطية على أقراصك في مكانها في كل الأحوال."

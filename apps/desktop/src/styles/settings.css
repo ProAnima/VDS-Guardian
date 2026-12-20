@@ -59,7 +59,8 @@
 .settings-tour { justify-self: start; }
 @media (prefers-reduced-motion: reduce) { .tour__spot { transition: none; } }
 
-.update-notice { display: inline-flex; height: 26px; align-items: center; gap: 6px; margin-inline-end: auto; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
+.update-notice-group { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: auto; }
+.update-notice { display: inline-flex; height: 26px; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
 .update-notice:disabled { cursor: progress; }
 .update-notice[data-failed] { color: var(--danger); background: transparent; border-color: var(--border-soft); }
 .setting-row small[data-failed] { color: var(--danger); }

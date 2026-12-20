@@ -241,6 +241,7 @@ export async function pickLocalFiles(): Promise<string[]> { if (!hasTauriRuntime
 export async function getAppSettings(): Promise<AppSettingsView | null> { if (!hasTauriRuntime()) return null; return invoke<AppSettingsView>("app_settings"); }
 export async function setStatistics(enabled: boolean): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_statistics", { enabled }); }
 export async function setUpdates(auto: boolean, channel: UpdateChannel): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_updates", { auto, channel }); }
+export async function setTours(enabled: boolean): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_tours", { enabled }); }
 export async function finishFirstRun(): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("finish_first_run"); }
 export async function sendFeedback(request: FeedbackRequest): Promise<string> { requireTauriRuntime(); return invoke<string>("send_feedback", { ...request }); }
 export async function checkForUpdate(): Promise<UpdateInfo | null> { requireTauriRuntime(); return invoke<UpdateInfo | null>("check_for_update"); }

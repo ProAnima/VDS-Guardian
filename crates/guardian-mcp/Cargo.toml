@@ -29,6 +29,10 @@ serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 
+# Static VC++ runtime on Windows (no redistributable needed); the crate tauri-build already uses.
+[build-dependencies]
+static_vcruntime = "3"
+
 [dev-dependencies]
 rmcp = { workspace = true, features = ["client"] }
 tempfile.workspace = true

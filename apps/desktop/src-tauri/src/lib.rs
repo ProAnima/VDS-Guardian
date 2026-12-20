@@ -3,6 +3,7 @@ mod app_settings;
 mod assistant_files;
 mod assistants;
 mod capture_progress;
+mod data_move;
 mod deploy_commands;
 mod docker_commands;
 mod event_queue;
@@ -23,6 +24,7 @@ mod replacement_commands;
 mod report_commands;
 mod repository_commands;
 mod restore_commands;
+mod setup_choice;
 mod signing_commands;
 mod status_commands;
 mod transfer_commands;
@@ -357,6 +359,7 @@ fn cancel_job(app: tauri::AppHandle, run_id: String) -> bool {
 }
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+    data_move::move_old_folders();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -372,6 +375,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 &config_dir,
             ));
             usage.start();
+            app.manage(setup_choice::SetupLanguage::take(&settings));
             app.manage(settings);
             app.manage(usage);
             update_commands::schedule(app.handle());
@@ -420,6 +424,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             app_commands::app_settings,
             app_commands::set_statistics,
             app_commands::set_updates,
+            app_commands::set_tours,
             app_commands::finish_first_run,
             app_commands::send_feedback,
             app_commands::check_for_update,

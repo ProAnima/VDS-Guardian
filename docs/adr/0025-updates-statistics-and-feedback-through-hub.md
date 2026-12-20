@@ -12,7 +12,9 @@ auto-update" with the studio standard's opt-in rules.
 - **Settings** live in `<app config>/settings.json` under the studio's keys:
   `statistics.enabled` (default off), `statistics.asked` (when the person
   answered), `updates.auto` (default on), `updates.channel` (`stable`/`beta`),
-  `install_id` (a random UUID made on this computer).
+  `install_id` (a random UUID made on this computer), `tours` (whether tours
+  open by themselves, default on). Language and theme stay in the webview's
+  storage under the shared `language` and `theme.mode`.
 - **Statistics** (`stat-*`): nothing is sent before the person answers the
   question, the last step of the first-run tour, with two equal buttons and
   the list of what goes. A yes sends `launch`, a `heartbeat` every 5 minutes,

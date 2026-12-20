@@ -21,7 +21,7 @@ pub struct ServerConfig {
 pub struct ConfigError;
 
 /// The desktop app's identifier, which names its data folder (ADR 0026).
-const DESKTOP_IDENTIFIER: &str = "studio.proanima.vdsguardian";
+const DESKTOP_IDENTIFIER: &str = "net.proanima.vdsguardian";
 
 impl ServerConfig {
     /// No arguments: the desktop's own data folder. `--app-dir <dir>`: a folder laid out like it.
@@ -146,8 +146,7 @@ mod tests {
         assert!(config.vault_dir.is_none());
         assert!(ServerConfig::parse(&args(&["--app-dir", "relative"])).is_err());
         assert!(
-            super::desktop_app_dir()
-                .is_some_and(|dir| dir.ends_with("studio.proanima.vdsguardian"))
+            super::desktop_app_dir().is_some_and(|dir| dir.ends_with("net.proanima.vdsguardian"))
         );
         Ok(())
     }

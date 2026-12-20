@@ -82,4 +82,23 @@ describe("file manager (ADR 0024)", () => {
     await act(async () => input.form?.requestSubmit());
     expect(commands.createRemoteFolder).toHaveBeenCalledWith("web", "/", "releases");
   });
+
+  it("asks before Esc drops a typed name, and closes an untouched one at once", async () => {
+    const escape = (target: Element) => act(async () => { target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    await act(async () => byLabel("fmNewFolder")?.click());
+    const input = container.querySelector<HTMLInputElement>(".file-dialog input");
+    if (!input) throw new Error("no name field");
+    await type(input, "releases");
+    await escape(input);
+    expect(container.querySelector("dialog.unsaved-question[role='alertdialog']")).not.toBeNull();
+    await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "dialog.unsaved.keep")?.click());
+    expect(input.value).toBe("releases");
+    await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "fmCancel")?.click());
+    expect(container.querySelector(".file-dialog")).toBeNull();
+    await act(async () => byLabel("fmRename notes.txt")?.click());
+    const rename = container.querySelector(".file-dialog input");
+    if (!rename) throw new Error("no name field");
+    await escape(rename);
+    expect(container.querySelector(".file-dialog")).toBeNull();
+  });
 });
