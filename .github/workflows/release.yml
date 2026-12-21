@@ -86,18 +86,29 @@ jobs:
         uses: ./.github/actions/proanima-setup
         with:
           ssh-key: ${{ secrets.PROANIMA_BRAND_DEPLOY_KEY }}
-      - name: Sign the programs, pack and sign the Windows installer
+      # Authenticode needs a code-signing certificate, which the project does not have yet
+      # (ADR 0014): the repository variable WINDOWS_AUTHENTICODE=on turns it on, and then its
+      # secrets are required. Without it the release says so; the update signature below and
+      # the OpenPGP-signed checksums cover the installer either way.
+      - name: Pack the Windows installer, with Authenticode when it is on
         if: runner.os == 'Windows'
         env:
+          AUTHENTICODE: ${{ vars.WINDOWS_AUTHENTICODE }}
           CERTIFICATE: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
           CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
           TIMESTAMP_URL: ${{ secrets.WINDOWS_TIMESTAMP_URL }}
         shell: pwsh
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:CERTIFICATE) -or [string]::IsNullOrWhiteSpace($env:CERTIFICATE_PASSWORD) -or [string]::IsNullOrWhiteSpace($env:TIMESTAMP_URL)) { throw "Windows signing secrets are required." }
+          $sign = $env:AUTHENTICODE -eq 'on'
           $certificatePath = Join-Path $env:RUNNER_TEMP "vds-guardian-release.pfx"
-          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:CERTIFICATE))
+          if ($sign) {
+            if ([string]::IsNullOrWhiteSpace($env:CERTIFICATE) -or [string]::IsNullOrWhiteSpace($env:CERTIFICATE_PASSWORD) -or [string]::IsNullOrWhiteSpace($env:TIMESTAMP_URL)) { throw "Windows signing secrets are required." }
+            [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:CERTIFICATE))
+          } else {
+            Write-Output "::warning::Authenticode is off (repository variable WINDOWS_AUTHENTICODE): the Windows programs and installer are not code-signed."
+          }
           function Set-Signature([string[]]$files) {
+            if (-not $sign) { return }
             foreach ($file in $files) {
               & signtool sign /fd SHA256 /f $certificatePath /p $env:CERTIFICATE_PASSWORD /tr $env:TIMESTAMP_URL /td SHA256 $file
               if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed." }
@@ -114,7 +125,7 @@ jobs:
             if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
             Set-Signature @($setup[0].FullName)
           } finally {
-            Remove-Item -LiteralPath $certificatePath -Force
+            if ($sign) { Remove-Item -LiteralPath $certificatePath -Force }
           }
       - name: Sign the Windows update
         if: runner.os == 'Windows'
@@ -124,7 +135,7 @@ jobs:
         shell: pwsh
         working-directory: apps/desktop
         run: |
-          # The updater checks this minisign signature on the signed installer it downloads.
+          # The updater checks this minisign signature on the installer it downloads.
           Get-ChildItem ../../target/release/bundle/setup -File -Filter "VDS-Guardian-Setup-*.exe" | ForEach-Object {
             npx tauri signer sign $_.FullName
             if ($LASTEXITCODE -ne 0) { throw "Update signing failed." }
@@ -144,11 +155,13 @@ jobs:
           mapfile -t appimages < <(find target/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage')
           test "${#debs[@]}" -eq 1 && test "${#appimages[@]}" -eq 1 || { echo "Expected exactly one DEB and one AppImage bundle." >&2; exit 1; }
           bundles=("${debs[@]}" "${appimages[@]}")
+          # The signatures must verify with the public key in the repository, the one people check.
+          gpg --dearmor < docs/release-signing-key.asc > "$RUNNER_TEMP/release-key.gpg"
           for bundle in "${bundles[@]}"; do
-            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" --armor --detach-sign "$bundle"
-            gpg --batch --verify "$bundle.asc" "$bundle"
+            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$bundle"
+            gpgv --keyring "$RUNNER_TEMP/release-key.gpg" "$bundle.asc" "$bundle"
           done
-          rm -rf "$GNUPGHOME"
+          rm -rf "$GNUPGHOME" "$RUNNER_TEMP/release-key.gpg"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -205,8 +218,10 @@ jobs:
           export GNUPGHOME="$RUNNER_TEMP/guardian-gpg"
           install -m 700 -d "$GNUPGHOME"
           printf '%s' "$GPG_KEY" | base64 --decode | gpg --batch --import
-          gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" --armor --detach-sign release-assets/SHA256SUMS
-          rm -rf "$GNUPGHOME"
+          printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign release-assets/SHA256SUMS
+          gpg --dearmor < docs/release-signing-key.asc > "$RUNNER_TEMP/release-key.gpg"
+          gpgv --keyring "$RUNNER_TEMP/release-key.gpg" release-assets/SHA256SUMS.asc release-assets/SHA256SUMS
+          rm -rf "$GNUPGHOME" "$RUNNER_TEMP/release-key.gpg"
       - name: Attest release provenance
         uses: actions/attest@v4
         with:

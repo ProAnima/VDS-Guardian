@@ -31,7 +31,9 @@ backup on your own disk, and back. Windows and Linux.
   feedback from About.
 - **Install.** On Windows one installer for the current user, no administrator
   rights, in the app's eleven languages; the language picked there carries
-  over. On Linux an AppImage or a `.deb`.
+  over. On Linux an AppImage or a `.deb`. The Windows installer is not
+  code-signed yet, so SmartScreen names no publisher: check it against the
+  signed `SHA256SUMS` first (`docs/RELEASE_SIGNING.md`).
 
 Not in this release: scheduled backups, alerts, comparisons, PostgreSQL and
 MySQL dumps.

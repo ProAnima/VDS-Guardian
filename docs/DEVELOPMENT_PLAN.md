@@ -38,7 +38,9 @@ Built and checked: the package id is the studio's `net.proanima.vdsguardian`
 (folders of earlier builds move over once), `CHANGELOG.md` gives the notes,
 the release workflow refuses a tag whose version or notes do not match, and
 Windows installs from ProAnima Setup in all eleven languages (ADR 0027). The
-signing secrets for Windows and Linux are set. Left, in order:
+OpenPGP release key signs the Linux bundles and `SHA256SUMS`; Windows is
+released without Authenticode until there is a certificate (ADR 0014). Left,
+in order:
 
 1. **Updater key and brand key.** Done 21 December 2026: the updater's public
    key is in `tauri.conf.json`, its private half and password are in the
@@ -51,15 +53,19 @@ signing secrets for Windows and Linux are set. Left, in order:
 
 ## Before production (1.0)
 
-1. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
+1. **Code-signing certificate.** Authenticode on the Windows programs and
+   installer (`sec-upd-codesign`). New certificates keep their key in a cloud
+   service or a token (Azure Trusted Signing, SSL.com eSigner, Certum), so the
+   release's PFX step gives way to that service's; then `WINDOWS_AUTHENTICODE=on`.
+2. **Release-candidate run.** `WINDOWS_DESKTOP_SMOKE_TEST.md` on a real window
    against a disposable server with the signed build, and the same on Linux.
-2. **The rest of the studio standard:** crash reports with consent, a log and
+3. **The rest of the studio standard:** crash reports with consent, a log and
    screenshots in feedback and "Report a problem" on error screens, export and
    deletion of local data in Privacy, tray and system notifications, and the
    WebView2 runtime installed by the installer where Windows lacks it.
-3. **Docs match the build** (README, this page, the operator runbook).
+4. **Docs match the build** (README, this page, the operator runbook).
 
-Production-ready means all three, both platforms green from one commit, and the
+Production-ready means all four, both platforms green from one commit, and the
 drill passing with the compiled adapters.
 
 ## After 1.0

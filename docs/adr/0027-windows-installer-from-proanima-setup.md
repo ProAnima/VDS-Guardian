@@ -19,8 +19,9 @@ Windows ships one file, `VDS-Guardian-Setup-<version>.exe`, built by
 `packaging/windows/setup.toml`: per user in `%LOCALAPPDATA%\Programs\VDS Guardian`, no
 administrator rights, all eleven languages of the app, `guardian-mcp.exe` beside the app.
 
-- The release workflow signs both programs with Authenticode, packs them, signs the
-  installer, then makes its updater signature; `latest.json` points the updater at it.
+- The release workflow packs both programs (Authenticode on them and on the installer
+  when it is on, ADR 0014), then makes the installer's updater signature; `latest.json`
+  points the updater at it.
 - The updater starts it with Tauri's switches (`/S /UPDATE /R /ARGS …`); the installer
   updates silently and starts the app again.
 - The app takes the language picked in the installer once (`setup-choice.json`, setting

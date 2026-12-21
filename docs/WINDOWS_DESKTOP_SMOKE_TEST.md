@@ -27,8 +27,10 @@ with the same-commit CI and clean-room drill evidence.
 
 ## Procedure
 
-1. Run `scripts/verify-release-artifact.ps1` against the downloaded installer,
-   `SHA256SUMS`, and expected publisher, then install it. Launch the installed
+1. Verify `SHA256SUMS.asc` with the release key, run
+   `scripts/verify-release-artifact.ps1` against the downloaded installer and
+   `SHA256SUMS` (with the expected publisher once releases carry
+   Authenticode), then install it. Launch the installed
    application normally; do not run it elevated.
 2. On **Servers**, confirm the readiness tiles above the list report every
    missing prerequisite explicitly. Open **Settings** at the foot of the

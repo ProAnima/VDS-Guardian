@@ -1,6 +1,7 @@
 # ADR 0014: Signed desktop release artifacts
 
-- Status: Accepted; updates by ADR 0025, the Windows installer by ADR 0027
+- Status: Accepted; updates by ADR 0025, the Windows installer by ADR 0027;
+  Authenticode amended 2026-12-21 (below)
 - Date: 2026-07-17
 
 ## Context
@@ -54,3 +55,16 @@ release-artifact directory, receives no product credentials, and produces one
 SPDX JSON file published beside the installers. The provenance action uses a
 short-lived GitHub OIDC/Sigstore credential; it does not reuse an installer or
 OpenPGP signing secret. Consumers can verify it with `gh attestation verify`.
+
+## Amendment (2026-12-21): Authenticode waits for a certificate
+
+The project has no code-signing certificate, and since June 2023 a new one keeps
+its key in a token or a cloud service, which a PFX secret cannot carry. The
+Windows step therefore signs only when the repository variable
+`WINDOWS_AUTHENTICODE` is `on`; without it the release warns and publishes the
+installer without Authenticode, as Signal Lab does. The installer stays covered
+by its update signature (ADR 0025), the OpenPGP-signed `SHA256SUMS` and the
+provenance attestation; the workflow verifies every OpenPGP signature against
+the committed public key `docs/release-signing-key.asc`. SmartScreen names no
+publisher until then; the certificate is a 1.0 item, and the studio rule
+`sec-upd-codesign` is not met before it.
