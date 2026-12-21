@@ -1,5 +1,7 @@
 [workspace]
 resolver = "2"
+# CI checks proanima-brand out here; ProAnima Setup is a crate of its own (ADR 0027).
+exclude = ["proanima-brand"]
 members = [
   "apps/desktop/src-tauri",
   "crates/guardian-cli",
