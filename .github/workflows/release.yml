@@ -85,7 +85,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: ./.github/actions/proanima-setup
         with:
-          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
+          ssh-key: ${{ secrets.PROANIMA_BRAND_DEPLOY_KEY }}
       - name: Sign the programs, pack and sign the Windows installer
         if: runner.os == 'Windows'
         env:

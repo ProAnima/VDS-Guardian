@@ -40,11 +40,10 @@ the release workflow refuses a tag whose version or notes do not match, and
 Windows installs from ProAnima Setup in all eleven languages (ADR 0027). The
 signing secrets for Windows and Linux are set. Left, in order:
 
-1. **Updater key and brand token.** A maintainer generates the updater pair
-   (`RELEASE_SIGNING.md`); the public key goes into `tauri.conf.json`, the
-   private key and its password into the `TAURI_SIGNING_PRIVATE_KEY*` secrets.
-   `PROANIMA_BRAND_TOKEN` reads `proanima-brand` for the installer. A release
-   refuses to build without them.
+1. **Updater key and brand key.** Done 21 December 2026: the updater's public
+   key is in `tauri.conf.json`, its private half and password are in the
+   `TAURI_SIGNING_PRIVATE_KEY*` secrets, and a read-only deploy key reads
+   `proanima-brand` for the installer (`RELEASE_SIGNING.md`).
 2. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
    (created 2026-12-18; events and update checks answer); feedback stays off
    until the "ProAnima support" mail template is chosen in the console.

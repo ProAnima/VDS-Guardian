@@ -26,7 +26,8 @@ administrator rights, all eleven languages of the app, `guardian-mcp.exe` beside
 - The app takes the language picked in the installer once (`setup-choice.json`, setting
   `setup.handoff`).
 - CI and the release check out `proanima-brand/setup` at a pinned commit
-  (`.github/actions/proanima-setup`) with a read-only token, `PROANIMA_BRAND_TOKEN`.
+  (`.github/actions/proanima-setup`) with a read-only deploy key of that repository,
+  `PROANIMA_BRAND_DEPLOY_KEY`.
 
 ## Consequences
 
@@ -34,4 +35,4 @@ administrator rights, all eleven languages of the app, `guardian-mcp.exe` beside
 - The installer does not install the WebView2 runtime; Windows 11 has it, and so does an
   updated Windows 10.
 - A change to the installer itself is made in the brand first, then the pinned commit moves.
-- Without the brand token a fork's pull request builds the app but not the installer.
+- Without the brand key a fork's pull request builds the app but not the installer.

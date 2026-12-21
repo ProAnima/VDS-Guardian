@@ -15,22 +15,26 @@ not match the tag, and nothing is published.
 | `LINUX_GPG_PASSPHRASE` | Passphrase for the OpenPGP key |
 | `TAURI_SIGNING_PRIVATE_KEY` | The minisign private key that signs updates (ADR 0025) |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
-| `PROANIMA_BRAND_TOKEN` | Read-only access to `ProAnima/proanima-brand`, where the Windows installer's code lives (ADR 0027) |
+| `PROANIMA_BRAND_DEPLOY_KEY` | Private half of a read-only deploy key of `ProAnima/proanima-brand`, where the Windows installer's code lives (ADR 0027) |
 
-The brand token is a fine-grained personal access token limited to that one
-repository with Contents: read only. CI uses it for the Windows installer
-smoke test; without it CI builds the app alone and a release fails.
+The brand deploy key (titled "VDS-Guardian CI (read-only)" on
+`proanima-brand`) reads that one repository and nothing else. CI uses it for
+the Windows installer smoke test; without it CI builds the app alone and a
+release fails. A new pair replaces it: `ssh-keygen -t ed25519`, the public half
+as a read-only deploy key there, the private half into the secret.
 
-The updater key pair is made once by a maintainer, on their own computer:
+The updater key pair was made on 21 December 2026 on the maintainer's computer,
+in `%USERPROFILE%\.tauri` as `vds-guardian-updater.key`, its `.pub` and its
+`.password`, the way the studio keeps its other update keys:
 
 ```powershell
-npx.cmd tauri signer generate -w "$env:USERPROFILE\.tauri\vds-guardian.key"
+npx.cmd tauri signer generate -w "$env:USERPROFILE\.tauri\vds-guardian-updater.key"
 ```
 
-The public key (the `.pub` file's content) goes into `plugins.updater.pubkey`
-in `apps/desktop/src-tauri/tauri.conf.json` and is committed; the private key
-and its password go only into the two secrets above and a safe offline copy.
-Losing the private key means installed copies can no longer update themselves.
+The public key (the `.pub` file's content) is `plugins.updater.pubkey` in
+`apps/desktop/src-tauri/tauri.conf.json`; the private key and its password are
+only in the two secrets above, that folder and a safe offline copy. Losing the
+private key means installed copies can no longer update themselves.
 
 Keep the Windows certificate, the OpenPGP key and the updater key in separate
 access-controlled stores, readable by the release workflow only.
@@ -41,7 +45,8 @@ access-controlled stores, readable by the release workflow only.
    `tauri.conf.json` and the workspace `Cargo.toml`, and `CHANGELOG.md` has its
    section; `npm run verify` checks both.
 2. `main` is green in CI, including the package smoke test on both platforms.
-3. Push a signed tag: `git tag -s v0.1.0 -m "VDS Guardian 0.1.0"`, then
+3. Push an annotated tag, signed when the maintainer has a signing key:
+   `git tag -a v0.1.0 -m "VDS Guardian 0.1.0"` (or `-s`), then
    `git push origin v0.1.0`.
 4. The workflow runs verification and the clean-room drill, builds and signs
    the Windows installer (`VDS-Guardian-Setup-<version>.exe`, its programs

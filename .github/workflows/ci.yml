@@ -47,8 +47,8 @@ jobs:
   package-smoke:
     needs: verify
     env:
-      # Only whether the token is there: the secret itself reaches the checkout alone.
-      HAS_BRAND_TOKEN: ${{ secrets.PROANIMA_BRAND_TOKEN != '' }}
+      # Only whether the key is there: the secret itself reaches the checkout alone.
+      HAS_BRAND_KEY: ${{ secrets.PROANIMA_BRAND_DEPLOY_KEY != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -72,15 +72,15 @@ jobs:
       - name: Build the unsigned Windows app
         if: runner.os == 'Windows'
         run: npm run tauri:build:windows:app --workspace @vds-guardian/desktop
-      # The installer is built from the private brand repository; without its token (a fork's
+      # The installer is built from the private brand repository; without its key (a fork's
       # pull request) only the app is checked.
       - name: Check out ProAnima Setup
-        if: runner.os == 'Windows' && env.HAS_BRAND_TOKEN == 'true'
+        if: runner.os == 'Windows' && env.HAS_BRAND_KEY == 'true'
         uses: ./.github/actions/proanima-setup
         with:
-          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
+          ssh-key: ${{ secrets.PROANIMA_BRAND_DEPLOY_KEY }}
       - name: Build and validate the unsigned Windows installer
-        if: runner.os == 'Windows' && env.HAS_BRAND_TOKEN == 'true'
+        if: runner.os == 'Windows' && env.HAS_BRAND_KEY == 'true'
         shell: pwsh
         run: |
           node scripts/windows-setup.mjs --brand proanima-brand
@@ -104,7 +104,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          if ($env:HAS_BRAND_TOKEN -ne 'true') { Write-Output "::warning::PROANIMA_BRAND_TOKEN is not set: the Windows installer was not built." }
+          if ($env:HAS_BRAND_KEY -ne 'true') { Write-Output "::warning::PROANIMA_BRAND_DEPLOY_KEY is not set: the Windows installer was not built." }
           foreach ($file in "vds-guardian-desktop.exe", "guardian-mcp.exe") {
             if (-not (Test-Path -LiteralPath "target/release/$file")) { throw "The build lacks $file." }
           }

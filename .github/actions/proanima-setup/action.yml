@@ -1,27 +1,27 @@
 name: ProAnima Setup
 description: >
   Checks out ProAnima Setup, the studio's shared Windows installer (proanima-brand/setup), at the
-  commit VDS Guardian's installer is built from. The brand repository is private: the token reads
-  its contents and nothing else.
+  commit VDS Guardian's installer is built from. The brand repository is private: a read-only
+  deploy key of that one repository reads it.
 inputs:
-  token:
-    description: A read-only token for ProAnima/proanima-brand (secret PROANIMA_BRAND_TOKEN).
+  ssh-key:
+    description: The private half of proanima-brand's read-only deploy key (secret PROANIMA_BRAND_DEPLOY_KEY).
     required: true
 runs:
   using: composite
   steps:
-    - name: Require the brand token
+    - name: Require the brand deploy key
       shell: bash
       env:
-        TOKEN: ${{ inputs.token }}
+        KEY: ${{ inputs.ssh-key }}
       run: |
-        test -n "$TOKEN" || { echo "PROANIMA_BRAND_TOKEN is not set: the Windows installer needs proanima-brand/setup." >&2; exit 1; }
+        test -n "$KEY" || { echo "PROANIMA_BRAND_DEPLOY_KEY is not set: the Windows installer needs proanima-brand/setup." >&2; exit 1; }
     - uses: actions/checkout@v6
       with:
         repository: ProAnima/proanima-brand
         # Brand 2.13.30: ProAnima Setup in all eleven languages, Arabic right to left, the updater's switches.
         ref: 2b63bb0bdcd489925271cd4d909106fc57796fa9
-        token: ${{ inputs.token }}
+        ssh-key: ${{ inputs.ssh-key }}
         path: proanima-brand
         persist-credentials: false
         sparse-checkout: setup
