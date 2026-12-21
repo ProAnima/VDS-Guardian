@@ -23,9 +23,12 @@ for (const [platform, pattern] of kinds) {
   const matches = files.filter((name) => pattern.test(name));
   if (matches.length !== 1) throw new Error(`expected one installer for ${platform}, found ${matches.length}`);
   const [file] = matches;
+  // GitHub serves an asset under another name if it has a space or another such character,
+  // and the updater would then download nothing (0.1.0's Linux entries).
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file)) throw new Error(`${file}: GitHub would serve it under another name`);
   if (!files.includes(`${file}.sig`)) throw new Error(`${file} has no signature`);
   const signature = readFileSync(join(folder, `${file}.sig`), "utf8").trim();
-  platforms[platform] = { signature, url: `${base}/${encodeURIComponent(file)}` };
+  platforms[platform] = { signature, url: `${base}/${file}` };
 }
 const manifest = { version: tag.slice(1), notes: `${base.replace("/download/", "/tag/")}`, pub_date: new Date().toISOString(), platforms };
 writeFileSync(join(folder, "latest.json"), `${JSON.stringify(manifest, null, 2)}\n`);

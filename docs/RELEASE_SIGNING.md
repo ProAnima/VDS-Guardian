@@ -77,8 +77,9 @@ access-controlled stores, readable by the release workflow only.
 
 ## Checking a download
 
-Release assets are flattened before `SHA256SUMS` is made, so their names match
-what is downloaded. First check `SHA256SUMS` with the release key (its
+Release assets are flattened before `SHA256SUMS` is made, and named as GitHub
+serves them (a space becomes a dot, as in `VDS.Guardian_0.1.1_amd64.deb`), so
+their names match what is downloaded. First check `SHA256SUMS` with the release key (its
 fingerprint is above):
 
 ```powershell

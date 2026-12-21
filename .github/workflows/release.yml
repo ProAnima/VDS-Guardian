@@ -188,12 +188,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: release-artifacts
+      # Named as GitHub serves them: it turns a space into a dot ("VDS Guardian_…" is downloaded
+      # as "VDS.Guardian_…"), so SHA256SUMS and latest.json carry those names. Any other
+      # character GitHub would change stops the release.
       - name: Flatten release assets
         shell: bash
         run: |
           mkdir release-assets
           while IFS= read -r -d '' file; do
             name="$(basename "$file")"
+            name="${name// /.}"
+            [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "GitHub would rename this release asset: $name" >&2; exit 1; }
             test ! -e "release-assets/$name" || { echo "duplicate release asset: $name" >&2; exit 1; }
             cp "$file" "release-assets/$name"
           done < <(find release-artifacts -type f -print0)

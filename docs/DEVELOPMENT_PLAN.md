@@ -49,7 +49,8 @@ in order:
 2. **Hub feedback.** The `vds-guardian` project exists in ProAnima Hub
    (created 2026-12-18; events and update checks answer); feedback stays off
    until the "ProAnima support" mail template is chosen in the console.
-3. **Tag** `v0.1.0` on a green `main`, then promote it in the Hub console.
+3. **Published.** 0.1.0 on 21 December 2026; 0.1.1 names the Linux files as
+   GitHub serves them. Each is promoted in the Hub console.
 
 ## Before production (1.0)
 

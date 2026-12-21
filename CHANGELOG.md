@@ -4,6 +4,16 @@ What changed in each release of VDS Guardian. The release workflow publishes
 the section of the tagged version as its notes, and "What's new" in the app
 opens them.
 
+## 0.1.1
+
+- **Linux downloads check out.** `SHA256SUMS` and the update manifest now name
+  the Linux files as GitHub serves them (`VDS.Guardian_…`), so
+  `sha256sum -c SHA256SUMS` covers the `.deb` and the AppImage, and Linux
+  installs can update themselves.
+- **Checking a download.** `SHA256SUMS` is signed with the release key in
+  `docs/release-signing-key.asc`; `docs/RELEASE_SIGNING.md` says how to check
+  it.
+
 ## 0.1.0
 
 The first public release: one manual path from a Linux server to a verified
