@@ -88,18 +88,10 @@ jobs:
           $setup = @(Get-ChildItem target/release/bundle/setup -File -Filter "VDS-Guardian-Setup-*.exe")
           if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
           if ((Get-AuthenticodeSignature -LiteralPath $setup[0].FullName).Status -ne 'NotSigned') { throw "Packaging smoke artifacts must be unsigned." }
-          # A silent install and uninstall in the installer's sandbox: files go to a folder of
-          # the runner, registry writes to a test key, nothing is started.
-          $env:PROANIMA_SETUP_SANDBOX = Join-Path $env:RUNNER_TEMP "setup-sandbox"
-          $dir = Join-Path $env:RUNNER_TEMP "VDS Guardian"
-          & $setup[0].FullName --silent --dir $dir | Out-Host
-          if ($LASTEXITCODE) { throw "The silent install failed." }
-          # The assistant server travels beside the app (ADR 0026).
-          foreach ($file in "vds-guardian.exe", "guardian-mcp.exe", "uninstall.exe", "LICENSE.txt") {
-            if (-not (Test-Path -LiteralPath (Join-Path $dir $file))) { throw "The install lacks $file." }
-          }
-          & (Join-Path $dir "uninstall.exe") --uninstall --silent | Out-Host
-          if ($LASTEXITCODE -or (Test-Path -LiteralPath (Join-Path $dir "vds-guardian.exe"))) { throw "The silent uninstall failed." }
+          # Installs, updates, takes over an NSIS copy and uninstalls, all in the installer's
+          # sandbox: nothing is started and the runner's own registry entries stay as they are.
+          node scripts/test-windows-setup.mjs
+          if ($LASTEXITCODE) { throw "The installer failed its sandbox checks." }
       - name: Validate the unsigned Windows app
         if: runner.os == 'Windows'
         shell: pwsh

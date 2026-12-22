@@ -50,7 +50,9 @@ in order:
    (created 2026-12-18; events and update checks answer); feedback stays off
    until the "ProAnima support" mail template is chosen in the console.
 3. **Published.** 0.1.0 on 21 December 2026; 0.1.1 names the Linux files as
-   GitHub serves them. Each is promoted in the Hub console.
+   GitHub serves them; 0.1.2 moves the installer to the brand's current rules
+   (WebView2 check, taking over NSIS copies). Each is promoted in the Hub
+   console.
 
 ## Before production (1.0)
 
@@ -62,8 +64,7 @@ in order:
    against a disposable server with the signed build, and the same on Linux.
 3. **The rest of the studio standard:** crash reports with consent, a log and
    screenshots in feedback and "Report a problem" on error screens, export and
-   deletion of local data in Privacy, tray and system notifications, and the
-   WebView2 runtime installed by the installer where Windows lacks it.
+   deletion of local data in Privacy, tray and system notifications.
 4. **Docs match the build** (README, this page, the operator runbook).
 
 Production-ready means all four, both platforms green from one commit, and the

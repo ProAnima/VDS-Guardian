@@ -4,6 +4,14 @@ What changed in each release of VDS Guardian. The release workflow publishes
 the section of the tagged version as its notes, and "What's new" in the app
 opens them.
 
+## 0.1.2
+
+- **Windows installer.** It checks for the Microsoft Edge WebView2 Runtime,
+  which the app's window needs, and offers to install it from Microsoft where
+  an older Windows 10 lacks it.
+- **Earlier test builds.** A copy installed before 0.1.0 is replaced in its
+  folder; settings and data stay.
+
 ## 0.1.1
 
 - **Linux downloads check out.** `SHA256SUMS` and the update manifest now name

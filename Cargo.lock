@@ -1736,7 +1736,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-archive"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "guardian-core",
  "tar",
@@ -1747,7 +1747,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-askpass"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rand_core 0.6.4",
  "zeroize",
@@ -1755,7 +1755,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-capture"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1779,7 +1779,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "ctrlc",
@@ -1801,7 +1801,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-configuration"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "fs2",
  "guardian-core",
@@ -1813,7 +1813,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -1826,7 +1826,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-database"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "guardian-core",
  "guardian-ssh",
@@ -1836,7 +1836,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-deploy"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1850,7 +1850,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-docker"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "guardian-core",
  "guardian-ssh",
@@ -1862,7 +1862,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-encryption"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1873,7 +1873,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-local-repository"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1892,7 +1892,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-mcp"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "guardian-archive",
  "guardian-capture",
@@ -1916,7 +1916,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-os-keyring"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "guardian-core",
  "keyring",
@@ -1924,7 +1924,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-profile-store"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "fs2",
  "guardian-core",
@@ -1936,7 +1936,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-signing"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1952,7 +1952,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-ssh"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "guardian-askpass",
@@ -1965,7 +1965,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-vault"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "fs2",
  "guardian-core",
@@ -5260,7 +5260,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "vds-guardian-desktop"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "fs2",
  "guardian-archive",

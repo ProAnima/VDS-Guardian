@@ -19,8 +19,8 @@ runs:
     - uses: actions/checkout@v6
       with:
         repository: ProAnima/proanima-brand
-        # Brand 2.13.30: ProAnima Setup in all eleven languages, Arabic right to left, the updater's switches.
-        ref: 2b63bb0bdcd489925271cd4d909106fc57796fa9
+        # Brand 2.13.37: manifest schema 2, the WebView2 check, taking over NSIS copies.
+        ref: 9f71eee6d53c5a2ccfec33f5a1d7dd285af13abd
         ssh-key: ${{ inputs.ssh-key }}
         path: proanima-brand
         persist-credentials: false

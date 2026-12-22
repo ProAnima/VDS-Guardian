@@ -1,10 +1,13 @@
 # VDS Guardian for Windows: the product manifest of ProAnima Setup, the studio's shared
 # installer (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs
-# bakes this file into the installer and packs the app and guardian-mcp into it.
+# bakes this file into the installer and packs the app and guardian-mcp into it;
+# scripts/test-windows-setup.mjs installs, updates and removes the result in Setup's sandbox.
+#
+# Schema 2: the name, the palette, the publisher and the copyright come from the brand by the
+# id (inst-brand).
 
-schema = 1
+schema = 2
 id = "vds-guardian"
-name = "VDS Guardian"
 # No service and no driver: per user, no administrator rights (inst-scope).
 scope = "user"
 main_exe = "vds-guardian.exe"
@@ -13,7 +16,6 @@ icon = "../../apps/desktop/src-tauri/icons/icon.ico"
 tile = "../../apps/desktop/src-tauri/icons/icon.png"
 
 [theme]
-palette = "proanima"
 mode = "system"
 
 [tagline]
@@ -108,6 +110,22 @@ id = "desktop"
 default = true
 silent = "keep"
 
+# The window is WebView2: a Windows 10 without it is told so, and the installer gets it from
+# Microsoft once its signature is checked (inst-prereq). A silent run never downloads: code 4.
+[[prereq]]
+id = "webview2"
+
+# Builds before 0.1.0 used Tauri's NSIS installer, under the same uninstall key as ours but with
+# the program named vds-guardian-desktop.exe. Such a copy is removed by its own uninstaller,
+# settings and data stay, and the app goes into the same folder (inst-migrate).
+[migrate]
+nsis = ["VDS Guardian"]
+
+[[cleanup.registry]]
+root = "HKCU"
+key = 'Software\proanima\VDS Guardian'
+tree = true
+
 # The app closes its window the way its close button does; whatever is left is ended.
 # guardian-mcp may be running for an AI assistant: the installer renames a file in use
 # and the assistant starts the new one next time.
@@ -119,7 +137,7 @@ timeout_ms = 10000
 
 [[stop]]
 type = "end_processes"
-names = ["vds-guardian.exe"]
+names = ["vds-guardian.exe", "vds-guardian-desktop.exe"]
 grace_ms = 3000
 timeout_ms = 15000
 

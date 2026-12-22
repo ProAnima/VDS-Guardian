@@ -198,7 +198,7 @@
 ## Release artifacts
 
 - Installers are published only from protected `v*` tags after canonical Windows/Linux verification and the Linux SSH and clean-room drills (ADR 0014, `docs/RELEASE_SIGNING.md`).
-- The Windows installer runs per user without elevation; both programs and the installer carry Authenticode once there is a certificate (not in 0.1.0, ADR 0014), and the updater accepts the installer only with its minisign signature. The app reads the installer's `setup-choice.json` bounded to 4 KiB, takes only one of its own languages, and nothing else from it (ADR 0027).
+- The Windows installer runs per user without elevation; both programs and the installer carry Authenticode once there is a certificate (not in 0.1.0, ADR 0014), and the updater accepts the installer only with its minisign signature. The app reads the installer's `setup-choice.json` bounded to 4 KiB, takes only one of its own languages, and nothing else from it. Where WebView2 is missing, the installer downloads it from Microsoft only on the person's click and runs it only when its Authenticode signature names Microsoft; a silent run never downloads (ADR 0027).
 - Linux bundles get detached OpenPGP signatures and `SHA256SUMS`, generated afterwards, is OpenPGP-signed; each signature is verified in the workflow against the committed `docs/release-signing-key.asc`; the passphrase reaches gpg on stdin. Windows gets Authenticode when `WINDOWS_AUTHENTICODE` is on. GitHub adds an OIDC/Sigstore provenance attestation.
 - The workflow fails closed without its signing secrets.
 - The release writes `latest.json` and the updates' minisign signatures; the private updater key lives only in CI secrets and the maintainer's offline copy (ADR 0025).

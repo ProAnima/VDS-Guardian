@@ -33,7 +33,11 @@ administrator rights, all eleven languages of the app, `guardian-mcp.exe` beside
 ## Consequences
 
 - No MSI: deployment tools that need one use the silent mode (`/S`, `--dir`).
-- The installer does not install the WebView2 runtime; Windows 11 has it, and so does an
-  updated Windows 10.
+- The app needs the WebView2 runtime. Since 0.1.2 the installer checks for it first and, on the
+  person's click, gets it from Microsoft and runs it only with Microsoft's signature; a silent
+  run downloads nothing and exits with code 4.
+- Builds before 0.1.0 used Tauri's NSIS installer under the same uninstall key. Such a copy is
+  recognised by its program's name, removed by its own uninstaller with data kept, and replaced
+  in its folder. The key must therefore stay `VDS Guardian` and the program `vds-guardian.exe`.
 - A change to the installer itself is made in the brand first, then the pinned commit moves.
 - Without the brand key a fork's pull request builds the app but not the installer.

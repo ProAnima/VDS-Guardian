@@ -2,7 +2,7 @@
 // Packs the built app into the Windows installer with ProAnima Setup, the studio's shared
 // installer (brand rule `inst-source`, proanima-brand/setup): one file,
 // target/release/bundle/setup/VDS-Guardian-Setup-<version>.exe. What it does for VDS Guardian
-// is written in packaging/windows/setup.toml.
+// is written in packaging/windows/setup.toml; scripts/test-windows-setup.mjs checks the result.
 //
 //   node scripts/windows-setup.mjs [--brand <proanima-brand checkout>]
 //

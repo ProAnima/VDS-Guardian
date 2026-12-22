@@ -124,6 +124,8 @@ jobs:
             $setup = @(Get-ChildItem target/release/bundle/setup -File -Filter "VDS-Guardian-Setup-*.exe")
             if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
             Set-Signature @($setup[0].FullName)
+            node scripts/test-windows-setup.mjs
+            if ($LASTEXITCODE -ne 0) { throw "The installer failed its sandbox checks." }
           } finally {
             if ($sign) { Remove-Item -LiteralPath $certificatePath -Force }
           }
