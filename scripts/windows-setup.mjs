@@ -9,6 +9,8 @@
 // Run after `tauri build --no-bundle`, which leaves both programs in target/release; the
 // release workflow signs them before this script packs them, and signs the result after.
 // The brand checkout is --brand, else PROANIMA_BRAND, else the folder next to this repository.
+// Whatever it has open, ProAnima Setup is taken from the commit in
+// .github/actions/proanima-setup/action.yml, so a local build and CI make the same installer.
 
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -19,10 +21,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flag = args.indexOf("--brand");
 const brand = resolve(flag >= 0 ? args[flag + 1] ?? "" : process.env.PROANIMA_BRAND || join(root, "..", "proanima-brand"));
-const crate = join(brand, "setup", "Cargo.toml");
-if (!existsSync(crate)) {
-  throw new Error(`ProAnima Setup was not found at ${crate}: check out ProAnima/proanima-brand next to this repository or pass --brand <path>`);
+if (!existsSync(join(brand, ".git"))) {
+  throw new Error(`There is no brand checkout at ${brand}: check out ProAnima/proanima-brand next to this repository or pass --brand <path>`);
 }
+const action = readFileSync(join(root, ".github", "actions", "proanima-setup", "action.yml"), "utf8");
+const commit = /^\s*ref: ([0-9a-f]{40})\s*$/m.exec(action)?.[1];
+if (!commit) throw new Error("no brand commit in .github/actions/proanima-setup/action.yml");
 
 const { version } = JSON.parse(readFileSync(join(root, "apps/desktop/src-tauri/tauri.conf.json"), "utf8"));
 // The year of the copyright line: the one About shows.
@@ -43,8 +47,19 @@ for (const [from, to] of [
   copyFileSync(from, join(stage, to));
 }
 
-// ProAnima Setup with this product built in: the manifest, its icon, the version and the year.
+// setup/ of the pinned commit. Its own tree is archived: CI's checkout is sparse and holds no
+// other files. Windows' own tar unpacks it: Git's would read "C:" in a path as a remote host.
 const target = join(root, "target", "setup");
+const source = join(target, "brand");
+rmSync(source, { recursive: true, force: true });
+mkdirSync(source, { recursive: true });
+const archive = join(target, "brand.tar");
+execFileSync("git", ["-C", brand, "archive", "--format=tar", "-o", archive, `${commit}:setup`], { stdio: "inherit" });
+execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", archive, "-C", source], { stdio: "inherit" });
+rmSync(archive, { force: true });
+const crate = join(source, "Cargo.toml");
+
+// ProAnima Setup with this product built in: the manifest, its icon, the version and the year.
 execFileSync("cargo", ["build", "--release", "--locked", "--manifest-path", crate, "--target-dir", target], {
   stdio: "inherit",
   env: {

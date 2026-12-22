@@ -26,6 +26,8 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "ProAnima Studio",
+    "copyright": "© 2026 ProAnima Studio",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

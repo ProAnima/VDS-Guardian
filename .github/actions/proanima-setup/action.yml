@@ -19,8 +19,9 @@ runs:
     - uses: actions/checkout@v6
       with:
         repository: ProAnima/proanima-brand
-        # Brand 2.14.0: manifest schema 2, the WebView2 check, taking over NSIS copies, window layouts.
-        ref: 9330e205cf64bfbcd7a63cc534cada35029dc1e1
+        # Brand 2.17.0: waits for the earlier NSIS uninstaller, keeps a new install from the clean-up
+        # of the one before. scripts/windows-setup.mjs reads this line too.
+        ref: 6304cdc4c252fc733ddde38df53322d684f26da4
         ssh-key: ${{ inputs.ssh-key }}
         path: proanima-brand
         persist-credentials: false
