@@ -14,6 +14,8 @@ main_exe = "vds-guardian.exe"
 languages = ["en", "ru", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
 icon = "../../apps/desktop/src-tauri/icons/icon.ico"
 tile = "../../apps/desktop/src-tauri/icons/icon.png"
+# A folder and one switch: the narrow window in one column (inst-window).
+layout = "compact"
 
 [theme]
 mode = "system"
