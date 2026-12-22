@@ -4,6 +4,14 @@ What changed in each release of VDS Guardian. The release workflow publishes
 the section of the tagged version as its notes, and "What's new" in the app
 opens them.
 
+## Unreleased
+
+- **Links to the site.** The product page opens in the language of the app in all
+  eleven languages.
+- **Removing VDS Guardian.** The uninstaller moves itself out of the way before it
+  quits, so an installation started right after it in the same folder stays whole.
+  A folder that held other files before the installation keeps them.
+
 ## 0.1.2
 
 - **Windows installer.** It checks for the Microsoft Edge WebView2 Runtime,

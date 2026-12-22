@@ -112,7 +112,7 @@ function takeOverNsis() {
   mkdirSync(dir, { recursive: true });
   for (const file of ["vds-guardian-desktop.exe", "uninstall.exe"]) writeFileSync(join(dir, file), "nsis");
   const log = pc.run(setup, ["/S"]);
-  assert.ok(log.includes(`run "${uninstaller}" /S "_?=${dir}"`), `removed by its own uninstaller: ${log}`);
+  assert.ok(log.includes(`run "${uninstaller}" /S _?=${dir}`), `removed by its own uninstaller: ${log}`);
   assert.ok(existsSync(join(dir, "vds-guardian.exe")), "the app is in the same folder");
   assert.ok(!existsSync(join(work, name, "LocalAppData", "Programs", "VDS Guardian")), "not a second copy");
   assert.deepEqual(["Publisher", "InstallLocation", "MainBinaryName"].map((value) => pc.read(`HKCU\\${ENTRY}`, value)), ["ProAnima Studio", dir, ""], "the entry is ours");

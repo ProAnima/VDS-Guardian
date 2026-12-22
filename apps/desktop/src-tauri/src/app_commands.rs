@@ -126,13 +126,8 @@ pub async fn disconnect_assistant(
 }
 
 fn link_url(link: &str, lang: &str, version: &str) -> Option<String> {
+    // The studio's site has every language of the set, under its own codes.
     let site = match lang {
-        "ru" | "es" => lang,
-        "zh-Hans" => "zh",
-        _ => "en",
-    };
-    // The studio's legal pages exist in every language of the set, under the site's own codes.
-    let legal = match lang {
         "pt-BR" => "pt-br",
         "zh-Hans" => "zh",
         "ru" | "de" | "fr" | "es" | "ja" | "ko" | "hi" | "ar" => lang,
@@ -150,7 +145,7 @@ fn link_url(link: &str, lang: &str, version: &str) -> Option<String> {
         "licences" => format!("{REPOSITORY}/blob/main/THIRD-PARTY-NOTICES.md"),
         "privacy" => format!("{REPOSITORY}/blob/main/docs/PRIVACY.md"),
         "license" => format!("{REPOSITORY}/blob/main/LICENSE"),
-        "legal" => format!("https://proanima.net/{legal}/terms/"),
+        "legal" => format!("https://proanima.net/{site}/terms/"),
         _ => return None,
     })
 }
@@ -167,7 +162,7 @@ mod tests {
         );
         assert_eq!(
             link_url("site", "de", "").as_deref(),
-            Some("https://proanima.net/en/products/vds-guardian/")
+            Some("https://proanima.net/de/products/vds-guardian/")
         );
         assert_eq!(
             link_url("legal", "pt-BR", "").as_deref(),
