@@ -19,8 +19,8 @@ runs:
     - uses: actions/checkout@v6
       with:
         repository: ProAnima/proanima-brand
-        # Brand 2.13.37: manifest schema 2, the WebView2 check, taking over NSIS copies.
-        ref: 9f71eee6d53c5a2ccfec33f5a1d7dd285af13abd
+        # Brand 2.14.0: manifest schema 2, the WebView2 check, taking over NSIS copies, window layouts.
+        ref: 9330e205cf64bfbcd7a63cc534cada35029dc1e1
         ssh-key: ${{ inputs.ssh-key }}
         path: proanima-brand
         persist-credentials: false

@@ -11,6 +11,8 @@ opens them.
   an older Windows 10 lacks it.
 - **Earlier test builds.** A copy installed before 0.1.0 is replaced in its
   folder; settings and data stay.
+- **Installer window.** One narrow column with one button; the language changes in
+  its title bar.
 
 ## 0.1.1
 
