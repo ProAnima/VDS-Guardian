@@ -31,6 +31,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
       - run: npm ci
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked --version 0.23.0
       - run: npm run verify
       - name: Run disposable SSH integration gate
         if: runner.os == 'Linux'
