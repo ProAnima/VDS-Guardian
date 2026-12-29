@@ -1,6 +1,6 @@
 //! Settings, consent and feedback commands for the window (ADR 0025).
 
-use crate::app_settings::{AppSettings, Channel, SettingsStore};
+use crate::app_settings::{Channel, SettingsStore};
 use crate::hub::{self, FeedbackError, FeedbackMeta};
 use crate::usage::Usage;
 use guardian_core::Timestamp;
@@ -25,6 +25,11 @@ pub struct AppView {
     pub updates_available: bool,
     /// The language picked in the installer, given once (`inst-handoff`).
     pub setup_language: Option<String>,
+    /// The install's random number for Privacy (`stat-number`); none until the first need.
+    pub install_id: Option<String>,
+    /// The number before statistics were turned off, shown in its place until the person closes
+    /// it (`stat-number-old`).
+    pub previous_install_id: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -35,10 +40,11 @@ pub struct HubFailure {
     pub remediation: &'static str,
 }
 
-pub fn view(settings: &AppSettings) -> AppView {
+pub fn view(store: &SettingsStore) -> AppView {
+    let settings = store.get();
     AppView {
         statistics_enabled: settings.statistics_on(),
-        statistics_asked: settings.statistics_asked.clone(),
+        statistics_asked: settings.statistics_asked,
         updates_auto: settings.updates_auto,
         updates_channel: settings.updates_channel,
         first_run_done: settings.first_run_done,
@@ -49,6 +55,8 @@ pub fn view(settings: &AppSettings) -> AppView {
         arch: std::env::consts::ARCH,
         updates_available: false,
         setup_language: None,
+        install_id: settings.install_id,
+        previous_install_id: store.previous_install_id(),
     }
 }
 
@@ -60,25 +68,17 @@ pub fn statistics(
     let asked = Timestamp::now()
         .map(|now| now.as_str().to_owned())
         .map_err(|_| HubFailure::storage())?;
-    let settings = store
-        .update(|settings| {
-            settings.statistics_enabled = enabled;
-            settings.statistics_asked.get_or_insert(asked);
-            // Off makes a new id (stat-switch): what was sent cannot be tied to this install's
-            // later update checks or to a later yes.
-            if enabled {
-                settings.install_id();
-            } else {
-                settings.install_id = Some(uuid::Uuid::new_v4().to_string());
-            }
-        })
+    // Off makes a new id (stat-switch): what was sent cannot be tied to this install's later
+    // update checks or to a later yes.
+    store
+        .update(|settings| settings.answer_statistics(enabled, asked))
         .map_err(|_| HubFailure::storage())?;
     if enabled {
         usage.consented();
     } else {
         usage.forget();
     }
-    Ok(view(&settings))
+    Ok(view(store))
 }
 
 pub fn updates(store: &SettingsStore, auto: bool, channel: Channel) -> Result<AppView, HubFailure> {
@@ -87,21 +87,21 @@ pub fn updates(store: &SettingsStore, auto: bool, channel: Channel) -> Result<Ap
             settings.updates_auto = auto;
             settings.updates_channel = channel;
         })
-        .map(|settings| view(&settings))
+        .map(|_| view(store))
         .map_err(|_| HubFailure::storage())
 }
 
 pub fn tours(store: &SettingsStore, enabled: bool) -> Result<AppView, HubFailure> {
     store
         .update(|settings| settings.tours = enabled)
-        .map(|settings| view(&settings))
+        .map(|_| view(store))
         .map_err(|_| HubFailure::storage())
 }
 
 pub fn first_run_done(store: &SettingsStore) -> Result<AppView, HubFailure> {
     store
         .update(|settings| settings.first_run_done = true)
-        .map(|settings| view(&settings))
+        .map(|_| view(store))
         .map_err(|_| HubFailure::storage())
 }
 
@@ -196,11 +196,37 @@ mod tests {
             settings.statistics_asked = Some("2026-12-18T10:00:00Z".to_owned());
             settings.install_id();
         })?;
-        statistics(&store, &usage, false).map_err(|_| "turning statistics off failed")?;
+        let shown = statistics(&store, &usage, false).map_err(|_| "turning them off failed")?;
         let after = store.get();
         assert!(!after.statistics_on());
         assert_eq!(after.statistics_asked, before.statistics_asked);
         assert!(after.install_id.is_some() && after.install_id != before.install_id);
+        assert_eq!(shown.install_id, after.install_id);
+        assert_eq!(shown.previous_install_id, before.install_id);
+        // Every later answer to the window still has it, a second no included.
+        let later = [statistics(&store, &usage, false), tours(&store, false)];
+        for view in later {
+            let view = view.map_err(|_| "a later change failed")?;
+            assert_eq!(view.install_id, after.install_id);
+            assert_eq!(view.previous_install_id, before.install_id);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_first_no_leaves_the_install_id_as_it_is() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let store = Arc::new(SettingsStore::open(dir.path()));
+        let usage = Arc::new(Usage::new(Arc::clone(&store), dir.path()));
+        assert_eq!(view(&store).install_id, None, "nothing to show yet");
+        // An update check went out with the id before the tour asked.
+        let before = store.update(|settings| {
+            settings.install_id();
+        })?;
+        let shown = statistics(&store, &usage, false).map_err(|_| "the answer was not taken")?;
+        assert!(shown.statistics_asked.is_some() && !shown.statistics_enabled);
+        assert_eq!(shown.install_id, before.install_id);
+        assert_eq!(shown.previous_install_id, None);
         Ok(())
     }
 }

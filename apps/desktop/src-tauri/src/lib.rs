@@ -425,6 +425,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             browse_remote_directory,
             app_commands::app_settings,
             app_commands::set_statistics,
+            app_commands::close_previous_install_id,
             app_commands::set_updates,
             app_commands::set_tours,
             app_commands::finish_first_run,

@@ -118,8 +118,9 @@ mod tests {
         )?;
         assert_eq!(take(&store, app.path()).as_deref(), Some("de"));
         assert_eq!(answer(&store), (false, None));
+        assert_eq!(store.previous_install_id(), None);
 
-        // An earlier yes is turned off, under a new install id.
+        // An earlier yes is turned off, under a new install id; the window shows the old one.
         let config = tempfile::tempdir()?;
         let agreed = SettingsStore::open(config.path());
         let before = agreed.update(|settings| {
@@ -133,6 +134,7 @@ mod tests {
             (false, Some("2026-12-17T10:00:00Z".to_owned()))
         );
         assert_ne!(agreed.get().install_id, before.install_id);
+        assert_eq!(agreed.previous_install_id(), before.install_id);
         Ok(())
     }
 

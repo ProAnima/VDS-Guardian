@@ -10,6 +10,12 @@ opens them.
   above Install. Leave it on and VDS Guardian does not ask again; take it off and
   nothing is sent, the app asks once in its tour. An answer given in the app
   before stays, and Settings → Privacy changes it at any time.
+- **Install number.** Settings → Privacy shows the random number of this install,
+  with Copy: the studio finds your data by it if you ask for it to be deleted.
+  When turning statistics off replaces the number, the previous one stays there
+  until you close it. Saying no in the tour no longer replaces it.
+- **What is sent.** The texts about statistics, update checks and feedback now also
+  name the architecture, and the update channel and install number where they go.
 - **Links to the site.** The product page opens in the language of the app in all
   eleven languages.
 - **Removing VDS Guardian.** The uninstaller moves itself out of the way before it

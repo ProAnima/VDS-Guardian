@@ -29,7 +29,12 @@ auto-update" with the studio standard's opt-in rules.
   most 600, none older than 7 days) and go in batches of 50 with the next
   event (`stat-queue`); the file exists only while something waits.
   Turning statistics off erases the queue and makes a new install id
-  (`stat-switch`). The switch is in Settings → Privacy.
+  (`stat-switch`); a first no leaves the id as it is, since only update checks
+  have used it. The switch is in Settings → Privacy, with the id under it
+  (`stat-number`): the studio finds an install's data only by it. When turning
+  statistics off, there or by the installer's tick, replaces the id, Privacy
+  shows the previous one until the person closes it or the app ends
+  (`stat-number-old`). It is kept in memory only, never in a file or a log.
 - **Updates** (`upd-*`): the Tauri updater checks the hub first and
   `latest.json` of the GitHub releases second, once a day when
   `updates.auto` is on and on request, with the install id and channel. The

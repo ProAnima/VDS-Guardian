@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { localeIds, type LocaleId } from "../i18n";
-import { checkForUpdate, getAppSettings, installUpdate, onUpdateAvailable, type AppSettingsView, type UpdateInfo } from "./commands";
+import { checkForUpdate, getAppSettings, installUpdate, onInstallId, onUpdateAvailable, type AppSettingsView, type UpdateInfo } from "./commands";
 
 /** The app's own settings (ADR 0025): read once, replaced by what each change returns. */
 export function useAppSettings() {
@@ -11,6 +11,7 @@ export function useAppSettings() {
     getAppSettings().then((value) => { if (live) setSettings(value); }).catch(() => undefined);
     return () => { live = false; };
   }, []);
+  useEffect(() => onInstallId((installId) => setSettings((current) => current && { ...current, installId })), []);
   const apply = useCallback(async (change: () => Promise<AppSettingsView>) => {
     try { setSettings(await change()); setFailed(false); return true; } catch { setFailed(true); return false; }
   }, []);

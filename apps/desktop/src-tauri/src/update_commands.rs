@@ -73,6 +73,10 @@ pub async fn check(app: &tauri::AppHandle) -> Result<Option<UpdateInfo>, UpdateF
                 settings.install_id();
             })
             .unwrap_or(settings);
+        // Privacy shows the number from its first use on (`stat-number`).
+        if let Some(id) = &settings.install_id {
+            let _ = app.emit("install-id", id);
+        }
     }
     let urls = endpoints(settings.updates_channel)
         .iter()
