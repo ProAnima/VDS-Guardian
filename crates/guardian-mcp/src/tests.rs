@@ -95,7 +95,8 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
     assert_eq!(
         client
             .peer_info()
-            .map(|info| info.server_info.name.as_str()),
+            .and_then(|info| info.server_info.as_ref().map(|server| server.name.clone()))
+            .as_deref(),
         Some("vds-guardian")
     );
     let tools = client.list_all_tools().await?;
@@ -118,23 +119,13 @@ async fn serves_real_mcp_requests_over_an_in_memory_transport()
     }
 
     let result = client
-        .call_tool(rmcp::model::CallToolRequestParams {
-            meta: None,
-            name: "list_ssh_profiles".into(),
-            arguments: None,
-            task: None,
-        })
+        .call_tool(rmcp::model::CallToolRequestParams::new("list_ssh_profiles"))
         .await?;
     assert_ne!(result.is_error, Some(true));
 
     // With nothing enrolled the status is empty, not an error.
     let status = client
-        .call_tool(rmcp::model::CallToolRequestParams {
-            meta: None,
-            name: "backup_status".into(),
-            arguments: None,
-            task: None,
-        })
+        .call_tool(rmcp::model::CallToolRequestParams::new("backup_status"))
         .await?;
     assert_ne!(status.is_error, Some(true));
 
