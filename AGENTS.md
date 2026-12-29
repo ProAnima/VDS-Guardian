@@ -20,7 +20,7 @@ Status and what is left before production: `docs/DEVELOPMENT_PLAN.md`.
 
 ## Commands
 
-- `npm run verify` (`npm.cmd` on Windows) — the one gate: doctor, formatting,
+- `npm run verify` (`npm.cmd` on Windows) — the one gate: doctor, formatting, `cargo audit`,
   dependency licences, release notes, lint, types, frontend tests and build,
   Clippy, Rust tests. Run it before calling any change done.
 - `npm run test:integration:drill` — Docker clean-room drill against a real

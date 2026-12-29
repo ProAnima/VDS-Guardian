@@ -21,6 +21,7 @@ if (npmEntry) {
 }
 commandCheck("Rust compiler", "rustc", ["--version"]);
 commandCheck("Cargo", "cargo", ["--version"]);
+commandCheck("cargo-audit (cargo install cargo-audit --locked)", "cargo", ["audit", "--version"]);
 commandCheck("Git", "git", ["--version"]);
 commandCheck("Docker (clean-room drill)", "docker", ["version", "--format", "{{.Server.Version}}"], false);
 openSshCheck();

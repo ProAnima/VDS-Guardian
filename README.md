@@ -101,9 +101,10 @@ scripts/               Canonical doctor and verification entrypoints
 
 ## Development
 
-Prerequisites: Node.js 22+, npm 10+, Rust 1.96, and the platform prerequisites
-listed by Tauri 2. On Linux, WebKitGTK development packages are required for the
-desktop shell; the headless CLI does not need them.
+Prerequisites: Node.js 22+, npm 10+, Rust 1.96, `cargo-audit` (`cargo install
+cargo-audit --locked`), and the platform prerequisites listed by Tauri 2. On
+Linux, WebKitGTK development packages are required for the desktop shell; the
+headless CLI does not need them.
 
 ```powershell
 npm.cmd install

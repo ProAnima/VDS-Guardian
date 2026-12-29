@@ -40,7 +40,7 @@ base64 = "0.22"
 aes-gcm = "0.10"
 argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 tar = "0.4"
-ed25519-dalek = { version = "2.2", features = ["rand_core", "zeroize"] }
+ed25519-dalek = { version = "3", features = ["zeroize"] }
 fs2 = "0.4"
 keyring = { version = "4.1", default-features = false, features = ["v1"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
@@ -52,8 +52,8 @@ tempfile = "3"
 zeroize = "1.8"
 zstd = "0.13"
 ctrlc = "3"
-rusqlite = { version = "0.32", features = ["bundled"] }
-rmcp = { version = "0.16", features = ["server", "macros", "schemars", "transport-io"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+rmcp = { version = "3.17", default-features = false, features = ["server", "macros", "schemars", "transport-io"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util"] }
 uuid = { version = "1", features = ["v7"] }
 

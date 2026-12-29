@@ -8,6 +8,9 @@ const steps = [
   ["Environment doctor", process.execPath, ["scripts/doctor.mjs"]],
   ["Rust formatting", "cargo", ["fmt", "--all", "--check"]],
   ["Dependency licences", process.execPath, ["scripts/third-party.mjs", "--check"]],
+  // Known vulnerabilities fail; unmaintained, unsound and yanked crates are only listed. One that
+  // cannot be fixed yet goes to .cargo/audit.toml with its reason and the condition for removing it.
+  ["Dependency audit", "cargo", ["audit"]],
   ["Release notes", process.execPath, ["scripts/release-notes.mjs", "--check"]],
   ["Frontend lint", npmCommand, npmArgs(["run", "lint", "--workspace", "@vds-guardian/desktop"])],
   ["Frontend types", npmCommand, npmArgs(["run", "check:types", "--workspace", "@vds-guardian/desktop"])],
