@@ -22,7 +22,7 @@ Status and what is left before production: `docs/DEVELOPMENT_PLAN.md`.
 
 - `npm run verify` (`npm.cmd` on Windows) — the one gate: doctor, formatting,
   dependency licences, release notes, lint, types, frontend tests and build,
-  Clippy, Rust tests. Run it before calling any change done.
+  Clippy, Rust tests, the shared core's copy. Run it before calling any change done.
 - `npm run test:integration:drill` — Docker clean-room drill against a real
   `sshd`. Run it for changes to capture, restore, deploy, archives, remote
   commands, secrets or file operations.
@@ -47,7 +47,9 @@ Status and what is left before production: `docs/DEVELOPMENT_PLAN.md`.
   logs, config files, MCP or the repository.
 - Never weaken host-key, TLS, checksum, signature or permission checks to make
   something pass.
-- No telemetry leaves the machine without an explicit opt-in.
+- No telemetry leaves the machine without the person's yes: the tick in the
+  installer's window (on until they take it off, `inst-statistics`) or the
+  question in the app. A no given in the app is never overruled.
 - Deploy, release, push and delete happen only on a direct request.
 
 ## Code rules

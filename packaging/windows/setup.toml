@@ -16,6 +16,10 @@ icon = "../../apps/desktop/src-tauri/icons/icon.ico"
 tile = "../../apps/desktop/src-tauri/icons/icon.png"
 # A folder and one switch: the narrow window in one column (inst-window).
 layout = "compact"
+# The window asks about usage statistics with a tick above "Install" (inst-statistics). The app
+# takes the answer from setup-choice.json (apps/desktop/src-tauri/src/setup_choice.rs) and does
+# not ask again.
+statistics = true
 
 [theme]
 mode = "system"

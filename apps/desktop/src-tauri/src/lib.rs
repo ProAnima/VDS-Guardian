@@ -374,8 +374,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 std::sync::Arc::clone(&settings),
                 &config_dir,
             ));
-            usage.start();
+            // Before the first event: a tick left on in the installer counts this launch, a tick
+            // taken off erases what an earlier copy left waiting (`inst-statistics`).
             app.manage(setup_choice::SetupLanguage::take(&settings));
+            usage.start();
             app.manage(settings);
             app.manage(usage);
             update_commands::schedule(app.handle());

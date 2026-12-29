@@ -1,0 +1,22 @@
+{
+  "note": "A copy of client/ of ProAnima Brand. Do not edit: check.mjs compares it with these hashes",
+  "brand": "2.19.0",
+  "files": {
+    "Cargo.toml": "ff946589f04397cbd9c001cfbda60dcddd8faaf21343b7e6b0540251f64fd037",
+    "check.mjs": "fbeed87b77f1d017fcc6af74be54bdfe738d7b0b56e6b445cfea4155c6c9ac33",
+    "README.md": "aa3593c636fb9ab9dcef2ba8a8c629a9e3a42bae326d2e9eb0c976c1d81f60c7",
+    "src/consent.rs": "5003f2ad17d6b35c6940535970db00c7a63be07cc39cbdf843393d0822f67acf",
+    "src/feedback.rs": "cce8bb8ada693efeae5bc0677a94bf0044db3d766a7377c442fc1cd87476bbe4",
+    "src/hub.rs": "0774b21284ddcb421981bff58b9a0b4a716d2752bb4966e2e80648b153ad50d5",
+    "src/human.rs": "a1d2bfbb99a760713deb625049d59f62e1b8ece1876d3d5da7e02f57894d4f3c",
+    "src/lib.rs": "3f2730c2c231c70efaf5ca128bb87b66a68b532cce4f14e5d91545013515294c",
+    "src/queue.rs": "c28597caebc7e3de3a4f508369135b5f9909bb8f79faef720ed989e8c0b39b4e",
+    "src/redact.rs": "cb3449bb11be27cb357ff0203465a6b1d81f2cc305c6dd5906a89c3b14cc447e",
+    "src/setup.rs": "c82d8f19e7ee03ca15bfd6772af4bf3289288337b40934eeefe294703fcccb48",
+    "src/statistics.rs": "ae4c8076d41a6ea5c0b8806999e1cd234d76e6efcfa5a734c82491b40034116e",
+    "vectors/feedback.json": "7b2d4abcd9a19ef5b4af77193c34eaab5019a2ed06827b6b9af6211c1f7632b2",
+    "vectors/human.json": "25597bfc8521732cfa31dccf2e6696fa770541f5869f9eba6617a61f763b6e78",
+    "vectors/redact.json": "6f8344cabd8678df12aa94cb31201610102aec1b149005db39b24f2d739dc69c",
+    "vectors/setup.json": "afd797f96477d408a28d9a8bd35a129a0221c3f34c9b84a7d6692ca89dd6b7e6"
+  }
+}

@@ -3407,6 +3407,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
+name = "proanima-client"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "uuid",
+]
+
+[[package]]
 name = "proc-macro-crate"
 version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5275,6 +5285,7 @@ dependencies = [
  "guardian-signing",
  "guardian-ssh",
  "indexmap 2.14.0",
+ "proanima-client",
  "rand_core 0.6.4",
  "reqwest",
  "serde",

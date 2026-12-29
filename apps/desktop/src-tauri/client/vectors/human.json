@@ -1,0 +1,86 @@
+[
+  {
+    "why": "an ordinary task",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "4539e7935886932eb3165c049b552f083b3f341c77fcc4a7a0cea6eb5fbc32c7",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": "00112233445566778899aabb.1800000300.1234.ab12"
+  },
+  {
+    "why": "the number may be zero",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "c9854b22879985ebb82d81029108b07da57c8e44b537da1894669fcc7e0ec388",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": "00112233445566778899aabb.1800000300.0.ab12"
+  },
+  {
+    "why": "the last number counts too",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "745020aaf503b6a7847139ff8563cb39209d83c076efd257feea57bb0beafcf5",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": "00112233445566778899aabb.1800000300.2000.ab12"
+  },
+  {
+    "why": "no such number",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "2ca48ff8bc9906a14732d096beb54ff3636a046b2a374416a4f794c88cfb3086",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": null
+  },
+  {
+    "why": "another algorithm",
+    "task": {
+      "algorithm": "SHA-512",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "782eab6d5f12785b4fece6cd1486d300564c3438031c6f55d8e6b2cd52b9139e",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": null
+  },
+  {
+    "why": "a salt that would break the header",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "a\r\nX: y",
+      "challenge": "3bedbdbaa4e6294e00863953b02d64ff6ef14c84b654e5496dbbf1fde1dfec99",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": null
+  },
+  {
+    "why": "a challenge cut short",
+    "task": {
+      "algorithm": "SHA-256",
+      "salt": "00112233445566778899aabb.1800000300",
+      "challenge": "abcd",
+      "maxnumber": 2000,
+      "signature": "ab12",
+      "expires": 1800000300
+    },
+    "answer": null
+  }
+]

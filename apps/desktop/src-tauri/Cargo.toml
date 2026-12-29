@@ -26,6 +26,9 @@ guardian-os-keyring = { path = "../../../crates/guardian-os-keyring" }
 guardian-profile-store = { path = "../../../crates/guardian-profile-store" }
 guardian-signing = { path = "../../../crates/guardian-signing" }
 guardian-ssh.workspace = true
+# The studio's shared client core: a copy from the brand, never edited (its check.mjs). It reads what
+# the installer's window left and decides what its answer about statistics means (inst-statistics).
+proanima-client = { path = "client" }
 fs2.workspace = true
 rand_core.workspace = true
 zeroize.workspace = true

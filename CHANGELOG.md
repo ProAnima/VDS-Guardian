@@ -6,6 +6,10 @@ opens them.
 
 ## Unreleased
 
+- **Statistics.** The Windows installer asks about usage statistics with a tick
+  above Install. Leave it on and VDS Guardian does not ask again; take it off and
+  nothing is sent, the app asks once in its tour. An answer given in the app
+  before stays, and Settings → Privacy changes it at any time.
 - **Links to the site.** The product page opens in the language of the app in all
   eleven languages.
 - **Removing VDS Guardian.** The uninstaller moves itself out of the way before it

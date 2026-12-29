@@ -1,6 +1,8 @@
 //! The desktop's own settings under the studio's shared keys (ADR 0025): statistics consent,
 //! update preferences and the random install id, in `<app config>/settings.json`.
 
+use guardian_core::Timestamp;
+use proanima_client::Consent;
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -66,7 +68,7 @@ pub struct AppSettings {
     /// Whether tours open by themselves (`tours`); "Take the tour" works either way.
     #[serde(default = "yes")]
     pub tours: bool,
-    /// The `written_at` of the installer's language choice already taken (`inst-handoff`).
+    /// The `written_at` of the installer's choice already taken (`inst-handoff`).
     #[serde(
         rename = "setup.handoff",
         default,
@@ -103,6 +105,32 @@ impl AppSettings {
         self.install_id
             .get_or_insert_with(|| uuid::Uuid::new_v4().to_string())
             .clone()
+    }
+
+    /// The answer given in the installer's window (`inst-statistics`); the studio's shared core
+    /// decides what it means. A tick left on is a yes dated `written_at`, never over an answer
+    /// given here. A tick taken off turns statistics off, with a new install id (`stat-switch`).
+    pub fn take_setup_statistics(&mut self, statistics: Option<bool>, written_at: u64) {
+        let before = Consent {
+            enabled: self.statistics_on(),
+            asked: self.statistics_asked.is_some(),
+            install_id: self.install_id.clone().unwrap_or_default(),
+            channel: self.updates_channel.as_str().to_owned(),
+        };
+        let mut consent = before.clone();
+        consent.take_setup(statistics);
+        if consent == before {
+            return;
+        }
+        if self.statistics_asked.is_none() {
+            // A yes without a real date is no answer: the app asks.
+            let Ok(date) = Timestamp::from_unix_seconds(written_at) else {
+                return;
+            };
+            self.statistics_asked = Some(date.as_str().to_owned());
+        }
+        self.statistics_enabled = consent.enabled;
+        self.install_id = Some(consent.install_id);
     }
 }
 

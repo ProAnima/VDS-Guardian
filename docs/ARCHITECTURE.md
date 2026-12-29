@@ -17,7 +17,7 @@ three surfaces with shared DTOs:
   lookup, credentials, vault, signing, recovery key), and no file manager.
   Ships beside the desktop executable; with no arguments it uses the desktop's
   data folder. Every tool carries MCP read-only/destructive hints (ADR 0026).
-- **Network.** The desktop talks only to ProAnima Hub (opt-in statistics,
+- **Network.** The desktop talks only to ProAnima Hub (statistics with consent,
   feedback, update checks) and GitHub release files (updates); everything else
   stays on the machine (ADR 0025).
 

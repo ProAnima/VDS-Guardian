@@ -1,0 +1,170 @@
+[
+  {
+    "text": "At: C:\\Users\\Ivan Petrov\\AppData\\x.rs:1 and C:\\users\\anna\\Videos\\a.mkv\n",
+    "clean": "At: C:\\Users\\<user>\\AppData\\x.rs:1 and C:\\users\\<user>\\Videos\\a.mkv\n"
+  },
+  {
+    "text": "home /home/olga/films and /Users/max/x",
+    "clean": "home /home/<user>/films and /Users/<user>/x"
+  },
+  {
+    "text": "home is /home/olga",
+    "clean": "home is /home/<user>"
+  },
+  {
+    "text": "папка C:\\Users\\Ян\\Музыка\\трек.mp3",
+    "clean": "папка C:\\Users\\<user>\\Музыка\\трек.mp3"
+  },
+  {
+    "text": "from ivan@example.com, twice",
+    "clean": "from …@…, twice"
+  },
+  {
+    "text": "GET https://user:pw@tracker.example/announce?passkey=abc123",
+    "clean": "GET https://tracker.example/…"
+  },
+  {
+    "text": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Film",
+    "clean": "magnet:…"
+  },
+  {
+    "text": "hash 0123456789abcdef0123456789abcdef01234567 done",
+    "clean": "hash … done"
+  },
+  {
+    "text": "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+    "clean": "Authorization: Bearer …"
+  },
+  {
+    "text": "password=hunter2 --token=abc mode=fast",
+    "clean": "password=… --token=… mode=fast"
+  },
+  {
+    "text": "{\"key\":\"AbCdEf0123456789AbCdEf0123\"}",
+    "clean": "{\"key\":\"…\"}"
+  },
+  {
+    "text": "At: src\\engine.rs:120\n   3: animadrop::engine::AppState::run_queue_with_a_long_name2\n",
+    "clean": "At: src\\engine.rs:120\n   3: animadrop::engine::AppState::run_queue_with_a_long_name2\n"
+  },
+  {
+    "text": "thread main panicked: index out of bounds: the len is 3 but the index is 7",
+    "clean": "thread main panicked: index out of bounds: the len is 3 but the index is 7"
+  },
+  {
+    "text": "{\"path\":\"C:\\\\Users\\\\ivanp\\\\x.log\"}",
+    "clean": "{\"path\":\"C:\\\\Users\\\\<user>\\\\x.log\"}"
+  },
+  {
+    "text": "C:\\Users/ivanp/x and C%3A%5CUsers%5Civanp%5Cfilm.mkv",
+    "clean": "C:\\Users/<user>/x and C%3A%5CUsers%5C<user>%5Cfilm.mkv"
+  },
+  {
+    "text": "\\\\wsl$\\Ubuntu\\home\\ivanp\\src",
+    "clean": "\\\\wsl$\\Ubuntu\\home\\<user>\\src"
+  },
+  {
+    "text": "C:\\Users\\O'Brien\\AppData\\x",
+    "clean": "C:\\Users\\<user>\\AppData\\x"
+  },
+  {
+    "text": "at 'C:\\Users\\ivanp' now",
+    "clean": "at 'C:\\Users\\<user>' now"
+  },
+  {
+    "text": "home is C:\\Users\\Ivan Petrov",
+    "clean": "home is C:\\Users\\<user>"
+  },
+  {
+    "text": "cannot open /home/olga: No such file or directory",
+    "clean": "cannot open /home/<user>: No such file or directory"
+  },
+  {
+    "text": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
+    "clean": "Bearer …"
+  },
+  {
+    "text": "sent Bearer abc123def456 and Basic aXZhbjpodW50ZXIy",
+    "clean": "sent Bearer … and Basic …"
+  },
+  {
+    "text": "the bearer of news, basic settings",
+    "clean": "the bearer of news, basic settings"
+  },
+  {
+    "text": "token: hunter2",
+    "clean": "token: …"
+  },
+  {
+    "text": "{\"password\":\"hunter2\",\"path\":\"/x\"}",
+    "clean": "{\"password\":\"…\",\"path\":\"/x\"}"
+  },
+  {
+    "text": "{\"password\": \"hunter two\",\"mode\":\"fast\"}",
+    "clean": "{\"password\": \"…\",\"mode\":\"fast\"}"
+  },
+  {
+    "text": "/v1/items?token=abc123&page=2",
+    "clean": "/v1/items?token=…&page=2"
+  },
+  {
+    "text": "client_secret=abc123 X-Api-Key: 12ab",
+    "clean": "client_secret=… X-Api-Key: …"
+  },
+  {
+    "text": "Cookie: theme=dark; sid=abc; lang=ru",
+    "clean": "Cookie: …; …; …"
+  },
+  {
+    "text": "Set-Cookie: sid=abc; Path=/",
+    "clean": "Set-Cookie: …; …"
+  },
+  {
+    "text": "bot 123456789:AAFabcdefghijklmnopqrstuvwxyz12345 started",
+    "clean": "bot … started"
+  },
+  {
+    "text": "peer 203.0.113.77:51413 and [2001:db8::17]:443, 2001:db8::17",
+    "clean": "peer <ip> and <ip>, <ip>"
+  },
+  {
+    "text": "listening on 127.0.0.1:8080, 0.0.0.0:80, [::1]:80",
+    "clean": "listening on 127.0.0.1:8080, 0.0.0.0:80, [::1]:80"
+  },
+  {
+    "text": "key: Enter, key=abc, primary key 5",
+    "clean": "key: Enter, key=…, primary key 5"
+  },
+  {
+    "text": "Token::new at src/token.rs:12:5",
+    "clean": "Token::new at src/token.rs:12:5"
+  },
+  {
+    "text": "token expired, password reset",
+    "clean": "token expired, password reset"
+  },
+  {
+    "text": "version 0.6.1 build 1.2.3",
+    "clean": "version 0.6.1 build 1.2.3"
+  },
+  {
+    "text": "{\"msg\":\"{\\\"password\\\":\\\"hunter2 x\\\"}\",\"n\":1}",
+    "clean": "{\"msg\":\"{\\\"password\\\":\\\"…\"}\",\"n\":1}"
+  },
+  {
+    "text": "PATH=/home/olga/bin:/home/olga:/usr/bin",
+    "clean": "PATH=/home/<user>/bin:/home/<user>:/usr/bin"
+  },
+  {
+    "text": "password: 'a b' then more",
+    "clean": "password: '…' then more"
+  },
+  {
+    "text": "password: \"\"",
+    "clean": "password: \"\""
+  },
+  {
+    "text": "refused address=203.0.113.7 peer=[2001:db8::17]:443 listen=127.0.0.1:80 version=1.2.3",
+    "clean": "refused address=<ip> peer=<ip> listen=127.0.0.1:80 version=1.2.3"
+  }
+]

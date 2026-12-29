@@ -1,0 +1,137 @@
+{
+  "email": [
+    {
+      "email": "me@example.com",
+      "ok": true
+    },
+    {
+      "email": "a+b@example.co.uk",
+      "ok": true
+    },
+    {
+      "email": "имя@почта.рф",
+      "ok": true
+    },
+    {
+      "email": "a@localhost",
+      "ok": false
+    },
+    {
+      "email": "a@@example.com",
+      "ok": false
+    },
+    {
+      "email": "A <a@example.com>",
+      "ok": false
+    },
+    {
+      "email": ".a@example.com",
+      "ok": false
+    },
+    {
+      "email": "a..b@example.com",
+      "ok": false
+    },
+    {
+      "email": "a@-example.com",
+      "ok": false
+    },
+    {
+      "email": "a@ex ample.com",
+      "ok": false
+    },
+    {
+      "email": "a@example.com\r\nBcc: b@example.com",
+      "ok": false
+    },
+    {
+      "email": "a@example.com,b@example.com",
+      "ok": false
+    },
+    {
+      "email": "no address",
+      "ok": false
+    },
+    {
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+      "ok": false
+    }
+  ],
+  "refusals": [
+    {
+      "status": 400,
+      "code": "feedback.message_required",
+      "means": "feedback.message_required"
+    },
+    {
+      "status": 400,
+      "code": "feedback.message_too_long",
+      "means": "feedback.message_too_long"
+    },
+    {
+      "status": 400,
+      "code": "feedback.email_invalid",
+      "means": "feedback.email_invalid"
+    },
+    {
+      "status": 400,
+      "code": "feedback.too_many_files",
+      "means": "feedback.too_many_files"
+    },
+    {
+      "status": 415,
+      "code": "feedback.file_type",
+      "means": "feedback.file_type"
+    },
+    {
+      "status": 413,
+      "code": "feedback.file_too_large",
+      "means": "feedback.file_too_large"
+    },
+    {
+      "status": 413,
+      "code": "feedback.too_large",
+      "means": "feedback.too_large"
+    },
+    {
+      "status": 429,
+      "code": "feedback.rate_limited",
+      "means": "feedback.rate_limited"
+    },
+    {
+      "status": 429,
+      "code": "rate_limited",
+      "means": "feedback.rate_limited"
+    },
+    {
+      "status": 403,
+      "code": "human.required",
+      "means": "feedback.disabled"
+    },
+    {
+      "status": 404,
+      "code": "project.unknown",
+      "means": "feedback.disabled"
+    },
+    {
+      "status": 502,
+      "code": "feedback.send_failed",
+      "means": "feedback.disabled"
+    },
+    {
+      "status": 503,
+      "code": "hub.busy",
+      "means": "feedback.disabled"
+    },
+    {
+      "status": 500,
+      "code": "<script>",
+      "means": "feedback.failed"
+    },
+    {
+      "status": 302,
+      "code": "",
+      "means": "feedback.failed"
+    }
+  ]
+}

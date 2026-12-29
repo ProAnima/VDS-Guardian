@@ -24,8 +24,9 @@ administrator rights, all eleven languages of the app, `guardian-mcp.exe` beside
   points the updater at it.
 - The updater starts it with Tauri's switches (`/S /UPDATE /R /ARGS …`); the installer
   updates silently and starts the app again.
-- The app takes the language picked in the installer once (`setup-choice.json`, setting
-  `setup.handoff`).
+- The app takes the language picked in the installer and the answer about statistics once
+  (`setup-choice.json`, setting `setup.handoff`), before its first event. The studio's shared
+  core reads the file (`apps/desktop/src-tauri/client`, a copy from the brand).
 - CI and the release check out `proanima-brand/setup` at a pinned commit
   (`.github/actions/proanima-setup`) with a read-only deploy key of that repository,
   `PROANIMA_BRAND_DEPLOY_KEY`.
