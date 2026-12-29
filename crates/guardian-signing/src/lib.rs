@@ -16,7 +16,7 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier};
 use guardian_core::{
     CredentialId, ManifestSigner, SecretStore, SecretStoreError, SecretValue, SigningError,
 };
-use rand_core::OsRng;
+use rand_core::{OsRng, RngCore};
 use thiserror::Error;
 use zeroize::Zeroizing;
 
@@ -41,7 +41,9 @@ impl Ed25519Identity {
         if store.load(id)?.is_some() {
             return Err(IdentityError::AlreadyEnrolled);
         }
-        let generated = SigningKey::generate(&mut OsRng);
+        let mut seed = Zeroizing::new([0_u8; SEED_LENGTH]);
+        OsRng.fill_bytes(seed.as_mut());
+        let generated = SigningKey::from_bytes(&seed);
         let expected_public = generated.verifying_key().to_bytes();
         let secret = SecretValue::new(generated.to_bytes().to_vec());
         store.store(id, &secret)?;
