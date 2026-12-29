@@ -192,6 +192,7 @@ fn resolve(
         .get(&profile_id)
         .map_err(|_| ReplacementFailure::storage())?
         .ok_or_else(ReplacementFailure::rejected)?;
+    crate::password_login::require_usable(&profile)?;
     Ok(ReplacementInputs {
         repository,
         profile,

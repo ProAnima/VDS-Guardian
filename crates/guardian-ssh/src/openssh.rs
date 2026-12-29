@@ -192,8 +192,12 @@ impl SystemOpenSsh {
         let lifetime = self.connect_timeout + PASSWORD_BROKER_GRACE;
         let broker = guardian_askpass::Broker::start(login.password(), lifetime)
             .map_err(|_| SshError::LaunchFailed)?;
+        let helper = login.askpass_program();
+        if let Some(directory) = &helper.directory {
+            command.current_dir(directory);
+        }
         command
-            .env("SSH_ASKPASS", login.askpass_program())
+            .env("SSH_ASKPASS", &helper.value)
             .env("SSH_ASKPASS_REQUIRE", "force")
             .env(guardian_askpass::PORT_VARIABLE, broker.port().to_string())
             .env(guardian_askpass::TOKEN_VARIABLE, broker.token());

@@ -4,6 +4,7 @@ import {
   deleteSshProfile, enrollSshProfile, hasTauriRuntime, listSshProfiles,
   type SshProfileRequest, type SshProfileSummary,
 } from "../../shared/commands";
+import { loginProblemText } from "../../shared/login-problem";
 import { safeErrorText } from "../../shared/safe-error";
 import { useLatest } from "../../shared/useLatest";
 
@@ -54,7 +55,7 @@ function useServerEnrollment(t: Translate, onEnrolled: (profile: SshProfileSumma
       const profile = await enrollSshProfile({ ...form, label: form.label.trim() || form.host, hostKeyConfirmed: acknowledged, confirmedFingerprint });
       onEnrolled(profile); setForm(initialServerForm); setAcknowledged(false);
       notify({ result: `${t("setupServerCreated")} ${profile.label}` });
-    } catch (error) { setFailure(safeErrorText(error, t("setupServerError"))); }
+    } catch (error) { setFailure(loginProblemText(error, t) ?? safeErrorText(error, t("setupServerError"))); }
     finally { setWorking(false); }
   };
   return { form, setForm, acknowledged, setAcknowledged, working, failure, setFailure, submit };

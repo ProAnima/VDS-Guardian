@@ -84,6 +84,8 @@ export const ko = {
   warningVanished: "읽기 전에 사라짐",
   warningOther: "tar 알림",
   warningsMore: "개는 표시되지 않음",
+  failPasswordLogin: "이 앱 사본에서는 비밀번호 로그인이 작동하지 않습니다. VDS Guardian을 다시 설치하거나 SSH 키로 로그인하세요.",
+  failPasswordHelperName: "프로그램 파일 이름에 영문자가 아닌 글자가 있어 비밀번호 로그인이 작동하지 않습니다. 파일 이름을 vds-guardian.exe 등으로 바꾸고 앱을 다시 시작하거나 SSH 키로 로그인하세요.",
   failCaptureTransport: "서버와의 연결이 끊겼거나 서버가 데이터 전송을 멈췄습니다. 서버에 연결할 수 있는지 확인하고 백업을 다시 시작하세요.",
   failCapturePreflight: "백업을 위해 서버를 준비하지 못했습니다. 로그인에 실패했거나 tar가 zstd를 지원하지 않습니다.",
   failCaptureArchive: "서버의 데이터가 아카이브 안전 규칙을 위반했습니다. 폴더 수를 줄이거나 더 작은 폴더를 선택하세요.",

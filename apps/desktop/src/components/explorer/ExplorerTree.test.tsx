@@ -146,6 +146,16 @@ describe("explorer tree", () => {
     expect(input("browserSelect /data").disabled).toBe(true);
   });
 
+  it("says on the Docker tab and in the file list why a password login cannot work here", async () => {
+    const problem = { code: "password_login_unavailable", message: "x", remediation: "y" };
+    commands.listDockerContainers.mockRejectedValue(problem);
+    commands.browseRemoteDirectory.mockRejectedValue(problem);
+    await render({ section: "docker" });
+    await vi.waitFor(() => expect(container.textContent).toContain("failPasswordLogin"));
+    await render({ section: "files" });
+    await vi.waitFor(() => expect(container.textContent).toContain("failPasswordLogin"));
+  });
+
   it("keeps the file tree usable when the Docker inventory is unavailable", async () => {
     commands.listDockerContainers.mockRejectedValue(new Error("no docker"));
     await render();

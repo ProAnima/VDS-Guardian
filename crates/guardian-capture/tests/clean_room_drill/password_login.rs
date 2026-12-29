@@ -21,25 +21,40 @@ struct Outcome {
     _workdir: tempfile::TempDir,
 }
 
-/// Registers the program OpenSSH runs as `SSH_ASKPASS`: the stand-alone helper built beside the
-/// test binaries, or the executable named by `GUARDIAN_DRILL_ASKPASS` (used to prove that the
-/// real, windowed desktop executable works as the helper).
+/// A directory name no ANSI code page holds whole, like the profile folder of a Windows user whose
+/// name is not ASCII: Windows' own OpenSSH cannot start a helper by such a path.
+const NON_ASCII_DIRECTORY: &str = "Помощник 日本 é";
+
+/// Registers the program OpenSSH runs as `SSH_ASKPASS`: a copy of the stand-alone helper in a
+/// directory whose name is not ASCII, or the executable named by `GUARDIAN_DRILL_ASKPASS` where it
+/// is (used to prove that the real, windowed desktop executable works as the helper).
 fn register_helper() -> Result<(), Box<dyn Error>> {
     static REGISTERED: std::sync::OnceLock<Result<(), String>> = std::sync::OnceLock::new();
     REGISTERED
         .get_or_init(|| {
-            let program = std::env::var_os("GUARDIAN_DRILL_ASKPASS")
-                .map(PathBuf::from)
-                .or_else(|| {
-                    let executable = std::env::current_exe().ok()?;
-                    let name = format!("guardian-askpass{}", std::env::consts::EXE_SUFFIX);
-                    Some(executable.parent()?.parent()?.join(name))
-                })
-                .ok_or("cannot locate the askpass helper")?;
+            let program = match std::env::var_os("GUARDIAN_DRILL_ASKPASS") {
+                Some(program) => PathBuf::from(program),
+                None => helper_in_non_ascii_directory().map_err(|error| error.to_string())?,
+            };
             guardian_ssh::register_password_helper(program).map_err(|error| error.to_string())
         })
         .clone()
         .map_err(Into::into)
+}
+
+/// The helper built beside the test binaries, copied within the build directory.
+fn helper_in_non_ascii_directory() -> Result<PathBuf, Box<dyn Error>> {
+    let executable = std::env::current_exe()?;
+    let built = executable
+        .parent()
+        .and_then(Path::parent)
+        .ok_or("cannot locate the askpass helper")?;
+    let name = format!("guardian-askpass{}", std::env::consts::EXE_SUFFIX);
+    let directory = built.join(NON_ASCII_DIRECTORY);
+    std::fs::create_dir_all(&directory)?;
+    let helper = directory.join(&name);
+    std::fs::copy(built.join(&name), &helper)?;
+    Ok(helper)
 }
 
 /// Starts the fixture and waits until its sshd answers, using the key route only for readiness.

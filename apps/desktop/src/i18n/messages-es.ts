@@ -84,6 +84,8 @@ export const es = {
   warningVanished: "desapareció antes de leerse",
   warningOther: "aviso de tar",
   warningsMore: "más sin mostrar",
+  failPasswordLogin: "El acceso con contraseña no funciona en esta copia de la aplicación. Reinstale VDS Guardian o acceda con una clave SSH.",
+  failPasswordHelperName: "El acceso con contraseña no funciona porque el nombre del archivo del programa tiene letras con tilde o no latinas. Cámbielo, por ejemplo a vds-guardian.exe, y vuelva a abrir la aplicación, o acceda con una clave SSH.",
   failCaptureTransport: "Se perdió la conexión con el servidor o dejó de enviar datos. Compruebe que el servidor sea accesible e inicie la copia de nuevo.",
   failCapturePreflight: "No se pudo preparar el servidor para la copia: el inicio de sesión falló o tar no admite zstd.",
   failCaptureArchive: "Los datos del servidor infringieron las reglas de seguridad del archivo. Elija menos carpetas o carpetas más pequeñas.",

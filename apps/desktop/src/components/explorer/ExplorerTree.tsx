@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type Key
 import type { Translate } from "../../i18n";
 import type { BackupSelectionItem } from "../../shared/commands";
 import { tip } from "../../shared/tip";
+import { loginProblemText } from "../../shared/login-problem";
 import { ContainerRow, MountRow, ProjectRow } from "./DockerRows";
 import { ExplorerBar, ExplorerColumns } from "./ExplorerBar";
 import { FileDialogs } from "./FileDialogs";
@@ -60,11 +61,12 @@ interface TreeViewProps extends ExplorerTreeProps {
 function TreeView({ items, onTogglePath, onSetDocker, section, files, docker, manage, treeRef, t }: TreeViewProps) {
   const [sections, setSections] = useState<SectionState>({ docker: true, files: true });
   const trackFocus = useRovingTabStop(treeRef);
-  const rows = section ? sectionRows(section, files, docker, t("dockerErrorTitle")) : buildRows(files, docker, sections);
+  const dockerFailure = loginProblemText(docker.problem, t) ?? t("dockerErrorTitle");
+  const rows = section ? sectionRows(section, files, docker, dockerFailure) : buildRows(files, docker, sections);
   const fileContext: FileRowContext = { t, paths: remotePaths(items), onTogglePath, onToggleDirectory: files.toggle, onMore: files.more, onReload: (path: string) => (path === DOCKER_NOTE ? void docker.reload() : files.reload(path)), manage };
   const dockerContext = { t, items, onSetDocker, onToggleNode: docker.toggle };
   const sectionActions = {
-    docker: { reload: () => void docker.reload(), failure: t("dockerErrorTitle"), refresh: t("dockerRefresh") },
+    docker: { reload: () => void docker.reload(), failure: dockerFailure, refresh: t("dockerRefresh") },
     files: { reload: () => files.reload("/"), failure: t("browserFailure"), refresh: t("browserRefresh") },
   };
   return (

@@ -84,6 +84,8 @@ export const ja = {
   warningVanished: "読み取り前に消えました",
   warningOther: "tar からの通知",
   warningsMore: "件は非表示",
+  failPasswordLogin: "このアプリではパスワードログインを使用できません。VDS Guardian を再インストールするか、SSH 鍵でログインしてください。",
+  failPasswordHelperName: "プログラムのファイル名に英字以外の文字が含まれているため、パスワードログインを使用できません。ファイル名を vds-guardian.exe などに変更してアプリを起動し直すか、SSH 鍵でログインしてください。",
   failCaptureTransport: "サーバーとの接続が切れたか、サーバーがデータを送信しなくなりました。サーバーに接続できることを確認して、バックアップをやり直してください。",
   failCapturePreflight: "バックアップ用にサーバーを準備できませんでした: ログインに失敗したか、tar が zstd に対応していません。",
   failCaptureArchive: "サーバーからのデータがアーカイブの安全規則に違反しました。フォルダーの数を減らすか、小さいフォルダーを選択してください。",

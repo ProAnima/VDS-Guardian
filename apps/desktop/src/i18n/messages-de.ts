@@ -84,6 +84,8 @@ export const de = {
   warningVanished: "verschwand vor dem Lesen",
   warningOther: "Hinweis von tar",
   warningsMore: "weitere nicht angezeigt",
+  failPasswordLogin: "Die Anmeldung mit Passwort funktioniert in dieser Kopie der App nicht. Installieren Sie VDS Guardian neu oder melden Sie sich mit einem SSH-Schlüssel an.",
+  failPasswordHelperName: "Die Anmeldung mit Passwort funktioniert nicht, weil der Name der Programmdatei andere als lateinische Buchstaben ohne Umlaute enthält. Benennen Sie die Datei um, zum Beispiel in vds-guardian.exe, und starten Sie die App neu, oder melden Sie sich mit einem SSH-Schlüssel an.",
   failCaptureTransport: "Die Verbindung zum Server ist abgebrochen oder er sendet keine Daten mehr. Prüfen Sie, ob der Server erreichbar ist, und starten Sie das Backup erneut.",
   failCapturePreflight: "Der Server konnte nicht für ein Backup vorbereitet werden: Die Anmeldung ist fehlgeschlagen oder tar unterstützt kein zstd.",
   failCaptureArchive: "Die Daten vom Server verletzen die Sicherheitsregeln des Archivs. Wählen Sie weniger oder kleinere Ordner.",

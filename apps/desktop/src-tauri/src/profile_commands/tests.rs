@@ -3,7 +3,7 @@ use super::{
     new_profile, password_secret, require_host_key_confirmation,
 };
 use guardian_core::{AuthKind, HostPin};
-use guardian_ssh::password_logins_available;
+use guardian_ssh::{SshError, password_login_support};
 use std::path::Path;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -106,17 +106,19 @@ fn a_usable_password_becomes_a_marker_and_an_unusable_one_is_rejected() {
 #[test]
 fn a_password_login_is_refused_while_no_askpass_helper_is_registered() -> TestResult {
     // The test binary never registers a helper, exactly like a build that lost its askpass entry.
-    assert!(!password_logins_available());
     let request = password_login("S3cret-Pass!")?;
-    let code = failure_code(credential_secret(&request, password_logins_available()));
+    let code = failure_code(credential_secret(&request, password_login_support()));
     assert_eq!(code, Some("password_login_unavailable"));
+    let unnameable = Err(SshError::AskpassNameUnsupported);
+    let code = failure_code(credential_secret(&request, unnameable));
+    assert_eq!(code, Some("password_helper_name_unsupported"));
     Ok(())
 }
 
 #[test]
 fn an_unusable_password_is_rejected_even_when_password_logins_are_available() -> TestResult {
     for bad in ["", "nul\0byte", &"x".repeat(257)] {
-        let code = failure_code(login_credential(&password_login(bad)?, true));
+        let code = failure_code(login_credential(&password_login(bad)?, Ok(())));
         assert_eq!(code, Some("invalid_login_password"), "{bad:?}");
     }
     Ok(())
@@ -124,16 +126,22 @@ fn an_unusable_password_is_rejected_even_when_password_logins_are_available() ->
 
 #[test]
 fn the_login_kind_is_recorded_from_the_stored_credential() -> TestResult {
-    let (_, kind) = ok(login_credential(&password_login("S3cret-Pass!")?, true))?;
+    let (_, kind) = ok(login_credential(&password_login("S3cret-Pass!")?, Ok(())))?;
     assert_eq!(kind, AuthKind::Password);
     let directory = tempfile::tempdir()?;
     let private_key = directory.path().join("id_ecdsa");
     std::fs::write(&private_key, PEM_PRIVATE_KEY)?;
-    let (_, kind) = ok(login_credential(&key_login(&private_key)?, false))?;
+    let (_, kind) = ok(login_credential(
+        &key_login(&private_key)?,
+        Err(SshError::AskpassUnavailable),
+    ))?;
     assert_eq!(kind, AuthKind::SshKey);
     let agent_key = directory.path().join("id_ed25519.pub");
     std::fs::write(&agent_key, format!("ssh-ed25519 {KEY} operator@laptop\n"))?;
-    let (_, kind) = ok(login_credential(&key_login(&agent_key)?, false))?;
+    let (_, kind) = ok(login_credential(
+        &key_login(&agent_key)?,
+        Err(SshError::AskpassUnavailable),
+    ))?;
     assert_eq!(kind, AuthKind::SshAgent);
     Ok(())
 }

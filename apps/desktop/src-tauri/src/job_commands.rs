@@ -93,6 +93,7 @@ pub(crate) fn run_blocking(
         .get(&plan.plan.profile_id)
         .map_err(|_| CaptureJobFailure::storage())?
         .ok_or_else(CaptureJobFailure::plan)?;
+    crate::password_login::require_usable(&profile)?;
     let repository = open_repository(&root, &plan.plan.repository_id)?;
     let identity = load_signing_identity(&root)?;
     let requests = build_capture_requests(CaptureInput {

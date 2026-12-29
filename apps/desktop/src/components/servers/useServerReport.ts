@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Translate } from "../../i18n";
 import { getServerReport, type ServerReport } from "../../shared/commands";
+import { loginProblemText } from "../../shared/login-problem";
 import { useLatest } from "../../shared/useLatest";
 
 /** A server's health report, read when the card opens and again on request; never stored. */
@@ -25,5 +26,5 @@ export function useServerReport(profileId: string, t: Translate) {
 
 function reportFailure(error: unknown, t: Translate): string {
   const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
-  return t(code === "server_unreachable" ? "serverFailureTransport" : "reportFailed");
+  return loginProblemText(error, t) ?? t(code === "server_unreachable" ? "serverFailureTransport" : "reportFailed");
 }

@@ -1,3 +1,4 @@
+use crate::password_login;
 use guardian_core::{
     BrowseRemoteDirectoryError, BrowseRemoteDirectoryUseCase, ProfileId, RemoteBrowsePage,
     RemoteBrowseRequest, RemotePath,
@@ -51,6 +52,7 @@ fn browse_blocking(
         cursor: request.cursor,
         limit: request.limit,
     };
+    password_login::require_usable_saved(&root, &profile_id)?;
     let profiles = ProfileStore::at(root.join("profiles"));
     let ssh = SystemOpenSsh::default()
         .with_total_timeout(Duration::from_secs(30))

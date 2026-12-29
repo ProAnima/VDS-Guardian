@@ -53,6 +53,12 @@ describe("server overview", () => {
     expect(commands.getServerReport).toHaveBeenCalledTimes(2);
   });
 
+  it("says why a password login cannot work here instead of blaming the server", async () => {
+    commands.getServerReport.mockRejectedValueOnce({ code: "password_helper_name_unsupported", message: "x", remediation: "y" });
+    await render();
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe("failPasswordHelperName"));
+  });
+
   it("hides Docker when it is not installed and says so when it is not accessible", async () => {
     commands.getServerReport.mockResolvedValue({ ...report, docker: { state: "unavailable" }, failedUnits: [] });
     await render();

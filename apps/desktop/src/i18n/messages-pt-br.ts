@@ -84,6 +84,8 @@ export const ptBr = {
   warningVanished: "sumiu antes da leitura",
   warningOther: "aviso do tar",
   warningsMore: "outros não exibidos",
+  failPasswordLogin: "O login com senha não funciona nesta cópia do aplicativo. Reinstale o VDS Guardian ou entre com uma chave SSH.",
+  failPasswordHelperName: "O login com senha não funciona porque o nome do arquivo do programa tem letras acentuadas ou não latinas. Renomeie o arquivo, por exemplo para vds-guardian.exe, e abra o aplicativo de novo, ou entre com uma chave SSH.",
   failCaptureTransport: "A conexão com o servidor caiu ou ele parou de enviar dados. Verifique se o servidor está acessível e inicie o backup novamente.",
   failCapturePreflight: "Não foi possível preparar o servidor para o backup: o login falhou ou o tar não tem suporte a zstd.",
   failCaptureArchive: "Os dados do servidor violaram as regras de segurança do arquivo. Escolha menos pastas ou pastas menores.",

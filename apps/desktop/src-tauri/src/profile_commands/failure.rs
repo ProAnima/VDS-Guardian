@@ -54,13 +54,6 @@ impl ProfileCommandFailure {
             remediation: "Use 1 to 256 characters without line breaks.",
         }
     }
-    pub(super) fn password_unavailable() -> Self {
-        Self {
-            code: "password_login_unavailable",
-            message: "Password logins are not available in this installation.",
-            remediation: "Reinstall the application, or use an SSH key instead.",
-        }
-    }
     pub(super) fn credential_store() -> Self {
         Self {
             code: "credential_store_unavailable",

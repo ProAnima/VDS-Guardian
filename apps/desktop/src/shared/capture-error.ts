@@ -1,11 +1,13 @@
 import type { Translate } from "../i18n";
 import type { MessageKey } from "../i18n/messages-primary";
+import { loginProblems } from "./login-problem";
 
 /**
  * Capture failures in the interface language (ADR 0023): the desktop job's codes and the run
  * journal's failure codes map to one message each, saying what happened and what to do.
  */
 const byCode: Record<string, MessageKey> = {
+  ...loginProblems,
   capture_transport: "failCaptureTransport", transport: "failCaptureTransport",
   capture_preflight: "failCapturePreflight", request: "failCapturePreflight",
   capture_archive_rejected: "failCaptureArchive", archive_policy: "failCaptureArchive",

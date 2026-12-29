@@ -84,6 +84,8 @@ export const fr = {
   warningVanished: "disparu avant la lecture",
   warningOther: "message de tar",
   warningsMore: "autres non affichés",
+  failPasswordLogin: "La connexion par mot de passe ne fonctionne pas dans cette copie de l'application. Réinstallez VDS Guardian ou connectez-vous avec une clé SSH.",
+  failPasswordHelperName: "La connexion par mot de passe ne fonctionne pas, car le nom du fichier du programme contient des lettres accentuées ou non latines. Renommez-le, par exemple en vds-guardian.exe, puis relancez l'application, ou connectez-vous avec une clé SSH.",
   failCaptureTransport: "La connexion au serveur a été coupée ou il n'envoie plus de données. Vérifiez que le serveur est joignable et relancez la sauvegarde.",
   failCapturePreflight: "Le serveur n'a pas pu être préparé pour une sauvegarde : la connexion a échoué ou tar ne prend pas en charge zstd.",
   failCaptureArchive: "Les données du serveur ont enfreint les règles de sécurité de l'archive. Choisissez moins de dossiers ou des dossiers plus petits.",

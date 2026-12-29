@@ -12,6 +12,7 @@ const emptyModel: DockerModel = { projects: [], standalone: [] };
  */
 export function useDockerTree(profileId: string, openProjects = false) {
   const [status, setStatus] = useState<DockerStatus>("idle");
+  const [problem, setProblem] = useState<unknown>();
   const [model, setModel] = useState<DockerModel>(emptyModel);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const epoch = useRef(0);
@@ -25,8 +26,8 @@ export function useDockerTree(profileId: string, openProjects = false) {
       const next = buildDockerModel(containers);
       setModel(next); setStatus("ready");
       if (openProjects) setExpanded((all) => new Set([...all, ...next.projects.map((project) => `project:${project.id}`)]));
-    } catch {
-      if (current === epoch.current) setStatus("unavailable");
+    } catch (error) {
+      if (current === epoch.current) { setProblem(error); setStatus("unavailable"); }
     }
   }, [profileId, openProjects]);
   useEffect(() => {
@@ -35,7 +36,7 @@ export function useDockerTree(profileId: string, openProjects = false) {
     void load();
   }, [load]);
   const toggle = (id: string) => setExpanded((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
-  return { status, model, expanded, toggle, reload: load };
+  return { status, problem, model, expanded, toggle, reload: load };
 }
 
 export type DockerTree = ReturnType<typeof useDockerTree>;

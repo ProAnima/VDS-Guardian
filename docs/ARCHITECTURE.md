@@ -121,7 +121,8 @@ live in the shared `JobRegistry` in `guardian-core` (ADR 0010).
   or a log. `ssh` runs the app's own executable as `SSH_ASKPASS`, which takes
   the password once from a `127.0.0.1` broker by a 256-bit one-time token; the
   broker lives for the connect timeout plus 30 s. Every binary calls
-  `guardian_ssh::init_password_helper()` first in `main` or fails closed.
+  `guardian_ssh::init_password_helper()` first in `main` or fails closed. On
+  Windows a helper whose path is not ASCII is started from its own directory.
 - **Remote commands** are fixed templates; values are single-quote encoded and
   paths follow `--`. Capture and download use GNU `tar --create --zstd
   --numeric-owner --one-file-system --ignore-failed-read`; exit 1 (file changed
