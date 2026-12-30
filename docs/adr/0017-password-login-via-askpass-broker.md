@@ -42,7 +42,14 @@ file.
    (`AskpassUnavailable`) until a helper is registered, so a binary that does
    not answer askpass calls can never be selected by accident. There is no
    separate sidecar to package or sign, and the program OpenSSH runs is the
-   signed product.
+   signed product. Windows' own OpenSSH reads `SSH_ASKPASS` in the ANSI code
+   page and starts it as UTF-8, so it cannot find a helper whose path is not
+   ASCII, such as an app installed under a Cyrillic user name. There `ssh`
+   runs in the helper's own directory and gets `SSH_ASKPASS=.\<file name>`:
+   the same file, no copy and no new location to trust. Only a file name that
+   is itself not ASCII cannot be served; such a login is refused before the
+   server is contacted (`AskpassNameUnsupported`), and the desktop says to
+   rename the program.
 4. **The helper only answers the login prompt.** It refuses everything except
    `<user>@<host>'s password:`: key passphrases, host-key questions, a bare
    keyboard-interactive `Password:`, `(current) UNIX password:`,
@@ -88,6 +95,9 @@ file.
   than a one-time token on loopback, and needs per-OS code and ACL handling.
 - A native Rust SSH library: replaces the audited OpenSSH transport that every
   adapter, the host pinning, cancellation and streaming limits already rely on.
+- For a helper path that is not ASCII on Windows: the 8.3 short path (a volume
+  can have none), and a copy of the helper in an ASCII-only directory (a second
+  executable to protect, update and remove).
 - Keyboard-interactive: left disabled; servers that accept passwords only
   through PAM keyboard-interactive are not supported yet.
 
@@ -133,8 +143,11 @@ file.
   `-i`, the password in no argument, key logins unchanged, the environment
   carries only the helper, port and token, a fresh token per command, dropping
   the command closes its broker, key commands never touch the askpass
-  environment, and marker round-trip/corruption handling (including refusing
-  a password marker from a key file).
+  environment, Windows' own OpenSSH starts a helper from Cyrillic and Japanese
+  directories (through `ssh-keygen`, which shares its askpass code), a helper
+  with a non-ASCII file name is a typed refusal, and marker
+  round-trip/corruption handling (including refusing a password marker from a
+  key file).
 - `apps/desktop/src-tauri/src/profile_commands.rs` tests: the password is
   redacted from debug output and unusable passwords are rejected.
 - Clean-room drill (`crates/guardian-capture/tests/clean_room_drill/password_login.rs`,
@@ -143,6 +156,6 @@ file.
   password login seals an encrypted backup and the password appears nowhere in
   the repository; a wrong password is attempted exactly once and seals
   nothing; a host whose key does not match the pin never sees a password
-  attempt. It uses the stand-alone helper by default; `GUARDIAN_DRILL_ASKPASS`
-  runs the same cases with another executable as the helper, such as the
-  release desktop binary.
+  attempt. It uses the stand-alone helper by default, from a directory whose
+  name is not ASCII; `GUARDIAN_DRILL_ASKPASS` runs the same cases with another
+  executable as the helper, such as the release desktop binary.

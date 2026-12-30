@@ -35,6 +35,7 @@ pub(crate) fn server_access(root: &Path, profile_id: &str) -> Result<ServerAcces
         .get(&id)
         .map_err(|_| FileFailure::new("local_storage_unavailable"))?
         .ok_or_else(|| FileFailure::new("file_server_not_found"))?;
+    crate::password_login::require_usable(&profile)?;
     let endpoint = &profile.endpoint;
     let host = PinnedHost::parse(
         &endpoint.host,

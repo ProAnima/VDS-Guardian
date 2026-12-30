@@ -2,6 +2,7 @@
 
 mod adapters;
 mod archive_capture;
+mod askpass_program;
 mod capture;
 mod error;
 mod host_key_scan;
@@ -39,7 +40,7 @@ pub use remote_files::{
     RemoteFileError, create_folder_command, delete_command, delete_preview_command, rename_command,
 };
 pub use secret_identity::{
-    SshIdentity, init_password_helper, password_logins_available,
+    SshIdentity, init_password_helper, password_login_support,
     register_current_executable_as_password_helper, register_password_helper,
 };
 pub use server_report::{

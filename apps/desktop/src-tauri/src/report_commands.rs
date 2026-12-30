@@ -1,5 +1,6 @@
 //! The on-demand server report (ADR 0020): one read-only SSH call, returned and never stored.
 
+use crate::password_login;
 use guardian_core::{
     CollectServerReportError, CollectServerReportUseCase, ProfileId, ServerReport,
     ServerReportPortError, Timestamp,
@@ -34,6 +35,7 @@ pub async fn server_report(
 
 fn report_blocking(root: PathBuf, profile_id: String) -> Result<ServerReport, ReportFailure> {
     let id = ProfileId::parse(profile_id).map_err(|_| ReportFailure::not_found())?;
+    password_login::require_usable_saved(&root, &id)?;
     let now = Timestamp::now().map_err(|_| ReportFailure::storage())?;
     let ssh = SystemOpenSsh::default();
     CollectServerReportUseCase {

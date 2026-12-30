@@ -1,3 +1,4 @@
+use crate::password_login;
 use guardian_core::{
     DiscoverDockerInventoryUseCase, DockerContainerState, DockerMountKind, ProfileId,
 };
@@ -55,6 +56,7 @@ fn list_containers_blocking(
     profile_id: String,
 ) -> Result<Vec<DockerContainerSummary>, DockerCommandFailure> {
     let id = ProfileId::parse(profile_id).map_err(|_| DockerCommandFailure::not_found())?;
+    password_login::require_usable_saved(&root, &id)?;
     let profiles = ProfileStore::at(root.join("profiles"));
     let ssh = SystemOpenSsh::default();
     let adapter = SshDockerInventoryAdapter {

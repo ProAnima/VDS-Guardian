@@ -71,10 +71,11 @@ fn preview_blocking(
     request: BackupSelection,
 ) -> Result<CaptureSelectionPreview, PlanFailure> {
     let profiles = ProfileStore::at(root.join("profiles"));
-    profiles
+    let profile = profiles
         .get(&request.profile_id)
         .map_err(|_| PlanFailure::storage())?
         .ok_or_else(PlanFailure::invalid_reference)?;
+    crate::password_login::require_usable(&profile)?;
     RepositoryStore::at(root.join("repositories"))
         .get(&request.repository_id)
         .map_err(|_| PlanFailure::storage())?

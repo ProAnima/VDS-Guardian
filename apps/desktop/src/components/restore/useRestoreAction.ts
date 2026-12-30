@@ -4,6 +4,7 @@ import {
   cancelJob, executeDeploy, executeSourceReplacement, previewDeploy, previewSourceReplacement,
   type DeploymentPreview, type ReplacementResult,
 } from "../../shared/commands";
+import { loginProblemText } from "../../shared/login-problem";
 import { newRunId } from "../../shared/run-id";
 import { safeErrorText } from "../../shared/safe-error";
 import type { RestoreMode } from "./useRestoreSelection";
@@ -42,7 +43,7 @@ export function useRestoreAction(t: Translate, input: ActionInput) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string>();
   const [failure, setFailure] = useState<string>();
-  const fail = (error: unknown) => setFailure(safeErrorText(error, t("restoreErrorFallback")));
+  const fail = (error: unknown) => setFailure(loginProblemText(error, t) ?? safeErrorText(error, t("restoreErrorFallback")));
   const run = useRunCancellation(fail);
   const preview = async () => {
     setBusy(true); setFailure(undefined); setResult(undefined);

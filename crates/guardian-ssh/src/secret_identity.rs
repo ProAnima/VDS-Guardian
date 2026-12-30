@@ -1,4 +1,4 @@
-use crate::SshError;
+use crate::{SshError, askpass_program::AskpassProgram};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use guardian_core::{CredentialId, SecretStore};
 #[cfg(not(windows))]
@@ -60,7 +60,7 @@ pub enum SshIdentity {
 /// The in-memory password and the helper OpenSSH is told to run; no file holds the secret.
 pub struct PasswordLogin {
     password: Zeroizing<Vec<u8>>,
-    askpass_program: PathBuf,
+    askpass_program: AskpassProgram,
 }
 
 impl PasswordLogin {
@@ -68,7 +68,7 @@ impl PasswordLogin {
         &self.password
     }
 
-    pub(crate) fn askpass_program(&self) -> &Path {
+    pub(crate) fn askpass_program(&self) -> &AskpassProgram {
         &self.askpass_program
     }
 }
@@ -87,10 +87,7 @@ impl SshIdentity {
             } => materialize_agent_identity(&algorithm, &public_key_base64),
             Classified::Password(password) => Ok(Self::Password(PasswordLogin {
                 password,
-                askpass_program: PASSWORD_HELPER
-                    .get()
-                    .cloned()
-                    .ok_or(SshError::AskpassUnavailable)?,
+                askpass_program: registered_helper()?,
             })),
         }
     }
@@ -104,7 +101,7 @@ impl SshIdentity {
         validate_password(password)?;
         Ok(Self::Password(PasswordLogin {
             password: Zeroizing::new(password.to_vec()),
-            askpass_program,
+            askpass_program: AskpassProgram::for_helper(&askpass_program)?,
         }))
     }
 
@@ -407,10 +404,14 @@ pub fn register_password_helper(program: PathBuf) -> Result<(), SshError> {
     }
 }
 
-/// Whether a helper is registered, i.e. whether a password login can be used in this process.
-#[must_use]
-pub fn password_logins_available() -> bool {
-    PASSWORD_HELPER.get().is_some()
+fn registered_helper() -> Result<AskpassProgram, SshError> {
+    AskpassProgram::for_helper(PASSWORD_HELPER.get().ok_or(SshError::AskpassUnavailable)?)
+}
+
+/// Whether this process can use password logins, and if not, why: no helper is registered
+/// (`AskpassUnavailable`), or OpenSSH cannot start it by its name (`AskpassNameUnsupported`).
+pub fn password_login_support() -> Result<(), SshError> {
+    registered_helper().map(|_| ())
 }
 
 /// Registers the running executable as the helper. Only valid for a binary whose `main` starts

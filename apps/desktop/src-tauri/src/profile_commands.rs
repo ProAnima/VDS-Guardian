@@ -1,4 +1,4 @@
-use crate::ids::random_id;
+use crate::{ids::random_id, password_login::LoginProblem};
 use guardian_core::{
     AuthKind, CredentialId, EnrollVerifiedProfileError, EnrollVerifiedProfileUseCase, HostPin,
     ProfileId, SecretValue, SshEndpoint, VdsProfile,
@@ -6,8 +6,8 @@ use guardian_core::{
 use guardian_os_keyring::OsCredentialStore;
 use guardian_profile_store::ProfileStore;
 use guardian_ssh::{
-    PinnedSshCapabilityProbe, SshIdentity, SystemOpenSsh, openssh_fingerprint,
-    password_logins_available,
+    PinnedSshCapabilityProbe, SshError, SshIdentity, SystemOpenSsh, openssh_fingerprint,
+    password_login_support,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -115,7 +115,7 @@ fn enroll_blocking(
     require_host_key_confirmation(&request, public_key_base64)?;
     let host_pin = HostPin::parse(algorithm, public_key_base64)
         .map_err(|_| ProfileCommandFailure::invalid_profile())?;
-    let (key, auth_kind) = login_credential(&request, password_logins_available())?;
+    let (key, auth_kind) = login_credential(&request, password_login_support())?;
     let profile = new_profile(request, host_pin, auth_kind)?;
     let profiles = ProfileStore::at(root);
     let credentials = OsCredentialStore;
@@ -184,7 +184,7 @@ fn require_host_key_confirmation(
 /// the credential itself, so the record cannot disagree with what is stored.
 fn login_credential(
     request: &EnrollSshProfileRequest,
-    password_logins: bool,
+    password_logins: Result<(), SshError>,
 ) -> Result<(SecretValue, AuthKind), ProfileCommandFailure> {
     let secret = credential_secret(request, password_logins)?;
     let kind = SshIdentity::auth_kind_of(secret.expose())
@@ -196,7 +196,7 @@ fn login_credential(
 /// SSH-agent marker, or a login password as a `PASSWORD-V1` marker.
 fn credential_secret(
     request: &EnrollSshProfileRequest,
-    password_logins: bool,
+    password_logins: Result<(), SshError>,
 ) -> Result<SecretValue, ProfileCommandFailure> {
     match request.auth_kind {
         LoginMode::Key => {
@@ -205,10 +205,10 @@ fn credential_secret(
                 .map(SecretValue::new)
                 .map_err(|_| ProfileCommandFailure::invalid_key())
         }
-        LoginMode::Password if !password_logins => {
-            Err(ProfileCommandFailure::password_unavailable())
+        LoginMode::Password => {
+            password_logins.map_err(LoginProblem::from)?;
+            password_secret(&request.password.0)
         }
-        LoginMode::Password => password_secret(&request.password.0),
     }
 }
 

@@ -6,6 +6,10 @@ opens them.
 
 ## Unreleased
 
+- **Password logins on Windows.** They work when VDS Guardian is installed in a
+  folder with letters outside the Latin alphabet, such as under a Cyrillic Windows
+  user name. Before, the server looked unready although no password was sent. If the
+  program file itself has such a name, the app says so and asks to rename it.
 - **Links to the site.** The product page opens in the language of the app in all
   eleven languages.
 - **Removing VDS Guardian.** The uninstaller moves itself out of the way before it

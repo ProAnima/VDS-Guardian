@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Translate } from "../../i18n";
 import { browseRemoteDirectory, hasTauriRuntime, type RemoteBrowseEntry, type RemoteBrowsePage } from "../../shared/commands";
+import { loginProblemText } from "../../shared/login-problem";
 import { safeErrorText } from "../../shared/safe-error";
 import { useLatest } from "../../shared/useLatest";
 import { ancestors } from "./format";
@@ -45,7 +46,7 @@ function useDirectories(profileId: string, t: Translate) {
         nextCursor: page.nextCursor, truncated: page.truncated, loading: false,
       }));
     } catch (error) {
-      if (current === epoch.current) patch(path, (state) => ({ ...state, loading: false, failure: safeErrorText(error, translate.current("browserFailure")) }));
+      if (current === epoch.current) patch(path, (state) => ({ ...state, loading: false, failure: loginProblemText(error, translate.current) ?? safeErrorText(error, translate.current("browserFailure")) }));
     }
   }, [patch, profileId, translate]);
   const reset = useCallback(() => { epoch.current += 1; setDirectories({}); }, []);

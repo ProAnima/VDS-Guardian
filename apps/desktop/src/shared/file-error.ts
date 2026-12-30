@@ -1,8 +1,10 @@
 import type { Translate } from "../i18n";
 import type { MessageKey } from "../i18n/messages-primary";
+import { loginProblems } from "./login-problem";
 
 /** File-manager failures in the interface language (ADR 0024), by the desktop command's code. */
 const byCode: Record<string, MessageKey> = {
+  ...loginProblems,
   file_conflict: "fileConflict",
   file_missing: "fileMissing",
   file_server_not_found: "fileMissing",

@@ -170,6 +170,7 @@ fn resolve(
         .get(&target_profile_id)
         .map_err(|_| DeployFailure::storage())?
         .ok_or_else(DeployFailure::rejected)?;
+    crate::password_login::require_usable(&target_profile)?;
     let target_path =
         RemoteTargetPath::parse(&request.target_path).map_err(|_| DeployFailure::rejected())?;
     Ok((

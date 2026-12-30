@@ -16,6 +16,7 @@ mod ids;
 mod job_commands;
 mod lifecycle;
 mod local_ssh_commands;
+mod password_login;
 mod plan_commands;
 mod profile_commands;
 mod profile_delete;

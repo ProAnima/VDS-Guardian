@@ -33,6 +33,8 @@ pub enum SshError {
     TemporaryIdentityFile,
     #[error("the password helper is missing, so a password login cannot be used safely")]
     AskpassUnavailable,
+    #[error("the password helper's file name has characters OpenSSH cannot start it by")]
+    AskpassNameUnsupported,
     #[error("database connection is invalid")]
     InvalidDatabaseConnection,
     #[error("database authentication mode is not supported over SSH")]

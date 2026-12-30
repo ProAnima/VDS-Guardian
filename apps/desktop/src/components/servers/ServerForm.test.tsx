@@ -159,7 +159,7 @@ describe("adding a server (ADR 0022)", () => {
   });
 
   it("keeps the form open and filled after a failed enrollment, and Esc asks only when a password was typed", async () => {
-    commands.enrollSshProfile.mockRejectedValueOnce(new Error("host unreachable"));
+    commands.enrollSshProfile.mockRejectedValueOnce({ code: "password_helper_name_unsupported", message: "English.", remediation: "Advice." });
     await open();
     await type(field("setupAddress"), "root@vds.example");
     await fingerprintShown();
@@ -167,7 +167,7 @@ describe("adding a server (ADR 0022)", () => {
     await act(async () => button("setupAuthPassword")?.click());
     await type(field("setupPassword"), "typed-secret");
     await submit();
-    await vi.waitFor(() => expect(container.querySelector('.server-form > [role="alert"]')).not.toBeNull());
+    await vi.waitFor(() => expect(container.querySelector('.server-form > [role="alert"]')?.textContent).toContain("failPasswordHelperName"));
     expect(field("setupAddress").value).toBe("root@vds.example");
     const dialog = () => container.querySelector("dialog.drawer");
     await act(async () => { dialog()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });

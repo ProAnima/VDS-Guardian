@@ -84,6 +84,8 @@ export const zhHans = {
   warningVanished: "读取前已消失",
   warningOther: "tar 提示",
   warningsMore: "项未显示",
+  failPasswordLogin: "此应用副本无法使用密码登录。请重新安装 VDS Guardian，或使用 SSH 密钥登录。",
+  failPasswordHelperName: "无法使用密码登录，因为程序文件名包含英文字母以外的文字。请将文件重命名，例如改为 vds-guardian.exe，然后重新启动应用，或使用 SSH 密钥登录。",
   failCaptureTransport: "与服务器的连接已断开，或服务器停止发送数据。请检查服务器是否可访问，然后重新开始备份。",
   failCapturePreflight: "无法为备份准备服务器：登录失败，或 tar 不支持 zstd。",
   failCaptureArchive: "来自服务器的数据违反了归档安全规则。请选择更少或更小的文件夹。",
