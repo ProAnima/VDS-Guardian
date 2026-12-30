@@ -15,9 +15,13 @@ auto-update" with the studio standard's opt-in rules.
   `install_id` (a random UUID made on this computer), `tours` (whether tours
   open by themselves, default on). Language and theme stay in the webview's
   storage under the shared `language` and `theme.mode`.
-- **Statistics** (`stat-*`): nothing is sent before the person answers the
-  question, the last step of the first-run tour, with two equal buttons and
-  the list of what goes. A yes sends `launch`, a `heartbeat` every 5 minutes,
+- **Statistics** (`stat-*`): nothing is sent before the person's answer. Since
+  Brand 2.19.0 the Windows installer asks first, with a tick that is on by
+  default (`inst-statistics`, ADR 0027): left on, it is the yes and the app
+  does not ask; taken off, or when nobody saw it, the app asks once, in the
+  last step of the first-run tour, with two equal buttons and the list of
+  what goes. A no given in the app stays; a tick taken off turns an earlier
+  yes off. A yes sends `launch`, a `heartbeat` every 5 minutes,
   `session` with its seconds on exit and `updated` after an update; each
   carries only install id, version, OS, architecture, channel and the
   event's time. Never a server, path, address, file name or backup. Events
@@ -25,7 +29,12 @@ auto-update" with the studio standard's opt-in rules.
   most 600, none older than 7 days) and go in batches of 50 with the next
   event (`stat-queue`); the file exists only while something waits.
   Turning statistics off erases the queue and makes a new install id
-  (`stat-switch`). The switch is in Settings → Privacy.
+  (`stat-switch`); a first no leaves the id as it is, since only update checks
+  have used it. The switch is in Settings → Privacy, with the id under it
+  (`stat-number`): the studio finds an install's data only by it. When turning
+  statistics off, there or by the installer's tick, replaces the id, Privacy
+  shows the previous one until the person closes it or the app ends
+  (`stat-number-old`). It is kept in memory only, never in a file or a log.
 - **Updates** (`upd-*`): the Tauri updater checks the hub first and
   `latest.json` of the GitHub releases second, once a day when
   `updates.auto` is on and on request, with the install id and channel. The

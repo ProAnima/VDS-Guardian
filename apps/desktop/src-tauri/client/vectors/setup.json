@@ -1,0 +1,36 @@
+{
+  "read": [
+    {
+      "text": "{\"statistics\": true, \"written_at\": 1798500000}\n",
+      "choice": { "language": null, "theme": null, "statistics": true, "written_at": 1798500000 }
+    },
+    {
+      "text": "{\"language\": \"pt-BR\", \"theme\": \"graphite\", \"statistics\": false, \"written_at\": 1798500000}\n",
+      "choice": { "language": "pt-BR", "theme": "graphite", "statistics": false, "written_at": 1798500000 }
+    },
+    {
+      "text": "{\"language\": \"ru\", \"written_at\": 7}",
+      "choice": { "language": "ru", "theme": null, "statistics": null, "written_at": 7 }
+    },
+    {
+      "text": "{\"language\": \"en us\", \"theme\": 5, \"statistics\": \"yes\", \"written_at\": 7}",
+      "choice": { "language": null, "theme": null, "statistics": null, "written_at": 7 }
+    },
+    { "text": "{\"statistics\": 1, \"written_at\": 7}", "choice": { "language": null, "theme": null, "statistics": null, "written_at": 7 } },
+    { "text": "{\"statistics\": true}", "choice": null },
+    { "text": "{\"statistics\": true, \"written_at\": 0}", "choice": null },
+    { "text": "{\"statistics\": true, \"written_at\": -4}", "choice": null },
+    { "text": "{\"statistics\": true, \"written_at\": \"1798500000\"}", "choice": null },
+    { "text": "not json", "choice": null },
+    { "text": "", "choice": null }
+  ],
+  "answer": [
+    { "statistics": true, "before": { "enabled": false, "asked": false }, "after": { "enabled": true, "asked": true }, "ask": false, "erase": false },
+    { "statistics": false, "before": { "enabled": false, "asked": false }, "after": { "enabled": false, "asked": false }, "ask": true, "erase": false },
+    { "statistics": null, "before": { "enabled": false, "asked": false }, "after": { "enabled": false, "asked": false }, "ask": true, "erase": false },
+    { "statistics": true, "before": { "enabled": false, "asked": true }, "after": { "enabled": false, "asked": true }, "ask": false, "erase": false },
+    { "statistics": true, "before": { "enabled": true, "asked": true }, "after": { "enabled": true, "asked": true }, "ask": false, "erase": false },
+    { "statistics": false, "before": { "enabled": true, "asked": true }, "after": { "enabled": false, "asked": true }, "ask": false, "erase": true },
+    { "statistics": null, "before": { "enabled": true, "asked": true }, "after": { "enabled": true, "asked": true }, "ask": false, "erase": false }
+  ]
+}

@@ -1,6 +1,8 @@
 //! The desktop's own settings under the studio's shared keys (ADR 0025): statistics consent,
 //! update preferences and the random install id, in `<app config>/settings.json`.
 
+use guardian_core::Timestamp;
+use proanima_client::{Consent, is_install_id};
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -46,7 +48,7 @@ pub struct AppSettings {
     pub updates_auto: bool,
     #[serde(rename = "updates.channel", default)]
     pub updates_channel: Channel,
-    /// A random UUID made on this computer; dropped when statistics are turned off.
+    /// A random UUID made on this computer; replaced when statistics are turned off.
     #[serde(
         rename = "install_id",
         default,
@@ -66,7 +68,7 @@ pub struct AppSettings {
     /// Whether tours open by themselves (`tours`); "Take the tour" works either way.
     #[serde(default = "yes")]
     pub tours: bool,
-    /// The `written_at` of the installer's language choice already taken (`inst-handoff`).
+    /// The `written_at` of the installer's choice already taken (`inst-handoff`).
     #[serde(
         rename = "setup.handoff",
         default,
@@ -104,12 +106,56 @@ impl AppSettings {
             .get_or_insert_with(|| uuid::Uuid::new_v4().to_string())
             .clone()
     }
+
+    fn consent(&self) -> Consent {
+        Consent {
+            enabled: self.statistics_on(),
+            asked: self.statistics_asked.is_some(),
+            install_id: self.install_id.clone().unwrap_or_default(),
+            channel: self.updates_channel.as_str().to_owned(),
+        }
+    }
+
+    /// The answer given in the app, in the tour or by the switch in Privacy; `date` is kept for
+    /// the first one. The studio's shared core decides about the install id: only turning
+    /// statistics off makes a new one (`stat-switch`), a first no leaves it as it is.
+    pub fn answer_statistics(&mut self, yes: bool, date: String) {
+        let mut consent = self.consent();
+        consent.answer(yes);
+        self.statistics_asked.get_or_insert(date);
+        self.statistics_enabled = consent.enabled;
+        self.install_id = Some(consent.install_id);
+    }
+
+    /// The answer given in the installer's window (`inst-statistics`); the studio's shared core
+    /// decides what it means. A tick left on is a yes dated `written_at`, never over an answer
+    /// given here. A tick taken off turns statistics off, with a new install id (`stat-switch`).
+    pub fn take_setup_statistics(&mut self, statistics: Option<bool>, written_at: u64) {
+        let before = self.consent();
+        let mut consent = before.clone();
+        consent.take_setup(statistics);
+        if consent == before {
+            return;
+        }
+        if self.statistics_asked.is_none() {
+            // A yes without a real date is no answer: the app asks.
+            let Ok(date) = Timestamp::from_unix_seconds(written_at) else {
+                return;
+            };
+            self.statistics_asked = Some(date.as_str().to_owned());
+        }
+        self.statistics_enabled = consent.enabled;
+        self.install_id = Some(consent.install_id);
+    }
 }
 
 /// The settings file and the current values, shared by every command.
 pub struct SettingsStore {
     path: PathBuf,
     current: Mutex<AppSettings>,
+    /// The install ids replaced in this run, the latest last: Settings → Privacy shows one until
+    /// the person closes it (`stat-number-old`). In memory only, never in the settings file.
+    previous_install_ids: Mutex<Vec<String>>,
 }
 
 impl SettingsStore {
@@ -124,6 +170,7 @@ impl SettingsStore {
         Self {
             path,
             current: Mutex::new(current),
+            previous_install_ids: Mutex::default(),
         }
     }
 
@@ -135,18 +182,40 @@ impl SettingsStore {
             .unwrap_or_default()
     }
 
-    /// Changes the settings and writes them atomically; returns the new values.
+    /// Changes the settings and writes them atomically; returns the new values. An install id
+    /// the change replaces is kept for the person to see.
     pub fn update(&self, change: impl FnOnce(&mut AppSettings)) -> std::io::Result<AppSettings> {
         let mut current = self
             .current
             .lock()
             .map_err(|_| std::io::Error::other("settings lock"))?;
+        let install_id = current.install_id.clone().filter(|id| is_install_id(id));
         change(&mut current);
+        // Before the file is written: this run uses the new id from here on, saved or not.
+        if let Some(replaced) = install_id.filter(|id| current.install_id.as_ref() != Some(id))
+            && let Ok(mut previous) = self.previous_install_ids.lock()
+        {
+            previous.push(replaced);
+        }
         write_atomically(
             &self.path,
             &serde_json::to_vec_pretty(&*current).map_err(std::io::Error::other)?,
         )?;
         Ok(current.clone())
+    }
+
+    /// The install id to show in place of the current one: the last replaced in this run whose
+    /// message is still open.
+    #[must_use]
+    pub fn previous_install_id(&self) -> Option<String> {
+        self.previous_install_ids.lock().ok()?.last().cloned()
+    }
+
+    /// The person closed the message about this id: nothing keeps it any more.
+    pub fn forget_previous_install_id(&self, id: &str) {
+        if let Ok(mut previous) = self.previous_install_ids.lock() {
+            previous.retain(|kept| kept != id);
+        }
     }
 }
 
@@ -195,5 +264,57 @@ mod tests {
             ..AppSettings::default()
         };
         assert!(!settings.statistics_on());
+    }
+
+    #[test]
+    fn a_replaced_install_id_waits_in_memory_and_never_in_the_file()
+    -> Result<(), Box<dyn std::error::Error>> {
+        const DATE: &str = "2026-12-29T10:00:00Z";
+        let dir = tempfile::tempdir()?;
+        let store = SettingsStore::open(dir.path());
+        let answer =
+            |yes| store.update(|settings| settings.answer_statistics(yes, DATE.to_owned()));
+        let file = || fs::read_to_string(dir.path().join("settings.json"));
+
+        let first = answer(true)?.install_id.ok_or("an id to send under")?;
+        assert!(file()?.contains(&first));
+        assert_eq!(store.previous_install_id(), None, "there was no id before");
+
+        let second = answer(false)?.install_id.ok_or("a new id")?;
+        assert_eq!(store.previous_install_id().as_ref(), Some(&first));
+        assert!(file()?.contains(&second) && !file()?.contains(&first));
+        assert_eq!(
+            SettingsStore::open(dir.path()).previous_install_id(),
+            None,
+            "the next run does not know it"
+        );
+
+        // On and off again before the message is closed: the earlier one waits its turn.
+        answer(false)?;
+        answer(true)?;
+        assert_eq!(store.previous_install_id().as_ref(), Some(&first));
+        answer(false)?;
+        assert_eq!(store.previous_install_id().as_ref(), Some(&second));
+        assert!(!file()?.contains(&first) && !file()?.contains(&second));
+        store.forget_previous_install_id(&second);
+        assert_eq!(store.previous_install_id().as_ref(), Some(&first));
+        store.forget_previous_install_id(&first);
+        assert_eq!(store.previous_install_id(), None);
+        Ok(())
+    }
+
+    #[test]
+    fn an_unusable_install_id_is_replaced_and_not_shown() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let dir = tempfile::tempdir()?;
+        fs::write(
+            dir.path().join("settings.json"),
+            r#"{"install_id": "00000000-0000-0000-0000-000000000000"}"#,
+        )?;
+        let store = SettingsStore::open(dir.path());
+        let settings = store.update(|settings| settings.answer_statistics(false, String::new()))?;
+        assert!(settings.install_id.is_some_and(|id| is_install_id(&id)));
+        assert_eq!(store.previous_install_id(), None);
+        Ok(())
     }
 }

@@ -99,7 +99,7 @@ export interface SigningIdentityFailure {
 
 // Settings, updates and feedback (ADR 0025) and assistants (ADR 0026).
 export type UpdateChannel = "stable" | "beta";
-export interface AppSettingsView { statisticsEnabled: boolean; statisticsAsked: string | null; updatesAuto: boolean; updatesChannel: UpdateChannel; firstRunDone: boolean; tours: boolean; version: string; build: string; os: string; arch: string; updatesAvailable: boolean; setupLanguage?: string | null; }
+export interface AppSettingsView { statisticsEnabled: boolean; statisticsAsked: string | null; updatesAuto: boolean; updatesChannel: UpdateChannel; firstRunDone: boolean; tours: boolean; version: string; build: string; os: string; arch: string; updatesAvailable: boolean; setupLanguage?: string | null; installId?: string | null; previousInstallId?: string | null; }
 export interface UpdateInfo { version: string; notes: string | null; date: string | null; }
 export interface FeedbackRequest { message: string; email: string | null; lang: string; screen: string; }
 export type AboutLink = "site" | "source" | "notes" | "licences" | "privacy" | "license" | "legal";

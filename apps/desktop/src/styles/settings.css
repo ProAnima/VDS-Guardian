@@ -8,6 +8,18 @@
 .setting-row small { color: var(--text-muted); font-size: .7rem; line-height: 1.4; }
 .setting-row select { max-width: 180px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text); background: var(--surface); font: inherit; }
 .setting-row--stack { flex-wrap: wrap; }
+/* The install number (InstallNumber of the brand). The number reads left to right in Arabic too, from the
+   start of the line; in a narrow window it wraps and Copy goes below it. */
+.install-number-place:empty { position: absolute; }
+.setting-row.install-number { flex-wrap: wrap; }
+.setting-row.install-number > span { min-width: 0; flex: 1 1 240px; }
+.install-number bdi { justify-self: start; overflow-wrap: anywhere; color: var(--text); font: .72rem/1.6 var(--font-mono); user-select: all; }
+.install-number .button { min-height: 28px; flex: none; padding: 0 12px; font-size: .72rem; }
+.install-number--previous { display: grid; gap: 4px; padding: 6px 8px 10px 12px; border: 1px solid color-mix(in srgb, var(--pa-info) 45%, var(--border)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--pa-info) 8%, transparent); font-size: .78rem; }
+.install-number--previous header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.install-number--previous header::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--pa-info); content: ""; }
+.install-number--previous strong { flex: 1; font-weight: 600; }
+.install-number--previous small { color: var(--text-muted); font-size: .7rem; line-height: 1.5; }
 .settings-note { display: flex; gap: 8px; margin: 0; padding: 0 2px; color: var(--text-secondary); font-size: .74rem; line-height: 1.5; }
 .settings-note svg { flex: none; margin-top: 2px; color: var(--text-muted); }
 .settings-note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-muted); }

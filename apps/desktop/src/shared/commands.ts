@@ -240,6 +240,7 @@ export async function pickLocalFiles(): Promise<string[]> { if (!hasTauriRuntime
 /** Settings, statistics, feedback, updates and About (ADR 0025); assistants (ADR 0026). */
 export async function getAppSettings(): Promise<AppSettingsView | null> { if (!hasTauriRuntime()) return null; return invoke<AppSettingsView>("app_settings"); }
 export async function setStatistics(enabled: boolean): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_statistics", { enabled }); }
+export async function closePreviousInstallId(id: string): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("close_previous_install_id", { id }); }
 export async function setUpdates(auto: boolean, channel: UpdateChannel): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_updates", { auto, channel }); }
 export async function setTours(enabled: boolean): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("set_tours", { enabled }); }
 export async function finishFirstRun(): Promise<AppSettingsView> { requireTauriRuntime(); return invoke<AppSettingsView>("finish_first_run"); }
@@ -247,6 +248,8 @@ export async function sendFeedback(request: FeedbackRequest): Promise<string> { 
 export async function checkForUpdate(): Promise<UpdateInfo | null> { requireTauriRuntime(); return invoke<UpdateInfo | null>("check_for_update"); }
 export async function installUpdate(): Promise<void> { requireTauriRuntime(); await invoke("install_update"); }
 export function onUpdateAvailable(handler: (update: UpdateInfo) => void): () => void { return subscribe<UpdateInfo>("update-available", handler); }
+/** The install number was made, by the first update check. */
+export function onInstallId(handler: (id: string) => void): () => void { return subscribe<string>("install-id", handler); }
 export async function openLink(link: AboutLink, lang: string, version: string): Promise<boolean> { if (!hasTauriRuntime()) return false; return invoke<boolean>("open_link", { link, lang, version }); }
 export async function listAssistants(): Promise<AssistantsView> { if (!hasTauriRuntime()) return { server: null, assistants: [] }; return invoke<AssistantsView>("list_assistants"); }
 export async function connectAssistant(id: string): Promise<AssistantsView> { requireTauriRuntime(); return invoke<AssistantsView>("connect_assistant", { id }); }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { getDirection, localeIds, localeNames, messages, readLanguageSetting, resolveLocale } from ".";
+import { createTranslator, getDirection, localeIds, localeNames, messages, readLanguageSetting, resolveLocale } from ".";
 
 describe("localization registry", () => {
   it("ships every language of the brand set, complete and in the brand's order", () => {
@@ -31,6 +31,16 @@ describe("localization registry", () => {
       for (const key of Object.keys(messages.en) as Array<keyof typeof messages.en>) {
         if (messages.en[key].length > 20) expect(localized[key], `${locale}.${key}`).not.toBe(messages.en[key]);
       }
+    }
+  });
+
+  it("has the brand's strings about the install number in every language, with a place for the address", () => {
+    const keys = ["settings.install_id.label", "settings.install_id.hint", "settings.install_id.old", "settings.install_id.old_hint", "settings.install_id.copied", "action.copy"] as const;
+    const english = createTranslator("en");
+    for (const locale of localeIds) {
+      const t = createTranslator(locale);
+      expect(t("settings.install_id.old_hint"), locale).toContain("{email}");
+      if (locale !== "en") for (const key of keys) expect(t(key), `${locale}.${key}`).not.toBe(english(key));
     }
   });
 

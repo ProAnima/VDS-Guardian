@@ -25,7 +25,7 @@ pub fn app_settings(
 ) -> AppView {
     AppView {
         setup_language: setup.0.clone(),
-        ..with_updates(&app, hub::view(&store.get()))
+        ..with_updates(&app, hub::view(&store))
     }
 }
 
@@ -37,6 +37,17 @@ pub fn set_statistics(
     enabled: bool,
 ) -> Result<AppView, HubFailure> {
     hub::statistics(&store, &usage, enabled).map(|view| with_updates(&app, view))
+}
+
+/// The person closed the message about a previous install number (`stat-number-old`).
+#[tauri::command]
+pub fn close_previous_install_id(
+    app: AppHandle,
+    store: State<'_, Arc<SettingsStore>>,
+    id: String,
+) -> AppView {
+    store.forget_previous_install_id(&id);
+    with_updates(&app, hub::view(&store))
 }
 
 #[tauri::command]

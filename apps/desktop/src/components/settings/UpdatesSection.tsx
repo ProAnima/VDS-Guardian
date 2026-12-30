@@ -2,6 +2,7 @@ import type { Translate } from "../../i18n";
 import { setStatistics, setUpdates, type UpdateChannel } from "../../shared/commands";
 import type { AppSettingsState, UpdateState } from "../../shared/useAppSettings";
 import { Icon } from "../Icon";
+import { InstallNumber } from "./InstallNumber";
 import { updateFailureKey } from "./update-text";
 
 interface UpdatesProps { app: AppSettingsState; update: UpdateState; t: Translate }
@@ -50,7 +51,7 @@ function UpdateCheck({ version, update, t }: { version: string; update: UpdateSt
   );
 }
 
-/** Privacy: the statistics switch; nothing about servers ever leaves (ADR 0025). */
+/** Privacy: the statistics switch and the install number; nothing about servers ever leaves (ADR 0025). */
 export function PrivacySection({ app, t }: { app: AppSettingsState; t: Translate }) {
   const settings = app.settings;
   if (!settings) return null;
@@ -60,6 +61,7 @@ export function PrivacySection({ app, t }: { app: AppSettingsState; t: Translate
         <span>{t("settings.statistics.enabled.label")}<small>{t("settings.statistics.hint")}</small></span>
         <input type="checkbox" checked={settings.statisticsEnabled} onChange={(event) => void app.apply(() => setStatistics(event.target.checked))} />
       </label>
+      <InstallNumber app={app} t={t} />
       <p className="settings-note"><Icon name="lock-keyhole" size={16} />{t("privacyNothing")}</p>
       {app.failed && <p className="settings-error" role="alert">{t("settingSaveFailed")}</p>}
     </div>
